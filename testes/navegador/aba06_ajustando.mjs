@@ -11,7 +11,9 @@ const PY = process.argv[2] || "/mnt/project-files/knowledge/TESTE WESTSUP ALPHA_
 const T = "/tmp/ajt";
 rmSync(T, { recursive: true, force: true });
 execFileSync("python3", ["-I", new URL("./aba06_ajustando_gerar.py", import.meta.url).pathname, PY, T]);
-const orig = Object.fromEntries(readdirSync(join(T, "orig")).map((n) => [n, readFileSync(join(T, "orig", n)).toString("base64")]));
+const lerPasta = (p) => Object.fromEntries(readdirSync(join(T, p)).map((n) => [n, readFileSync(join(T, p, n)).toString("base64")]));
+const orig = { orig: lerPasta("orig"), orig_fb: lerPasta("orig_fb") };
+const situacaoFb = JSON.parse(readFileSync(join(T, "fb.json"), "utf8"));
 
 const { pg, erros, fechar } = await abrirSite({ largura: 1600, altura: 1100 });
 let falhas = 0;
@@ -20,13 +22,15 @@ const conferir = (nome, ok, extra = "") => { console.log((ok ? "OK   " : "FALHA"
 await pg.evaluate(async ({ orig }) => {
   const opfs = await navigator.storage.getDirectory();
   const handles = {};
-  for (const nome of ["orig", "prontas"]) {
+  for (const nome of ["orig", "prontas", "orig_fb", "prontas_fb"]) {
     await opfs.removeEntry(nome, { recursive: true }).catch(() => {});
     handles[nome] = await opfs.getDirectoryHandle(nome, { create: true });
   }
-  for (const [arq, b64] of Object.entries(orig)) {
-    const w = await (await handles.orig.getFileHandle(arq, { create: true })).createWritable();
-    await w.write(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))); await w.close();
+  for (const [pasta, arqs] of Object.entries(orig)) {
+    for (const [arq, b64] of Object.entries(arqs)) {
+      const w = await (await handles[pasta].getFileHandle(arq, { create: true })).createWritable();
+      await w.write(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))); await w.close();
+    }
   }
   window.__fila = [];
   window.showDirectoryPicker = async () => handles[window.__fila.shift()];
@@ -84,7 +88,7 @@ await pg.click(`${S} button:has-text('Carregar fotos')`);
 await pg.waitForFunction((s) => document.querySelectorAll(`${s} tbody tr`).length === 3 &&
   [...document.querySelectorAll(`${s} tbody tr td:nth-child(2)`)].every((td) => td.textContent !== "…"), S, { timeout: 10000 });
 const linhas = await pg.$$eval(`${S} tbody tr`, (trs) => trs.map((tr) => [...tr.children].map((td) => td.textContent).join(" | ")));
-conferir("lista com nome, tamanho e pasta", linhas.join(" ; ") === "a.jpg | 1200 x 900 | orig ; b.png | 500 x 700 | orig ; c.JPG | 800 x 600 | orig", linhas.join(" ; "));
+conferir("lista com nome, tamanho e pasta", linhas.join(" ; ") === "a.jpg | 1200 x 900 | orig |  ; b.png | 500 x 700 | orig |  ; c.JPG | 800 x 600 | orig | ", linhas.join(" ; "));
 await pg.waitForSelector(`${S} canvas >> nth=1`, { timeout: 15000 });
 conferir("prévia antes x depois", (await pg.$$(`${S} canvas`)).length === 2);
 conferir("título da pronta", (await pg.textContent(S)).includes("Pronta  ·  928 x 1152 px"));
@@ -116,6 +120,28 @@ await pg.keyboard.press("Delete");
 conferir("Delete remove a selecionada", (await pg.$$(`${S} tbody tr`)).length === 4);
 await pg.click(`${S} button:has-text('Limpar lista')`);
 conferir("Limpar lista", (await pg.$$(`${S} tbody tr`)).length === 0);
+
+// ---------- Fundo branco ----------
+await escolher("orig_fb"); await pg.click(`${S} button:has-text('Selecionar…') >> nth=0`);
+await pg.click(`${S} button:has-text('Carregar fotos')`);
+await pg.waitForFunction((s) => document.querySelectorAll(`${s} tbody tr`).length === 3, S, { timeout: 10000 });
+await pg.check(`${S} label:has-text('Deixar o fundo da foto branco') input`);
+conferir("fundo branco: tolerância e vãos aparecem", await pg.isVisible(`${S} label:has-text('Limpar também o fundo')`));
+const tAnalise = Date.now();
+await pg.waitForFunction((s) => [...document.querySelectorAll(`${s} tbody tr td:nth-child(4)`)].every((td) => td.textContent && !td.textContent.includes("analisando")), S, { timeout: 180000 });
+const rotulos = await pg.$$eval(`${S} tbody tr`, (trs) => trs.map((tr) => tr.children[0].textContent + "=" + tr.children[3].textContent));
+const esperado = Object.entries(situacaoFb).map(([n, st]) => `${n}=${{ ok: "✓ OK", verificar: "⚠ Conferir", falhou: "✕ Não separou" }[st]}`);
+conferir("fundo branco: coluna com a situação de cada foto (igual ao programa)", rotulos.join(" ") === esperado.join(" "), `${rotulos.join(" ")} (${((Date.now() - tAnalise) / 1000).toFixed(1)} s)`);
+conferir("fundo branco: resumo", (await pg.textContent(S)).includes("✓ 3 OK"));
+await pg.waitForFunction((s) => document.querySelector(s).textContent.includes("Seleção  (azul = fundo)"), S, { timeout: 60000 });
+conferir("fundo branco: prévia com a seleção e a frase", (await pg.textContent(S)).includes("✓ Produto e fundo separados sem problemas."));
+await escolher("prontas_fb"); await pg.click(`${S} button:has-text('Selecionar…') >> nth=1`);
+await pg.click(`${S} button:has-text('Gerar fotos prontas')`);
+conferir("fundo branco: confirmação avisa a troca", (await dialogo()).includes("O fundo das fotos vai ser trocado (fundo branco ligado)."));
+await pg.waitForFunction((s) => document.querySelector(s).textContent.includes("✓ 3 foto(s) prontas"), S, { timeout: 180000 });
+comparar("Stills com fundo branco", await pg.evaluate(() => window.__ler("prontas_fb")), "stills_fb");
+await pg.uncheck(`${S} label:has-text('Deixar o fundo da foto branco') input`);
+await pg.click(`${S} button:has-text('Limpar lista')`);
 
 // ================= Ajustando vistas =================
 await pg.click(".painel.ativo .subaba:has-text('Ajustando vistas')");

@@ -19,6 +19,9 @@ function abrir(titulo, mensagem, botoes) {
 export const info = (mensagem, titulo = "WESTSUP") => abrir(titulo, mensagem, [["OK", undefined, "primario"]]);
 export const aviso = (mensagem, titulo = "WESTSUP") => abrir("⚠ " + titulo, mensagem, [["OK", undefined, "primario"]]);
 export const perguntar = (mensagem, titulo = "WESTSUP") => abrir(titulo, mensagem, [["Sim", true, "primario"], ["Não", false]]);
+/** askyesnocancel: true (Sim), false (Não) ou null (Cancelar / Esc). */
+export const perguntarSimNaoCancelar = (mensagem, titulo = "WESTSUP") =>
+  abrir(titulo, mensagem, [["Sim", true, "primario"], ["Não", false], ["Cancelar", null]]);
 
 let atual = null;
 /** Aviso rápido no canto inferior direito, que some sozinho (mostrar_aviso do Python). */

@@ -13,9 +13,12 @@ const _F = new Float32Array(1), _I = new Int32Array(_F.buffer);
  */
 export function fma(a, b, c) {
   const p = a * b, s = p + c, r = Math.fround(s);
-  if (r === s) return r;
+  // s só pode estar no meio de dois float32 se empurrar s um tantinho para longe de r mudar o arredondamento
+  if (Math.fround(s + (s - r) * 9.5367431640625e-7) === r) return r;
   const bb = s - p, err = (p - (s - bb)) + (c - bb);
-  if (err === 0) return r;
+  return err === 0 ? r : fmaMeio(s, r, err);
+}
+function fmaMeio(s, r, err) {
   _F[0] = r;
   _I[0] += (s > r) === (r > 0) ? 1 : -1;
   const outro = _F[0];
@@ -37,29 +40,33 @@ const replica = (p, n) => (p < 0 ? 0 : p >= n ? n - 1 : p);
 // medianBlur (8 bits; borda replicada)
 // ---------------------------------------------------------------------------
 
-/** cv2.medianBlur(img8, k) para qualquer número de canais. */
+/** cv2.medianBlur(img8, k) para qualquer número de canais (histograma com 16 grupos para achar rápido). */
 export function medianBlur(img, k) {
   const { w, h, c, d } = img;
   const out = mat(w, h, c, Uint8Array), o = out.d, r = k >> 1;
-  const hist = new Int32Array(256), meio = (k * k) >> 1;
+  const hist = new Int32Array(256), grosso = new Int32Array(16), meio = (k * k) >> 1;
+  const xr = new Int32Array(w + 2 * r + 1);
+  for (let x = -r - 1; x < w + r; x++) xr[x + r + 1] = replica(x, w);
   for (let ch = 0; ch < c; ch++) {
     for (let y = 0; y < h; y++) {
-      hist.fill(0);
-      for (let dy = -r; dy <= r; dy++) {
-        const yy = replica(y + dy, h) * w;
-        for (let dx = -r; dx <= r; dx++) hist[d[(yy + replica(dx, w)) * c + ch]]++;
+      hist.fill(0); grosso.fill(0);
+      const linhas = [];
+      for (let dy = -r; dy <= r; dy++) linhas.push(replica(y + dy, h) * w);
+      for (const yy of linhas) {
+        for (let dx = -r; dx <= r; dx++) { const v = d[(yy + replica(dx, w)) * c + ch]; hist[v]++; grosso[v >> 4]++; }
       }
       for (let x = 0; x < w; x++) {
         if (x > 0) {
-          const xs = replica(x - r - 1, w), xe = replica(x + r, w);
-          for (let dy = -r; dy <= r; dy++) {
-            const yy = replica(y + dy, h) * w;
-            hist[d[(yy + xs) * c + ch]]--;
-            hist[d[(yy + xe) * c + ch]]++;
+          const xs = xr[x], xe = xr[x + 2 * r + 1];
+          for (const yy of linhas) {
+            const a = d[(yy + xs) * c + ch], b = d[(yy + xe) * c + ch];
+            hist[a]--; grosso[a >> 4]--; hist[b]++; grosso[b >> 4]++;
           }
         }
-        let s = 0, v = 0;
-        for (; v < 256; v++) { s += hist[v]; if (s > meio) break; }
+        let s = 0, g = 0;
+        for (; g < 16; g++) { if (s + grosso[g] > meio) break; s += grosso[g]; }
+        let v = g << 4;
+        for (; ; v++) { s += hist[v]; if (s > meio) break; }
         o[(y * w + x) * c + ch] = v;
       }
     }
@@ -93,70 +100,73 @@ export function nucleoGaussiano(n, sigma) {
   return k;
 }
 
-/** Linha estendida com BORDER_REFLECT_101 (r elementos de cada lado, por canal). */
-function linhaComBorda(d, base, w, c, r) {
-  const L = new Float32Array((w + 2 * r) * c);
-  for (let x = -r; x < w + r; x++) {
-    const sx = reflete101(x, w);
-    for (let k = 0; k < c; k++) L[(x + r) * c + k] = d[base + sx * c + k];
-  }
-  return L;
-}
-
 /**
  * Filtro separável float32 (FilterEngine do OpenCV, versão AVX2): linhas com RowVec_32f (FMA nos blocos de
- * 8) e colunas com SymmColumnVec_32f (núcleo simétrico) ou o código pequeno (núcleo de 3).
+ * 8 e no de 4 que sobra) e colunas com SymmColumnVec_32f (núcleo simétrico) ou o código pequeno (núcleo de 3).
  */
 function sepFiltroF32(img, kx, ky, tipoX = "geral", tipoY = "simetrico") {
   const { w, h, c, d } = img;
-  const W = w * c, rx = kx.length >> 1, ry = ky.length >> 1;
+  const W = w * c, rx = kx.length >> 1, ry = ky.length >> 1, nk = kx.length;
   const lim = W - (W % 8);
   const lim4 = W - (W % 4);   // linhas: blocos de 8 (AVX) e um de 4 (SSE), todos com FMA
   const tmp = new Float32Array(W * h);
+  const L = new Float32Array((w + 2 * rx) * c);
+  // de onde vem cada posição da linha estendida (BORDER_REFLECT_101)
+  const fonte = new Int32Array(L.length);
+  for (let x = -rx; x < w + rx; x++) {
+    const sx = reflete101(x, w);
+    for (let k = 0; k < c; k++) fonte[(x + rx) * c + k] = sx * c + k;
+  }
+  const k0 = kx[0];
   for (let y = 0; y < h; y++) {
-    const L = linhaComBorda(d, y * W, w, c, rx);
-    const o = y * W;
-    for (let i = 0; i < W; i++) {
-      let s;
-      if (tipoX === "geral") {
-        if (i < lim4) { s = f32(L[i] * kx[0]); for (let k = 1; k < kx.length; k++) s = fma(L[i + k * c], kx[k], s); }
-        else { s = f32(kx[0] * L[i]); for (let k = 1; k < kx.length; k++) s = f32(s + f32(kx[k] * L[i + k * c])); }
-      } else if (tipoX === "assim3") {   // [-1, 0, 1] * k1
-        const k1 = kx[2];
-        s = f32(L[i + 2 * c] - L[i]);
-        if (k1 !== 1) s = f32(s * k1);
-      } else {                            // simétrico de 3: [k1, k0, k1]
-        const k0 = kx[1], k1 = kx[0];
-        s = fma(L[i + c], k0, f32(f32(L[i] + L[i + 2 * c]) * k1));
+    const base = y * W, o = y * W;
+    for (let i = 0; i < L.length; i++) L[i] = d[base + fonte[i]];
+    if (tipoX === "geral") {
+      for (let i = 0; i < lim4; i++) {
+        let s = f32(L[i] * k0);
+        for (let k = 1, p = i + c; k < nk; k++, p += c) s = fma(L[p], kx[k], s);
+        tmp[o + i] = s;
       }
-      tmp[o + i] = s;
+      for (let i = lim4; i < W; i++) {
+        let s = f32(k0 * L[i]);
+        for (let k = 1, p = i + c; k < nk; k++, p += c) s = f32(s + f32(kx[k] * L[p]));
+        tmp[o + i] = s;
+      }
+    } else if (tipoX === "assim3") {   // [-1, 0, 1] * k1
+      const k1 = kx[2];
+      for (let i = 0; i < W; i++) {
+        const s = f32(L[i + 2 * c] - L[i]);
+        tmp[o + i] = k1 !== 1 ? f32(s * k1) : s;
+      }
+    } else {                            // simétrico de 3: [k1, k0, k1]
+      const kc = kx[1], k1 = kx[0];
+      for (let i = 0; i < W; i++) tmp[o + i] = fma(L[i + c], kc, f32(f32(L[i] + L[i + 2 * c]) * k1));
     }
   }
   const out = mat(w, h, c);
   const o = out.d;
   const linhaY = (y) => reflete101(y, h) * W;
+  const A = new Int32Array(ry + 1), B = new Int32Array(ry + 1);
   for (let y = 0; y < h; y++) {
     const ini = y * W;
     if (tipoY === "simetrico") {
-      const k0 = ky[ry];
-      const linhas = [];
-      for (let k = 1; k <= ry; k++) linhas.push([linhaY(y + k), linhaY(y - k), ky[ry + k]]);
+      const kc = ky[ry];
+      for (let k = 1; k <= ry; k++) { A[k] = linhaY(y + k); B[k] = linhaY(y - k); }
       const centro = linhaY(y);
-      for (let i = 0; i < W; i++) {
-        let s;
-        if (i < lim) {
-          s = f32(tmp[centro + i] * k0);
-          for (const [a, b, kk] of linhas) s = fma(f32(tmp[a + i] + tmp[b + i]), kk, s);
-        } else {
-          s = f32(k0 * tmp[centro + i]);
-          for (const [a, b, kk] of linhas) s = f32(s + f32(kk * f32(tmp[a + i] + tmp[b + i])));
-        }
+      for (let i = 0; i < lim; i++) {
+        let s = f32(tmp[centro + i] * kc);
+        for (let k = 1; k <= ry; k++) s = fma(f32(tmp[A[k] + i] + tmp[B[k] + i]), ky[ry + k], s);
+        o[ini + i] = s;
+      }
+      for (let i = lim; i < W; i++) {
+        let s = f32(kc * tmp[centro + i]);
+        for (let k = 1; k <= ry; k++) s = f32(s + f32(ky[ry + k] * f32(tmp[A[k] + i] + tmp[B[k] + i])));
         o[ini + i] = s;
       }
     } else if (tipoY === "simetrico3") {     // SymmColumnSmallVec_32f: (S0+S2)*k1 + S1*k0
-      const k0 = ky[1], k1 = ky[0];
+      const kc = ky[1], k1 = ky[0];
       const a = linhaY(y - 1), b = linhaY(y), cc = linhaY(y + 1);
-      for (let i = 0; i < W; i++) o[ini + i] = fma(f32(tmp[a + i] + tmp[cc + i]), k1, f32(tmp[b + i] * k0));
+      for (let i = 0; i < W; i++) o[ini + i] = fma(f32(tmp[a + i] + tmp[cc + i]), k1, f32(tmp[b + i] * kc));
     } else {                                 // assimétrico de 3: (S2 - S0) * k1
       const k1 = ky[2];
       const a = linhaY(y - 1), cc = linhaY(y + 1);
@@ -187,29 +197,32 @@ export function sobel8(img, dx) {
 // erode / dilate (núcleo retangular; fora da foto não conta)
 // ---------------------------------------------------------------------------
 
+// mínimo/máximo de uma janela [i - r, i + k - 1 - r] (fora da foto não conta), van Herk/Gil-Werman
+function janela1d(src, n, k, r, maximo, ini, passo, dst, g, hh) {
+  const pior = maximo ? -Infinity : Infinity;
+  const pega = (j) => (j < 0 || j >= n ? pior : src[ini + j * passo]);
+  // blocos de k começando em -r
+  const tot = n + k;
+  for (let b = 0; b < tot; b += k) {
+    let acc = pior;
+    for (let j = 0; j < k && b + j < tot; j++) { const v = pega(b + j - r); acc = maximo ? (v > acc ? v : acc) : (v < acc ? v : acc); g[b + j] = acc; }
+    acc = pior;
+    for (let j = Math.min(k, tot - b) - 1; j >= 0; j--) { const v = pega(b + j - r); acc = maximo ? (v > acc ? v : acc) : (v < acc ? v : acc); hh[b + j] = acc; }
+  }
+  for (let i = 0; i < n; i++) {
+    const a = hh[i], b = g[i + k - 1];
+    dst[ini + i * passo] = maximo ? (a > b ? a : b) : (a < b ? a : b);
+  }
+}
+
 function morfologia(img, kw, kh, maximo) {
   const { w, h, c, d } = img;
   const Tipo = d.constructor;
   const tmp = new Tipo(d.length), out = mat(w, h, c, Tipo);
   const rx = kw >> 1, ry = kh >> 1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const x0 = Math.max(0, x - rx), x1 = Math.min(w - 1, x + kw - 1 - rx);
-      for (let k = 0; k < c; k++) {
-        let v = d[(y * w + x0) * c + k];
-        for (let xx = x0 + 1; xx <= x1; xx++) { const t = d[(y * w + xx) * c + k]; if (maximo ? t > v : t < v) v = t; }
-        tmp[(y * w + x) * c + k] = v;
-      }
-    }
-  }
-  for (let y = 0; y < h; y++) {
-    const y0 = Math.max(0, y - ry), y1 = Math.min(h - 1, y + kh - 1 - ry);
-    for (let i = 0; i < w * c; i++) {
-      let v = tmp[y0 * w * c + i];
-      for (let yy = y0 + 1; yy <= y1; yy++) { const t = tmp[yy * w * c + i]; if (maximo ? t > v : t < v) v = t; }
-      out.d[y * w * c + i] = v;
-    }
-  }
+  const g = new Float64Array(Math.max(w, h) + Math.max(kw, kh) + 1), hh = new Float64Array(g.length);
+  for (let y = 0; y < h; y++) for (let k = 0; k < c; k++) janela1d(d, w, kw, rx, maximo, y * w * c + k, c, tmp, g, hh);
+  for (let i = 0; i < w * c; i++) janela1d(tmp, h, kh, ry, maximo, i, w * c, out.d, g, hh);
   return out;
 }
 /** cv2.erode(img, np.ones((k, k))) */
@@ -463,7 +476,7 @@ export function pyrUp(img, dw = img.w * 2, dh = img.h * 2) {
 // ---------------------------------------------------------------------------
 
 /** cvRound: arredonda para o par mais perto no empate. */
-const rint = (x) => { const r = Math.round(x); return r - x === 0.5 && (r & 1) ? r - 1 : r; };
+export const rint = (x) => { const r = Math.round(x); return r - x === 0.5 && (r & 1) ? r - 1 : r; };
 
 function tabelaLinear(sn, dn) {
   const escala = sn / dn;

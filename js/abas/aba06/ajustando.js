@@ -7,7 +7,7 @@
 // As fotos prontas ficam com o MESMO NOME. "Salvar em" é opcional: vazio, elas saem num ZIP baixado.
 // As originais não mudam. O trabalho pesado roda em segundo plano (trabalhador_ajuste.js).
 import { el, botao, grupo } from "../../ui/dom.js";
-import { info, aviso, perguntar, mostrarAviso } from "../../ui/dialogos.js";
+import { info, aviso, perguntar, perguntarSimNaoCancelar, mostrarAviso } from "../../ui/dialogos.js";
 import { escolherPasta, pedirEscrita, Pasta } from "../../nucleo/arquivos.js";
 import { EXTENSOES_IMAGEM, ehImagem, compararNatural } from "../../nucleo/fotos.js";
 import { comparar } from "../../nucleo/py.js";
@@ -15,6 +15,7 @@ import { criarZip, baixar, nomeDoZip } from "../../nucleo/zip.js";
 import { identificar, float_py } from "../aba09/logica.js";
 import { ENQUADRAR_PADRAO, FORMATOS, cor_rgb } from "./logica_enquadrar.js";
 import { VISTAS_PADRAO } from "./logica_ajustar_vistas.js";
+import { FUNDO_SENS_PADRAO } from "./logica_fundo_branco.js";
 
 const msgErro = (e) => e?.message || String(e);
 const splitBase = (nome) => { const k = nome.lastIndexOf("."); return k > 0 ? nome.slice(0, k) : nome; };
@@ -44,6 +45,11 @@ class Ajudantes {
         this.todos.push(w); this.livres.push(w);
       }
     } catch { this.semWorker = true; }
+  }
+  /** Passa para a frente da fila os pedidos ainda não começados que passam no filtro. */
+  priorizar(filtro) {
+    const frente = this.fila.filter((t) => filtro(t.pedido));
+    if (frente.length) this.fila = [...frente, ...this.fila.filter((t) => !filtro(t.pedido))];
   }
   pedir(pedido, prioridade = false) {
     return new Promise((resolver, rejeitar) => {
@@ -107,6 +113,11 @@ export function montarAjustando(f, modo) {
   let prontas = [];              // [{nome, dados | obter}] da última geração (vão para o "Baixar ZIP")
   let soZip = false, zipando = false, gerando = false;
   let geracao = 0, previaN = 0, agendado = null;
+  // fundo branco (só stills): separação produto/fundo de cada foto (chave da foto -> estado)
+  const fundos = new Map();
+  const analisando = new Map();  // "chave|sens|vaos" -> Promise do estado
+  let gerFundo = 0, agendadoFundo = null;
+  let fbLigado = null, fbSens = null, fbVaos = null, fbDetalhes = null, lblFundo = null, btMarcadas = null;
 
   // ---------------- pastas ----------------
   const origem = { pasta: null, campo: el("input", { type: "text", readOnly: true, placeholder: "nenhuma pasta escolhida" }) };
@@ -174,11 +185,22 @@ export function montarAjustando(f, modo) {
         botao("Voltar ao padrão", () => padrao()), botao("Atualizar prévia", () => mostrarPrevia()),
         el("span.sub", {}, "Padrão = igual ao exemplo: 928 x 1152 px, fundo branco, produto no centro."))));
     campos.fundo.addEventListener("input", () => { try { corEscolhida.value = "#" + cor_rgb(campos.fundo.value).map((v) => v.toString(16).padStart(2, "0")).join(""); } catch { /* ainda digitando */ } });
+    fbLigado = el("input", { type: "checkbox", onchange: () => mudouFundoBranco() });
+    fbSens = el("input", { type: "text", value: String(FUNDO_SENS_PADRAO), style: { width: "56px", marginLeft: "6px" }, oninput: () => agendarParamFundo() });
+    fbVaos = el("input", { type: "checkbox", onchange: () => agendarParamFundo() });
+    lblFundo = el("span.sub", { style: { marginLeft: "8px" } });
+    btMarcadas = botao("Conferir as marcadas", () => revisarFundo(true));
+    fbDetalhes = el("div", { style: { display: "none" } },
+      el("div.linha", { style: { marginTop: "8px" } }, el("span", { style: { color: "var(--ok)" } }, "Precisão: alta  ·  a borda do produto é preservada")),
+      el("div.linha", { style: { marginTop: "8px" } }, el("span", {}, "Tolerância:"), fbSens,
+        el("span.sub", { style: { marginLeft: "6px" } }, "(1 a 100 · maior = tira mais fundo · menor = protege partes do produto parecidas com o fundo)")),
+      el("label.check", { style: { marginTop: "6px" } }, fbVaos,
+        " Limpar também o fundo que aparece por dentro do produto (vãos: entre as pernas da cadeira, alça de caneca…)"),
+      el("div.linha", { style: { marginTop: "8px" } }, botao("Conferir esta foto…", () => revisarFundo(false)), btMarcadas, lblFundo));
     f.append(grupo("Fundo branco",
-      el("label.check", { style: { opacity: "0.6" } }, el("input", { type: "checkbox", disabled: true }),
+      el("label.check", {}, fbLigado,
         " Deixar o fundo da foto branco  (o programa acha o produto e troca o fundo pela cor do fundo da foto pronta)"),
-      el("div.sub", { style: { marginTop: "4px" } }, "Esta opção ainda está sendo convertida para o site. Enquanto isso, " +
-        "para trocar o fundo de estúdio (cinza, bege, com sombra) use o programa WESTSUP no computador.")));
+      fbDetalhes));
   } else {
     posicao = el("select", { onchange: () => agendarPrevia() }, ...["Centro", "Onde tem mais detalhe"].map((v) => el("option", { value: v }, v)));
     lblFino = el("span.sub", { style: { marginLeft: "8px" } });
@@ -204,7 +226,10 @@ export function montarAjustando(f, modo) {
   function padrao() {
     for (const [k, c] of Object.entries(campos)) c.value = String(PADRAO[k]);
     formato.value = PADRAO.formato;
-    if (STILLS) { cortar.checked = true; corEscolhida.value = "#ffffff"; } else posicao.value = PADRAO.posicao;
+    if (STILLS) {
+      cortar.checked = true; corEscolhida.value = "#ffffff";
+      if (fbSens.value !== String(FUNDO_SENS_PADRAO) || fbVaos.checked) { fbSens.value = String(FUNDO_SENS_PADRAO); fbVaos.checked = false; agendarParamFundo(); }
+    } else posicao.value = PADRAO.posicao;
     agendarPrevia();
   }
 
@@ -217,8 +242,9 @@ export function montarAjustando(f, modo) {
       if (!(largura >= 50 && largura <= 10000 && altura >= 50 && altura <= 10000)) throw new Error("O tamanho final deve ficar entre 50 e 10000 pixels.");
       if (!(pl >= 1 && pl <= 100 && pa >= 1 && pa <= 100)) throw new Error("As porcentagens devem ficar entre 1 e 100.");
       if (!(qualidade >= 1 && qualidade <= 100)) throw new Error("A qualidade do JPG deve ficar entre 1 e 100.");
+      const [fundo_sens, fundo_vaos] = paramFundo();
       return { largura, altura, pct_largura: pl, pct_altura: pa, fundo: cor_rgb(campos.fundo.value), cortar_bordas: cortar.checked,
-        formato: formato.value, qualidade };
+        formato: formato.value, qualidade, fundo_branco: fundoLigado(), fundo_sens, fundo_vaos, fundo_politica: "previa" };
     }
     const z = campos.zoom.value.replace(/,/g, ".");
     const zoom = z === "" ? 0 : float_ou_null(z), tolerancia = int_py(campos.tolerancia.value);
@@ -232,7 +258,8 @@ export function montarAjustando(f, modo) {
 
   // ---------------- lista + prévia ----------------
   const corpoLista = el("tbody");
-  const tabela = el("table.tabela", {}, el("thead", {}, el("tr", {}, el("th", {}, "Foto"), el("th", { style: { textAlign: "center" } }, "Tamanho original"), el("th", {}, "Pasta"))), corpoLista);
+  const tabela = el("table.tabela", {}, el("thead", {}, el("tr", {}, el("th", {}, "Foto"), el("th", { style: { textAlign: "center" } }, "Tamanho original"), el("th", {}, "Pasta"),
+    ...(STILLS ? [el("th", { style: { whiteSpace: "nowrap" } }, "Fundo branco")] : []))), corpoLista);
   const rolagem = el("div.rolagem-tabela", { tabIndex: 0, style: { flex: "0 0 440px", maxHeight: "430px", minHeight: "360px" } }, tabela);
   rolagem.addEventListener("keydown", (e) => {
     if (e.key === "Delete") { removerSelecionada(); e.preventDefault(); }
@@ -275,15 +302,18 @@ export function montarAjustando(f, modo) {
 
   function redesenharLista(selecionar_ = null) {
     corpoLista.replaceChildren(...itens.map((it, n) => {
-      const tr = el("tr", { style: { cursor: "pointer" }, onclick: () => selecionar(n) },
+      const tr = el("tr", { style: { cursor: "pointer" }, onclick: () => selecionar(n), ondblclick: () => { if (STILLS) revisarFundo(false); } },
         el("td", { title: it.nome, style: { maxWidth: "200px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, it.nome),
         el("td", { style: { textAlign: "center", whiteSpace: "nowrap" } }, it.tamanho ?? "…"),
-        el("td", { style: { maxWidth: "110px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, it.pasta));
+        el("td", { style: { maxWidth: "110px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, it.pasta),
+        ...(STILLS ? [el("td", { style: { whiteSpace: "nowrap" } })] : []));
       it.tr = tr;
+      if (STILLS) atualizarLinhaFundo(it);
       return tr;
     }));
     status.textContent = `${itens.length} foto(s)`;
     atualizarZona();
+    atualizarResumoFundo();
     if (itens.length) selecionar(Math.min(selecionar_ ?? 0, itens.length - 1));
     else { selecionado = -1; desenharVazio(); }
     lerTamanhos();
@@ -345,7 +375,7 @@ export function montarAjustando(f, modo) {
   }
 
   function adicionar(fotos, substituir = false) {
-    if (substituir) itens = [];
+    if (substituir) { itens = []; esquecerFundos(); }
     const ja = new Set(itens.map((it) => it.chave));
     let novas = 0;
     for (const foto of fotos) {
@@ -355,6 +385,7 @@ export function montarAjustando(f, modo) {
       novas++;
     }
     redesenharLista(novas ? itens.length - novas : null);
+    iniciarAnaliseFundo();
     if (!substituir) mostrarAviso(novas ? `✓ ${novas} foto(s) adicionada(s)` : "Essas fotos já estão na lista");
   }
 
@@ -406,10 +437,12 @@ export function montarAjustando(f, modo) {
 
   function limparLista() {
     itens = []; ajustes.clear(); ultimaInfo = {};
+    esquecerFundos();
     corpoLista.replaceChildren();
     status.textContent = "";
     selecionado = -1;
     if (lblFino) lblFino.textContent = "";
+    atualizarResumoFundo();
     atualizarZona();
     desenharVazio();
   }
@@ -451,10 +484,23 @@ export function montarAjustando(f, modo) {
     const larg = Math.max(200, previa.clientWidth - 32), alt = Math.max(200, previa.clientHeight - 24);
     const caixa = [Math.floor((larg - 20) / 2), Math.max(60, alt - 60)];
     ajuda().cancelar((p) => p.tipo === "previa");
+    let est = null, selecao = null, mascara = null;
+    if (cfg.fundo_branco) {
+      est = estadoFundo(it, cfg.fundo_sens, cfg.fundo_vaos);
+      if (!est) {
+        erroNaPrevia("Analisando a foto (fundo branco)…", "var(--suave)");
+        try { est = await analisar(it, cfg.fundo_sens, cfg.fundo_vaos, true); } catch (e) { if (msgErro(e) === "cancelado") return; }
+        if (n !== previaN) return;
+        atualizarLinhaFundo(it);
+        atualizarResumoFundo();
+      }
+      if (est && !est.pular) selecao = est.mascara;
+      mascara = mascaraParaUsar(est, cfg.fundo_politica);
+    }
     let r;
     try {
       const arquivo = await it.obter();
-      r = await ajuda().pedir({ tipo: "previa", arquivo, modo, cfg, ajuste: { ...(ajustes.get(it.chave) || {}) }, caixa }, true);
+      r = await ajuda().pedir({ tipo: "previa", arquivo, modo, cfg, ajuste: { ...(ajustes.get(it.chave) || {}) }, caixa, mascara, selecao }, true);
     } catch (e) {
       if (msgErro(e) === "cancelado") return;
       if (n === previaN) erroNaPrevia(`Não consegui abrir a foto:\n${msgErro(e)}`, "var(--erro)");
@@ -463,6 +509,11 @@ export function montarAjustando(f, modo) {
     if (n !== previaN) return;
     const esq = canvasDe(r.esquerda), dir = canvasDe(r.pronta);
     let tituloEsq = "Original", rodape = null;
+    if (selecao) tituloEsq = "Seleção  (azul = fundo)";
+    if (STILLS && cfg.fundo_branco) {
+      const [texto, cor] = textoFundoLongo(est);
+      rodape = el("div", { style: { color: cor, fontWeight: "700", fontSize: "12px", marginTop: "8px" } }, texto);
+    }
     if (!STILLS) {
       ultimaInfo = r.info;
       const aj = ajustes.get(it.chave) || {};
@@ -488,6 +539,219 @@ export function montarAjustando(f, modo) {
       el("div", { style: { fontWeight: "700", color: cor, marginBottom: "8px" } }, titulo), canvas);
     previa.replaceChildren(el("div", { style: { display: "flex", gap: "20px" } },
       coluna(tituloEsq, "var(--suave)", esq), coluna(`Pronta  ·  ${cfg.largura} x ${cfg.altura} px`, "var(--destaque)", dir)), ...(rodape ? [rodape] : []));
+  }
+
+  // ---------------- fundo branco (só stills) ----------------
+  const fundoLigado = () => STILLS && fbLigado.checked;
+
+  /** (tolerância, limpar vãos) escolhidos na tela. */
+  function paramFundo() {
+    if (!STILLS) return [FUNDO_SENS_PADRAO, false];
+    const v = float_ou_null(fbSens.value.replace(/,/g, "."));
+    const sens = v === null || !Number.isFinite(v) ? FUNDO_SENS_PADRAO : Math.trunc(v);
+    return [Math.max(1, Math.min(100, sens)), fbVaos.checked];
+  }
+
+  function esquecerFundos() {
+    fundos.clear();
+    gerFundo++;
+    if (ajudantes) ajudantes.cancelar((p) => p.tipo === "analisar" && !p.daGeracao);
+  }
+
+  /** Estado da foto, se já tiver para esta tolerância (ou se a pessoa mexeu nela). */
+  function estadoFundo(it, sens, vaos) {
+    const est = fundos.get(it.chave);
+    return est && (est.manual || (est.sens === sens && est.vaos === vaos)) ? est : null;
+  }
+
+  /** Analisa a foto em segundo plano (uma vez só para cada tolerância). Retorna o estado. */
+  function analisar(it, sens, vaos, prioridade = false, daGeracao = false) {
+    const ja = estadoFundo(it, sens, vaos);
+    if (ja) return Promise.resolve(ja);
+    const k = `${it.chave}|${sens}|${vaos}`;
+    if (analisando.has(k)) {
+      if (prioridade) ajuda().priorizar((p) => p.tipo === "analisar" && p.chave === k);
+      return analisando.get(k);
+    }
+    const promessa = (async () => {
+      let novo;
+      try {
+        const arquivo = await it.obter();
+        const r = await ajuda().pedir({ tipo: "analisar", chave: k, daGeracao, arquivo, sens, vaos }, prioridade);
+        novo = { auto: r.mascara, mascara: r.mascara, status: r.status, motivo: r.motivo, sens_usada: r.sens_usada ?? sens };
+      } catch (e) {
+        if (msgErro(e) === "cancelado") throw e;
+        novo = { auto: null, mascara: null, status: "erro", motivo: `não consegui abrir a foto (${msgErro(e)})` };
+      }
+      Object.assign(novo, { sens, vaos, manual: false, revisada: false, pular: false });
+      const atual = fundos.get(it.chave);
+      if (atual && atual.manual) return atual;     // a pessoa já mexeu nesta foto: fica como ela deixou
+      fundos.set(it.chave, novo);
+      return novo;
+    })();
+    analisando.set(k, promessa);
+    promessa.then(() => analisando.delete(k), () => analisando.delete(k));
+    return promessa;
+  }
+
+  /** Começa (ou recomeça) a análise de todas as fotos da lista. */
+  function iniciarAnaliseFundo() {
+    if (!fundoLigado()) return;
+    const g = ++gerFundo;
+    const [sens, vaos] = paramFundo();
+    // o que ainda nem começou e era para outra tolerância não serve mais
+    ajuda().cancelar((p) => p.tipo === "analisar" && !p.daGeracao && (p.sens !== sens || p.vaos !== vaos));
+    for (const it of itens) {
+      if (estadoFundo(it, sens, vaos)) continue;
+      analisar(it, sens, vaos).then(() => {
+        if (g !== gerFundo) return;
+        atualizarLinhaFundo(it);
+        atualizarResumoFundo();
+        if (itens[selecionado] === it) agendarPrevia();
+      }, () => {});
+    }
+    atualizarResumoFundo();
+  }
+
+  function mudouFundoBranco() {
+    if (fbLigado.checked) {
+      fbDetalhes.style.display = "";
+      iniciarAnaliseFundo();
+    } else {
+      fbDetalhes.style.display = "none";
+      gerFundo++;
+      if (ajudantes) ajudantes.cancelar((p) => p.tipo === "analisar" && !p.daGeracao);
+    }
+    atualizarColunaFundo();
+    agendarPrevia();
+  }
+
+  function agendarParamFundo() {
+    clearTimeout(agendadoFundo);
+    agendadoFundo = setTimeout(() => {
+      agendadoFundo = null;
+      if (fundoLigado()) { iniciarAnaliseFundo(); atualizarColunaFundo(); agendarPrevia(); }
+    }, 700);
+  }
+
+  /** Seleção para trocar o fundo desta foto, ou null = manter o fundo original. */
+  function mascaraParaUsar(est, politica) {
+    if (!est || est.pular || !est.mascara) return null;
+    if (!est.revisada) {
+      if (est.status === "falhou" || est.status === "erro") return null;
+      if (est.status === "verificar" && politica === "so_ok") return null;
+    }
+    return est.mascara;
+  }
+
+  /** [texto da coluna, cor] desta foto. */
+  function rotuloFundo(it) {
+    if (!fundoLigado()) return ["", ""];
+    const est = estadoFundo(it, ...paramFundo());
+    if (!est) return ["… analisando", ""];
+    if (est.pular) return ["— Fundo original", "var(--suave)"];
+    if (est.status === "erro") return ["✕ Erro", "var(--erro)"];
+    if (est.revisada) return ["✓ Conferida", "var(--destaque)"];
+    return { ok: ["✓ OK", "var(--ok)"], verificar: ["⚠ Conferir", "var(--alerta)"], falhou: ["✕ Não separou", "var(--erro)"] }[est.status] || ["", ""];
+  }
+
+  /** Frase que explica a situação da foto (embaixo da prévia). */
+  function textoFundoLongo(est) {
+    const dica = "  Clique duas vezes na foto da lista para conferir e corrigir.";
+    if (!est) return ["Analisando a foto…", "var(--suave)"];
+    const motivo = est.motivo || "";
+    if (est.pular) return ["— Esta foto fica com o fundo original (você escolheu)." + dica, "var(--suave)"];
+    if (est.status === "erro") return [`✕ ${motivo.slice(0, 1).toUpperCase()}${motivo.slice(1)}.`, "var(--erro)"];
+    if (est.revisada) return ["✓ Conferida por você: o fundo vai ser trocado com esta seleção.  Clique duas vezes para mexer de novo.", "var(--destaque)"];
+    if (est.status === "ok") return ["✓ Produto e fundo separados sem problemas.", "var(--ok)"];
+    if (est.status === "verificar") return [`⚠ Confira: ${motivo}.` + dica, "var(--alerta)"];
+    return [`✕ Não consegui separar (${motivo}). Fica com o fundo original, a não ser que você corrija a seleção.` + dica, "var(--erro)"];
+  }
+
+  function atualizarLinhaFundo(it) {
+    if (!STILLS) return;
+    for (const x of itens) {
+      if (x.chave !== it.chave || !x.tr) continue;
+      const [texto, cor] = rotuloFundo(x);
+      const td = x.tr.children[3];
+      if (td) { td.textContent = texto; td.style.color = cor; }
+    }
+  }
+
+  function atualizarColunaFundo() {
+    if (!STILLS) return;
+    for (const it of itens) atualizarLinhaFundo(it);
+    atualizarResumoFundo();
+  }
+
+  function contarFundos() {
+    const [sens, vaos] = paramFundo();
+    const c = { ok: 0, verificar: 0, falhou: 0, conferida: 0, pular: 0, pendente: 0 };
+    for (const it of itens) {
+      const est = estadoFundo(it, sens, vaos);
+      if (!est) c.pendente++;
+      else if (est.pular) c.pular++;
+      else if (est.revisada) c.conferida++;
+      else if (est.status === "ok" || est.status === "verificar") c[est.status]++;
+      else c.falhou++;
+    }
+    return c;
+  }
+
+  function atualizarResumoFundo() {
+    if (!STILLS || !lblFundo) return;
+    if (!fbLigado.checked || !itens.length) {
+      lblFundo.textContent = "";
+      btMarcadas.textContent = "Conferir as marcadas";
+      return;
+    }
+    const c = contarFundos();
+    const partes = [];
+    for (const [chave, texto] of [["ok", "✓ {} OK"], ["conferida", "✓ {} conferida(s)"], ["verificar", "⚠ {} para conferir"],
+      ["falhou", "✕ {} não separou"], ["pular", "— {} com o fundo original"], ["pendente", "analisando… faltam {}"]]) {
+      if (c[chave]) partes.push(texto.replace("{}", c[chave]));
+    }
+    lblFundo.textContent = partes.join("   ·   ");
+    const marcadas = c.verificar + c.falhou;
+    btMarcadas.textContent = marcadas ? `Conferir as marcadas (${marcadas})` : "Conferir as marcadas";
+  }
+
+  function revisarFundo(marcadas) {
+    if (!fundoLigado()) return;
+    if (!itens.length) { info("Traga as fotos primeiro."); return; }
+    if (marcadas) {
+      const [sens, vaos] = paramFundo();
+      const lista = itens.filter((it) => {
+        const est = estadoFundo(it, sens, vaos);
+        return est && !est.pular && !est.revisada && ["verificar", "falhou", "erro"].includes(est.status);
+      });
+      if (!lista.length) {
+        info(contarFundos().pendente ? "Ainda estou analisando as fotos. Espere um pouco e tente de novo." : "Nenhuma foto marcada para conferir. ✓");
+        return;
+      }
+    }
+    info("O editor \"Conferir fundo branco\" (corrigir a seleção à mão) ainda está sendo convertido para o site.\n\n" +
+      "Por enquanto, as fotos marcadas com ✕ ficam com o fundo original e, nas marcadas com ⚠, você escolhe na hora " +
+      "de gerar se o fundo é trocado ou não. Mudar a tolerância também refaz a análise.");
+  }
+
+  /** Antes de gerar: "todas", "so_ok" ou null (cancelou). */
+  async function perguntarFundo() {
+    const c = contarFundos();
+    if (!(c.verificar || c.pendente || c.falhou)) return "todas";
+    const partes = [];
+    if (c.verificar) partes.push(`⚠ ${c.verificar} foto(s) marcadas para conferir que você ainda não conferiu`);
+    if (c.pendente) partes.push(`${c.pendente} foto(s) ainda sendo analisadas (termino durante a geração)`);
+    if (c.falhou) partes.push(`✕ ${c.falhou} foto(s) em que não consegui separar o fundo: ficam com o fundo original`);
+    const texto = "Fundo branco:\n\n• " + partes.join("\n• ");
+    if (!(c.verificar || c.pendente)) {
+      return (await perguntar(texto + "\n\nPara corrigir essas, clique duas vezes nelas na lista antes de gerar.\n\nGerar assim mesmo?")) ? "todas" : null;
+    }
+    const resposta = await perguntarSimNaoCancelar(texto + "\n\nNas fotos com ⚠ (e nas que eu marcar com ⚠ durante a geração), " +
+      "trocar o fundo mesmo assim?\n\nSim = trocar o fundo (com a seleção automática)\nNão = manter o fundo original nelas\n" +
+      "Cancelar = voltar para conferir antes");
+    if (resposta === null) return null;
+    return resposta ? "todas" : "so_ok";
   }
 
   // ---------------- ajuste fino (só vistas) ----------------
@@ -552,6 +816,12 @@ export function montarAjustando(f, modo) {
       existentes = itens.filter((it) => nomesDestino.has(splitBase(it.nome).toLowerCase())).length;
       texto = `Gerar ${itens.length} foto(s) de ${cfg.largura} x ${cfg.altura} px em:\n${dest.nome}\n\nOs nomes continuam os mesmos e as originais não mudam.`;
     }
+    if (cfg.fundo_branco) {
+      const politica = await perguntarFundo();
+      if (politica === null) return;
+      cfg.fundo_politica = politica;
+      texto += "\nO fundo das fotos vai ser trocado (fundo branco ligado).";
+    }
     if (existentes) texto += `\n\n⚠ ${existentes} foto(s) com o mesmo nome já existem lá e serão substituídas.`;
     if (!(await perguntar(texto + "\n\nContinuar?"))) return;
 
@@ -598,7 +868,15 @@ export function montarAjustando(f, modo) {
       let r;
       try {
         const arquivo = await it.obter();
-        r = await ajuda().pedir({ tipo: "gerar", arquivo, nome: it.nome, modo, cfg, ajuste: it.ajuste });
+        let mascara = null;
+        if (cfg.fundo_branco) {
+          let est = null;
+          try { est = await analisar(it, cfg.fundo_sens, cfg.fundo_vaos, false, true); } catch { est = null; }
+          mascara = mascaraParaUsar(est, cfg.fundo_politica);
+          atualizarLinhaFundo(it);
+          atualizarResumoFundo();
+        }
+        r = await ajuda().pedir({ tipo: "gerar", arquivo, nome: it.nome, modo, cfg, ajuste: it.ajuste, mascara });
       } catch (e) { r = { erro: e }; }
       resultados[i] = r;
       fila = fila.then(gravarEmOrdem);
@@ -642,7 +920,10 @@ export function montarAjustando(f, modo) {
     parar() {
       geracao++;
       gerando = false;
+      gerFundo++;
+      analisando.clear();
       clearTimeout(agendado);
+      clearTimeout(agendadoFundo);
       if (ajudantes) ajudantes.fechar();
       ajudantes = null;
     },
