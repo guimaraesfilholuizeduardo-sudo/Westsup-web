@@ -9,5 +9,5 @@ export const APLICACOES = [
   { nome: "Fotos e Vistas", icone: "🎨", descricao: "Conferir, renomear e ajustar fotos" },
   { nome: "Renomear para Subir", icone: "🏷", descricao: "Troca a referência pelo ID (mantém _1, _2…)" },
   { nome: "Contabilizador", icone: "📊", descricao: "Fichas e SKUs por dia e semana", carregar: () => import("./abas/aba08/tela.js") },
-  { nome: "Engordando Imagens", icone: "🐘", descricao: "Imagens com no mínimo 200 KB, sem mudar o conteúdo" },
+  { nome: "Engordando Imagens", icone: "🐘", descricao: "Imagens com no mínimo 200 KB, sem mudar o conteúdo", carregar: () => import("./abas/aba09/tela.js") },
 ];

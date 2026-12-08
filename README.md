@@ -45,7 +45,8 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 | 04 Renomear Imagens | pronto (Chrome/Edge gravam direto na pasta; outros navegadores baixam ZIP) |
 | 05 Configurador de Descrição | pronto (base guardada no navegador; importa/exporta o base_informacoes.json do programa) |
 | 08 Contabilizador + Diário de bordo | pronto (lançamentos e diário guardados no navegador; importa/exporta contabilizador.json e diario_de_bordo.json; exporta Excel) |
-| 06, 07 e 09 | em conversão |
+| 09 Engordando Imagens | pronto (enchimento idêntico byte a byte ao programa; conversões de formato com pixels iguais aos do Pillow; grava na pasta ou baixa ZIP) |
+| 06 e 07 | em conversão |
 
 ## Teste no navegador
 
@@ -53,4 +54,13 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 
 ```
 PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
+```
+
+### Paridade da aba 09 (imagens)
+
+```
+node testes/paridade/aba09.mjs "<WESTSUP.py>"            # cabeçalhos, enchimento, textos (gera o acervo com o Pillow)
+PW="$(npm root -g)/playwright" node testes/navegador/aba09_conversao.mjs <acervo> /tmp/saida09
+python3 -I testes/paridade/aba09_pixels.py "<WESTSUP.py>" <acervo> /tmp/saida09   # pixels das conversões
+PW="$(npm root -g)/playwright" node testes/navegador/aba09.mjs <acervo>       # tela
 ```
