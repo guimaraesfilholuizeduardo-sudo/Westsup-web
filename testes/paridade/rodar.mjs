@@ -15,22 +15,30 @@ import * as aba02 from "../../js/abas/aba02/logica.js";
 import * as aba03 from "../../js/abas/aba03/logica.js";
 import * as fotos from "../../js/nucleo/fotos.js";
 import * as aba04 from "../../js/abas/aba04/logica.js";
+import * as aba05 from "../../js/abas/aba05/logica.js";
+import { casosAba05 } from "./casos_aba05.mjs";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const westsup = process.argv[2];
 const qtd = Number(process.argv[3] || 3000);
 if (!westsup) { console.error("Informe o caminho do WESTSUP .py"); process.exit(2); }
 
-const FUNCOES = { ...excel, ...texto, ...aba01, ...aba02, ...aba03, ...fotos, ...aba04,
+const FUNCOES = { ...excel, ...texto, ...aba01, ...aba02, ...aba03, ...fotos, ...aba04, ...aba05,
   // equivalentes JS dos ganchos de teste do Python
   __indexar: (pastas) => {
     const entradas = pastas.flatMap((nomes, n) => nomes.map((nome) => ({ n_pasta: n, nome, caminho: `p${n}/${nome}` })));
     const indice = fotos.indexar_entradas(entradas);
     return Object.fromEntries([...indice.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
   },
+  __assimilar: (itens, descs, vals) => {
+    const m = new Map(itens);
+    const resumo = aba05.assimilar_informacoes(m, descs, vals);
+    return [resumo, [...m.entries()]];
+  },
+  __buscar: (itens, linhas) => aba05.buscar_informacoes(new Map(itens), linhas),
   __ordenar_natural: (nomes) => [...nomes].sort(fotos.compararNatural),
 };
-const casos = [...casosDasAbasDeTexto(qtd), ...casosDeFotos(qtd)];
+const casos = [...casosDasAbasDeTexto(qtd), ...casosDeFotos(qtd), ...casosAba05(qtd)];
 
 const pasta = mkdtempSync(join(tmpdir(), "paridade_"));
 const arqCasos = join(pasta, "casos.json");

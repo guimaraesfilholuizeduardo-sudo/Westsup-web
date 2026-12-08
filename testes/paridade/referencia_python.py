@@ -15,12 +15,14 @@ SECOES = [
     "abas/aba_03_limpar_espacos/logica.py",
     "nucleo/fotos.py",
     "abas/aba_04_renomear_imagens/logica.py",
+    "abas/aba_05_configurador_descricao/base_de_informacoes.py",
+    "abas/aba_05_configurador_descricao/logica.py",
 ]
 
 
 def carregar(caminho):
     todas = secoes(caminho)
-    ns = {"re": re, "os": os, "shutil": shutil, "__name__": "westsup_logica"}
+    ns = {"re": re, "os": os, "json": json, "ARQUIVO_BASE": "", "shutil": shutil, "__name__": "westsup_logica"}
     for nome in SECOES:
         exec(compile(todas[nome][2], nome, "exec"), ns)
     return ns
@@ -46,6 +48,12 @@ def indexar_de_verdade(ns, pastas):
 def main():
     ns = carregar(sys.argv[1])
     ns["__indexar"] = lambda pastas: indexar_de_verdade(ns, pastas)
+    def assimilar(itens, descs, vals):
+        itens = dict(itens)
+        resumo = ns["assimilar_informacoes"](itens, descs, vals)
+        return [resumo, [[k, v] for k, v in itens.items()]]
+    ns["__assimilar"] = assimilar
+    ns["__buscar"] = lambda itens, linhas: list(ns["buscar_informacoes"](dict(itens), linhas))
     ns["__ordenar_natural"] = lambda nomes: sorted(nomes, key=ns["_chave_natural"])
     casos = json.load(open(sys.argv[2], encoding="utf-8"))
     saida = []

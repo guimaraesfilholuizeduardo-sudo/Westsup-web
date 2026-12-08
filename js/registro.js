@@ -5,7 +5,7 @@ export const APLICACOES = [
   { nome: "Concat de Descrições", icone: "📝", descricao: "Descrições no padrão com <br>", carregar: () => import("./abas/aba02/tela.js") },
   { nome: "Limpar Espaços", icone: "🧹", descricao: "Tira espaços e caracteres invisíveis", carregar: () => import("./abas/aba03/tela.js") },
   { nome: "Renomear Imagens", icone: "🖼", descricao: "Troca nomes pela referência", carregar: () => import("./abas/aba04/tela.js") },
-  { nome: "Configurador de Descrição", icone: "🔤", descricao: "Monta títulos a partir da descrição" },
+  { nome: "Configurador de Descrição", icone: "🔤", descricao: "Monta títulos a partir da descrição", carregar: () => import("./abas/aba05/tela.js") },
   { nome: "Fotos e Vistas", icone: "🎨", descricao: "Conferir, renomear e ajustar fotos" },
   { nome: "Renomear para Subir", icone: "🏷", descricao: "Troca a referência pelo ID (mantém _1, _2…)" },
   { nome: "Contabilizador", icone: "📊", descricao: "Fichas e SKUs por dia e semana" },

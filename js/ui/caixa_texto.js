@@ -14,7 +14,9 @@ const ALTURA_LINHA = 22;
 
 export class CaixaTexto {
   constructor(titulo, { contador = true, quebrar = false, limite = MAX_LINHAS, manterQuebras = false,
-    altura = 6, aoCtrlEnter = null, somenteLeitura = false } = {}) {
+    altura = 6, aoCtrlEnter = null, somenteLeitura = false, aoMudar = null } = {}) {
+    this.aoMudar = aoMudar;
+    this.marcadas = new Set();   // linhas pintadas de vermelho (ex.: "não está na base")
     this.limite = limite;
     this.manterQuebras = manterQuebras;
     this.grade = !quebrar;
@@ -66,7 +68,7 @@ export class CaixaTexto {
     this.numeros.style.minWidth = `${Math.max(30, String(total + 30).length * 8 + 16)}px`;
     const frag = document.createDocumentFragment();
     for (let n = primeira + 1; n <= primeira + visiveis; n++) {
-      frag.append(el("div" + (n === atual ? ".atual" : ""), {}, String(n)));
+      frag.append(el("div" + (n === atual ? ".atual" : "") + (this.marcadas.has(n) ? ".marcada" : ""), {}, String(n)));
     }
     this.numeros.replaceChildren(frag);
     this.numeros.scrollTop = 0;
@@ -139,6 +141,7 @@ export class CaixaTexto {
 
   _mudou() {
     this._desenhar();
+    if (this.aoMudar) this.aoMudar();
     if (!this.mostrarContador) return;
     const n = limpar_linhas(this.obter()).length;
     this.lblContador.textContent = `${n}/${this.limite}`;
@@ -146,6 +149,8 @@ export class CaixaTexto {
   }
 
   // ---------------- uso pelas abas ----------------
+  /** Pinta de vermelho os números das linhas dadas (começando em 1); lista vazia tira a marcação. */
+  marcarLinhas(numeros) { this.marcadas = new Set(numeros); this._desenhar(); }
   definirTitulo(titulo) { this.lblTitulo.textContent = titulo; }
   obter() { return this.texto.value; }
   definir(linhas) { this.texto.value = linhas.join("\n"); this.texto.scrollTop = 0; this._mudou(); }

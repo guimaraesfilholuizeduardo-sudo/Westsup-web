@@ -99,6 +99,7 @@ label.check { display: inline-flex; gap: 6px; align-items: center; cursor: point
 .caixa .corpo:focus-within { border-color: var(--destaque); }
 .caixa .numeros { flex: none; min-width: 34px; background: var(--cabecalho); border-right: 1px solid var(--borda-forte); overflow: hidden; color: var(--suave); font: 11px/var(--linha) var(--fonte); text-align: right; user-select: none; cursor: default; }
 .caixa .numeros div { height: var(--linha); padding-right: 6px; border-bottom: 1px solid var(--grade); }
+.caixa .numeros div.marcada { background: var(--erro-fundo); color: var(--erro); font-weight: 700; }
 .caixa .numeros div.atual { background: var(--cabecalho-ativo); color: var(--destaque); }
 .caixa textarea { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; padding: 0 6px; font: 13px/var(--linha) var(--mono); white-space: pre; overflow: auto;
   background-image: linear-gradient(to bottom, transparent calc(var(--linha) - 1px), var(--grade) calc(var(--linha) - 1px));
@@ -114,3 +115,15 @@ label.check { display: inline-flex; gap: 6px; align-items: center; cursor: point
 .dialogo .botoes { display: flex; gap: 8px; justify-content: flex-end; }
 .carregando { padding: 40px; color: var(--suave); }
 .em-breve { padding: 40px; color: var(--suave); }
+
+/* ---------- chips de palavras (aba 05) ---------- */
+.chips { background: var(--campo); border: 1px solid var(--borda-forte); padding: 6px; height: 118px; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; }
+.chip { background: var(--botao); color: var(--texto); border: 0; border-radius: 4px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+.chip:hover { background: var(--botao-hover); }
+.chip.marcado { background: var(--primario); color: #fff; font-weight: 700; }
+.chip small { color: inherit; opacity: .7; margin-left: 6px; }
+table.tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tabela th { position: sticky; top: 0; background: var(--painel); color: var(--rotulo); text-align: left; padding: 6px; font-weight: 600; border-bottom: 1px solid var(--borda-forte); }
+table.tabela td { padding: 4px 6px; border-bottom: 1px solid var(--grade); }
+.rolagem-tabela { flex: 1; overflow: auto; background: var(--campo); border: 1px solid var(--borda-forte); min-height: 150px; }
+.btn.perigo { color: var(--erro); font-weight: 600; }
