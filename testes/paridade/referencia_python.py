@@ -3,7 +3,7 @@
 Uso: python -I referencia_python.py "<WESTSUP.py>" casos.json > saida.json
 Carrega só as seções de lógica do arquivo único (sem tkinter), na ordem original.
 """
-import json, os, re, shutil, sys, tempfile
+import datetime as _dt, json, os, re, shutil, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ferramentas"))
 from secoes import secoes
 
@@ -17,12 +17,14 @@ SECOES = [
     "abas/aba_04_renomear_imagens/logica.py",
     "abas/aba_05_configurador_descricao/base_de_informacoes.py",
     "abas/aba_05_configurador_descricao/logica.py",
+    "abas/aba_08_contabilizador/logica.py",
+    "abas/aba_08_contabilizador/diario_logica.py",
 ]
 
 
 def carregar(caminho):
     todas = secoes(caminho)
-    ns = {"re": re, "os": os, "json": json, "ARQUIVO_BASE": "", "shutil": shutil, "__name__": "westsup_logica"}
+    ns = {"re": re, "os": os, "json": json, "ARQUIVO_BASE": "", "_dt": _dt, "ARQUIVO_CONTABIL": "", "ARQUIVO_DIARIO": "", "shutil": shutil, "__name__": "westsup_logica"}
     for nome in SECOES:
         exec(compile(todas[nome][2], nome, "exec"), ns)
     return ns
@@ -54,6 +56,17 @@ def main():
         return [resumo, [[k, v] for k, v in itens.items()]]
     ns["__assimilar"] = assimilar
     ns["__buscar"] = lambda itens, linhas: list(ns["buscar_informacoes"](dict(itens), linhas))
+    d = _dt.date.fromisoformat
+    ns["__numero_semana"] = lambda iso: list(ns["numero_semana"](d(iso)))
+    ns["__texto_semana"] = lambda iso: ns["texto_semana"](d(iso))
+    ns["__dias_uteis"] = lambda iso: [x.isoformat() for x in ns["dias_uteis_da_semana"](d(iso))]
+    def tab(lanc, iso):
+        dias, linhas, totais = ns["tabela_semana"](lanc, d(iso))
+        return [[x.isoformat() for x in dias], [list(l) for l in linhas], totais]
+    ns["__tabela_semana"] = tab
+    ns["__resumo_semanas"] = lambda lanc: [[s.isoformat(), a, b, c] for s, a, b, c in ns["resumo_semanas"](lanc)]
+    ns["__resumo_categorias"] = lambda lanc: [list(x) for x in ns["resumo_categorias"](lanc)]
+    ns["__somar"] = lambda lanc: list(ns["somar"](lanc))
     ns["__ordenar_natural"] = lambda nomes: sorted(nomes, key=ns["_chave_natural"])
     casos = json.load(open(sys.argv[2], encoding="utf-8"))
     saida = []

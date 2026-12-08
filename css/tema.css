@@ -127,3 +127,24 @@ table.tabela th { position: sticky; top: 0; background: var(--painel); color: va
 table.tabela td { padding: 4px 6px; border-bottom: 1px solid var(--grade); }
 .rolagem-tabela { flex: 1; overflow: auto; background: var(--campo); border: 1px solid var(--borda-forte); min-height: 150px; }
 .btn.perigo { color: var(--erro); font-weight: 600; }
+
+/* ---------- diário de bordo (agenda de papel, aba 08) ---------- */
+.agenda { flex: 1; display: flex; max-width: 1400px; margin: 0 auto; width: 100%; background: #2b2622; border-radius: 14px; padding: 14px; gap: 0; box-shadow: 0 20px 70px #000c; min-height: 0; }
+.folha { background: #fbf8f1; color: #2a2c30; padding: 18px 22px; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.folha.esquerda { width: 330px; flex: none; background: #f1ece0; border-radius: 6px 0 0 6px; border-right: 1px solid #d8cfbd; box-shadow: inset -10px 0 18px -12px #0004; }
+.folha.direita { flex: 1; border-radius: 0 6px 6px 0; position: relative; border-left: 4px solid #9c3b37; }
+.folha .btn { background: #fffdf8; color: #2a2c30; border-color: #cfc6b4; }
+.folha .btn:hover { background: #f4eee2; border-color: #9c8f78; }
+.folha table.tabela th { background: #f1ece0; color: #5a5448; border-bottom-color: #cfc6b4; }
+.folha table.tabela td { border-bottom-color: #e4dccb; }
+.folha select { background: #fffdf8; color: #2a2c30; border-color: #cfc6b4; }
+.barra-diario { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; padding: 6px 0 8px; border-bottom: 1px solid #e0d8c6; margin-bottom: 6px; }
+.ferr { background: #fffdf8; border: 1px solid #d6ccb8; color: #2a2c30; border-radius: 5px; min-width: 28px; height: 27px; padding: 0 6px; cursor: pointer; font-size: 13px; }
+.ferr:hover { background: #efe7d6; border-color: #9c8f78; }
+.pagina-diario { flex: 1; min-height: 300px; overflow-y: auto; outline: none; padding: 2px 10px 20px 46px; font: 15px/26px Georgia, "Times New Roman", serif; color: #2a2c30; caret-color: #9c3b37;
+  background-image: linear-gradient(to right, transparent 34px, #e5b6b3 34px, #e5b6b3 35px, transparent 35px), linear-gradient(to bottom, transparent 25px, #cfdce8 25px);
+  background-size: 100% 100%, 100% 26px; background-attachment: local; }
+.linha-diario { min-height: 26px; white-space: pre-wrap; word-break: break-word; }
+.linha-diario ::selection, .pagina-diario::selection { background: #f5dc8a; color: #2a2c30; }
+.pagina-diario ::selection { background: #f5dc8a; color: #2a2c30; }
+.folha .tarefa { cursor: pointer; user-select: none; }

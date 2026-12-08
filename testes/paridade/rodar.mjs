@@ -17,6 +17,8 @@ import * as fotos from "../../js/nucleo/fotos.js";
 import * as aba04 from "../../js/abas/aba04/logica.js";
 import * as aba05 from "../../js/abas/aba05/logica.js";
 import { casosAba05 } from "./casos_aba05.mjs";
+import * as aba08 from "../../js/abas/aba08/logica.js";
+import { casosAba08 } from "./casos_aba08.mjs";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const westsup = process.argv[2];
@@ -36,9 +38,18 @@ const FUNCOES = { ...excel, ...texto, ...aba01, ...aba02, ...aba03, ...fotos, ..
     return [resumo, [...m.entries()]];
   },
   __buscar: (itens, linhas) => aba05.buscar_informacoes(new Map(itens), linhas),
+  __numero_semana: aba08.numero_semana,
+  __texto_semana: aba08.texto_semana,
+  __dias_uteis: aba08.dias_uteis_da_semana,
+  __tabela_semana: aba08.tabela_semana,
+  __resumo_semanas: aba08.resumo_semanas,
+  __resumo_categorias: aba08.resumo_categorias,
+  __somar: aba08.somar,
+  tarefas_pendentes_texto: aba08.tarefas_pendentes_texto,
+  pendencias_do_diario: aba08.pendencias_do_diario,
   __ordenar_natural: (nomes) => [...nomes].sort(fotos.compararNatural),
 };
-const casos = [...casosDasAbasDeTexto(qtd), ...casosDeFotos(qtd), ...casosAba05(qtd)];
+const casos = [...casosDasAbasDeTexto(qtd), ...casosDeFotos(qtd), ...casosAba05(qtd), ...casosAba08(qtd)];
 
 const pasta = mkdtempSync(join(tmpdir(), "paridade_"));
 const arqCasos = join(pasta, "casos.json");
