@@ -1,1 +1,45 @@
-# Westsup-web
+# WESTSUP web
+
+Versão em site do WESTSUP (central de ferramentas de cadastro de produtos), reescrita em
+JavaScript puro a partir do WESTSUP em Python (`TESTE WESTSUP ALPHA_1.20.25.py`).
+
+- **Sem servidor e sem instalação:** é um site estático. Todo o processamento (textos, fotos,
+  planilhas) acontece no navegador de quem usa; nenhum arquivo é enviado para lugar nenhum.
+- **Abre rápido:** cada módulo só é baixado quando é aberto (import dinâmico).
+- **Mesmo resultado do Python:** a lógica de cada aba é uma tradução linha a linha da original, e
+  os testes de paridade conferem que o JS dá exatamente a mesma saída que o Python.
+
+## Estrutura
+
+```
+index.html, css/tema.css     casca do site (menu lateral, Início, guias) no tema "ônix e safira"
+js/app.js, js/registro.js    janela principal e lista de módulos
+js/nucleo/                   regras compartilhadas (Excel, texto, compatibilidade com o Python)
+js/ui/                       componentes de tela (caixa estilo Excel, diálogos, sub-abas)
+js/abas/abaNN/logica.js      regras da aba (tradução fiel do logica.py)
+js/abas/abaNN/tela.js        tela da aba (equivalente ao interface.py)
+testes/paridade/             compara JS x Python com as mesmas entradas
+ferramentas/secoes.py        separa o .py único nas seções originais
+```
+
+## Teste de paridade
+
+Precisa de Python 3 e Node 18+:
+
+```
+node testes/paridade/rodar.mjs "caminho/para/TESTE WESTSUP ALPHA_1.20.25.py" 3000
+```
+
+## Publicação (Cloudflare Pages)
+
+Projeto do Pages ligado a este repositório, sem comando de build, pasta de saída `/`.
+O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
+
+## Situação dos módulos
+
+| Módulo | Situação |
+|---|---|
+| 01 Concat de Tamanhos | pronto |
+| 02 Concat de Descrições | pronto |
+| 03 Limpar Espaços | pronto |
+| 04 a 09 | em conversão |
