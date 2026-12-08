@@ -5,6 +5,7 @@
 // (dono.pedirMiniaturas). As linhas fora da tela não são pintadas pelo navegador (content-visibility).
 import { el } from "../../ui/dom.js";
 import { canvasDaFoto } from "./comum.js";
+import { listarArquivos } from "../../nucleo/operacoes.js";
 
 let medidor = null;
 
@@ -129,3 +130,16 @@ export function vb(texto, acao, classe = "", desligado = false, estilo = null) {
     type: "button", disabled: desligado, onclick: desligado ? null : acao, style: estilo, title: texto,
   }, texto);
 }
+
+/** Pasta escolhida -> {pasta, rotulo, nomes, dir}. Nos navegadores sem acesso a pastas, só leitura. */
+export async function lerPasta(pasta) {
+  if (pasta.handle) return { nomes: await listarArquivos(pasta.handle), dir: pasta.handle };
+  const nomes = [], files = new Map();
+  for (const f of pasta.arquivos) {
+    const partes = (f.webkitRelativePath || f.name).split("/");
+    if (partes.length > 2) continue;
+    nomes.push(f.name); files.set(f.name, f);
+  }
+  return { nomes: nomes.sort(), dir: null, files };
+}
+

@@ -25,25 +25,13 @@ import {
   MINIMO_VISTAS, OPCOES_FILTRO, agrupar_vistas_pastas, nomes_finais_vistas, planejar_renomeio, fotos_antigas_no_destino,
   validas, questoes, aplicar_ordem, relatorio_vistas, basename, dirname,
 } from "./logica_vistas.js";
-import { ListaVistas, vb } from "./lista_vistas.js";
+import { ListaVistas, vb, lerPasta } from "./lista_vistas.js";
 import { trabalhadores, abrirFotos } from "./comum.js";
 
 const TAM_VISTA = 104;
 const msgErro = (e) => e?.message || String(e);
 const VAZIO = "Selecione as pastas e clique em  Carregar fotos.\n\nCada linha mostra um EAN/SKU com as fotos dele. " +
   "Ordene com ← →, desconsidere o que não quiser mexer e clique em  Renomear fotos.";
-
-/** Pasta escolhida -> {pasta, rotulo, nomes, dir}. Nos navegadores sem acesso a pastas, só leitura. */
-async function lerPasta(pasta) {
-  if (pasta.handle) return { nomes: await listarArquivos(pasta.handle), dir: pasta.handle };
-  const nomes = [], files = new Map();
-  for (const f of pasta.arquivos) {
-    const partes = (f.webkitRelativePath || f.name).split("/");
-    if (partes.length > 2) continue;
-    nomes.push(f.name); files.set(f.name, f);
-  }
-  return { nomes: nomes.sort(), dir: null, files };
-}
 
 export function montarRenomeando(f, estado) {
   const dono = {
