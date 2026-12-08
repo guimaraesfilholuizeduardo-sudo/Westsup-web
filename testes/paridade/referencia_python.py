@@ -3,7 +3,7 @@
 Uso: python -I referencia_python.py "<WESTSUP.py>" casos.json > saida.json
 Carrega só as seções de lógica do arquivo único (sem tkinter), na ordem original.
 """
-import json, os, re, sys
+import json, os, re, shutil, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ferramentas"))
 from secoes import secoes
 
@@ -13,19 +13,40 @@ SECOES = [
     "nucleo/texto.py",
     "abas/aba_02_concat_descricoes/logica.py",
     "abas/aba_03_limpar_espacos/logica.py",
+    "nucleo/fotos.py",
+    "abas/aba_04_renomear_imagens/logica.py",
 ]
 
 
 def carregar(caminho):
     todas = secoes(caminho)
-    ns = {"re": re, "__name__": "westsup_logica"}
+    ns = {"re": re, "os": os, "shutil": shutil, "__name__": "westsup_logica"}
     for nome in SECOES:
         exec(compile(todas[nome][2], nome, "exec"), ns)
     return ns
 
 
+def indexar_de_verdade(ns, pastas):
+    """Cria as pastas com os nomes pedidos (arquivos vazios) e roda indexar_fotos_pastas de verdade."""
+    raiz = tempfile.mkdtemp(prefix="westsup_idx_")
+    try:
+        caminhos = []
+        for n, nomes in enumerate(pastas):
+            pasta = os.path.join(raiz, f"p{n}")
+            os.makedirs(pasta)
+            for nome in nomes:
+                open(os.path.join(pasta, nome), "wb").close()
+            caminhos.append(pasta)
+        indice = ns["indexar_fotos_pastas"](caminhos, subpastas=False)
+        return {k: [os.path.relpath(c, raiz).replace(os.sep, "/") for c in v] for k, v in sorted(indice.items())}
+    finally:
+        shutil.rmtree(raiz)
+
+
 def main():
     ns = carregar(sys.argv[1])
+    ns["__indexar"] = lambda pastas: indexar_de_verdade(ns, pastas)
+    ns["__ordenar_natural"] = lambda nomes: sorted(nomes, key=ns["_chave_natural"])
     casos = json.load(open(sys.argv[2], encoding="utf-8"))
     saida = []
     for caso in casos:

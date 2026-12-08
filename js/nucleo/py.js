@@ -73,3 +73,63 @@ export function isdigit(c) {
 
 /** c.upper() do Python (o toUpperCase do JS usa o mesmo mapeamento completo do Unicode). */
 export function upper(s) { return s.toUpperCase(); }
+
+// "zero" de cada sistema de algarismos Unicode (Nd): o valor de um dígito é a distância até o seu zero.
+const ZEROS = [48, 1632, 1776, 1984, 2406, 2534, 2662, 2790, 2918, 3046, 3174, 3302, 3430, 3558, 3664, 3792, 3872,
+  4160, 4240, 6112, 6160, 6470, 6608, 6784, 6800, 6992, 7088, 7232, 7248, 42528, 43216, 43264, 43472, 43504, 43600,
+  44016, 65296, 66720, 68912, 69734, 69872, 69942, 70096, 70384, 70736, 70864, 71248, 71360, 71472, 71904, 72016,
+  72784, 73040, 73120, 73552, 92768, 92864, 93008, 120782, 120792, 120802, 120812, 120822, 123200, 123632, 124144,
+  125264, 130032];
+
+/** int(texto) do Python para texto só de dígitos decimais Unicode (ex.: "07", "٣"). */
+export function int(texto) {
+  let n = 0;
+  for (const c of texto) {
+    const cp = c.codePointAt(0);
+    let zero = -1;
+    for (const z of ZEROS) if (cp >= z && cp - z < 10) zero = z;
+    if (zero < 0 || !RE_DECIMAL.test(c)) throw new Error(`ValueError: int(${JSON.stringify(texto)})`);
+    n = n * 10 + (cp - zero);
+  }
+  if (!texto) throw new Error("ValueError: int('')");
+  return n;
+}
+
+/** s.isdigit() do Python para um texto inteiro (vazio = false). */
+export function isdigitTexto(s) {
+  if (!s) return false;
+  for (const c of s) if (!isdigit(c)) return false;
+  return true;
+}
+
+/** Compara textos como o Python (por code point), para sort(): -1, 0 ou 1. */
+export function comparar(a, b) {
+  if (a === b) return 0;
+  const A = Array.from(a, (c) => c.codePointAt(0)), B = Array.from(b, (c) => c.codePointAt(0));
+  const n = Math.min(A.length, B.length);
+  for (let i = 0; i < n; i++) if (A[i] !== B[i]) return A[i] < B[i] ? -1 : 1;
+  return A.length < B.length ? -1 : A.length > B.length ? 1 : 0;
+}
+
+/** os.path.splitext do Windows (ntpath): ".jpg" sozinho não é extensão. */
+export function splitext(p) {
+  const sep = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
+  const ponto = p.lastIndexOf(".");
+  if (ponto > sep) {
+    for (let i = sep + 1; i < ponto; i++) if (p[i] !== ".") return [p.slice(0, ponto), p.slice(ponto)];
+  }
+  return [p, ""];
+}
+
+/** s.split() do Python sem argumento (quebra em qualquer espaço, sem pedaços vazios). */
+export function splitEspacos(s) {
+  return s.split(new RegExp(`${S}+`, "u")).filter((x) => x !== "");
+}
+
+/** int(texto) com precisão ilimitada (BigInt), para números enormes em nomes de arquivo. */
+export function intGrande(texto) {
+  let n = 0n;
+  for (const c of texto) n = n * 10n + BigInt(int(c));
+  if (!texto) throw new Error("ValueError: int('')");
+  return n;
+}
