@@ -149,3 +149,42 @@ table.tabela td { padding: 4px 6px; border-bottom: 1px solid var(--grade); }
 .pagina-diario ::selection { background: #f5dc8a; color: #2a2c30; }
 .folha .tarefa { cursor: pointer; user-select: none; }
 .barra .btn { white-space: nowrap; flex: none; }
+
+/* ---------- aba 06: listas de vistas (Renomeando / Separando vistas) ---------- */
+.lista-vistas { flex: 1; overflow: auto; background: var(--fundo); border: 1px solid var(--borda); padding: 6px 10px 6px 6px; min-height: 380px; }
+.lista-vistas .vazio { color: var(--suave); font-size: 15px; padding: 14px; white-space: pre-line; }
+.linha-vista { display: flex; gap: 0; background: var(--painel); border: 1px solid var(--borda-forte); margin-bottom: 8px; padding: 12px 0 4px 14px; content-visibility: auto; contain-intrinsic-size: auto 260px; }
+.linha-vista.ignorada { background: var(--campo); border-color: var(--borda); }
+.linha-vista.poucas { border: 2px solid var(--alerta); }
+.linha-vista.fantasma { background: #1d1416; border-color: var(--erro); }
+.linha-vista .esq { width: 205px; flex: none; margin-right: 13px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.linha-vista .esq .topo { display: flex; justify-content: space-between; color: var(--suave); font-size: 11px; }
+.linha-vista .esq .topo i { color: var(--mudo); font-style: normal; font-size: 10px; }
+.linha-vista .ref { font-weight: 700; font-size: 15px; color: var(--titulo); cursor: pointer; overflow-wrap: anywhere; }
+.linha-vista.grande .ref { font-size: 16px; }
+.linha-vista .ref:hover { color: var(--destaque); }
+.linha-vista.ignorada .ref { color: var(--suave); }
+.etiqueta { display: inline-block; font-weight: 700; padding: 1px 6px; font-size: 11px; }
+.etiqueta.alerta { color: var(--alerta); background: var(--alerta-fundo); }
+.etiqueta.erro { color: var(--erro); background: var(--erro-fundo); }
+.etiqueta.neutra { color: #a2acbe; background: #1a2030; }
+.linha-vista .fotos { flex: 1; display: grid; align-content: start; }
+.celula-vista { display: flex; flex-direction: column; align-items: center; padding: 2px 0 6px; }
+.celula-vista .caixa-foto { display: grid; place-items: center; background: var(--campo); border: 1px solid var(--borda-forte); color: var(--suave); font-size: 11px; box-sizing: content-box; }
+.celula-vista .caixa-foto.d1 { border: 3px solid var(--destaque); margin: -2px; }
+.celula-vista .caixa-foto.d2 { border: 3px solid #a68bff; margin: -2px; }
+.celula-vista .rotulo { margin-top: 5px; font-weight: 700; font-size: 12px; color: var(--destaque); white-space: nowrap; }
+.celula-vista .rotulo.apagado { color: var(--suave); }
+.celula-vista .arquivo { margin-top: 3px; font-size: 10px; color: var(--suave); white-space: nowrap; }
+.celula-vista .bts { display: flex; gap: 4px; margin-top: 5px; }
+.vb { background: var(--botao); color: var(--texto); border: 0; border-radius: 3px; font: inherit; font-size: 11px; height: 24px; padding: 0 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vb:hover { background: var(--botao-hover); }
+.vb.seta { width: 46px; font-size: 15px; }
+.vb:disabled { background: var(--campo); color: #566074; cursor: default; }
+.vb.perigo { color: var(--erro); }
+.vb.perigo:hover { background: var(--erro-fundo); }
+.vb.ativo-a { background: var(--destaque); color: #07111f; font-weight: 700; }
+.vb.ativo-b { background: #a68bff; color: #160f2b; font-weight: 700; }
+.vb.ativo-x { background: #4a2226; color: #f3c9c5; font-weight: 700; }
+.vb.grosso { height: 30px; font-size: 13px; font-weight: 700; }
+.tela-cheia-vistas { position: fixed; inset: 0; background: var(--fundo); z-index: 30; display: flex; flex-direction: column; padding: 12px 16px 16px; gap: 8px; }

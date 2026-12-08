@@ -4,6 +4,7 @@
 import { el, botao, subabas } from "../../ui/dom.js";
 import { montarConferencia } from "./conferencia.js";
 import { montarVitrine } from "./vitrine.js";
+import { montarRenomeando } from "./renomeando.js";
 import { trabalhadores } from "./comum.js";
 
 const SUBABAS = ["Conferência automática", "Vitrine", "Renomeando vistas", "Separando vistas", "Ajustando Stills", "Ajustando vistas"];
@@ -16,7 +17,8 @@ export function montar({ nome, fechar }) {
 
   const conferencia = montarConferencia(paginas[0], estado);
   vitrine = montarVitrine(paginas[1], estado);
-  for (const p of paginas.slice(2)) {
+  const renomeando = montarRenomeando(paginas[2], estado);
+  for (const p of paginas.slice(3)) {
     p.append(el("div.grupo", { style: { padding: "18px" } },
       el("b", {}, "Esta parte ainda está sendo convertida para o site."),
       el("div.sub", { style: { marginTop: "6px" } }, "Enquanto isso, use o programa WESTSUP no computador para ela.")));
@@ -25,6 +27,7 @@ export function montar({ nome, fechar }) {
   function sair() {
     conferencia.parar();
     vitrine.parar();
+    renomeando.parar();
     trabalhadores().fechar();
     fechar();
   }

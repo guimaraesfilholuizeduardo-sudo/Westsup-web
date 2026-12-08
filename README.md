@@ -47,7 +47,7 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 | 08 Contabilizador + Diário de bordo | pronto (lançamentos e diário guardados no navegador; importa/exporta contabilizador.json e diario_de_bordo.json; exporta Excel) |
 | 09 Engordando Imagens | pronto (enchimento idêntico byte a byte ao programa; conversões de formato com pixels iguais aos do Pillow; grava na pasta ou baixa ZIP) |
 | 07 Renomear para Subir | pronto (motor de ligação de nomes idêntico ao programa; renomeia no lugar ou copia para "Salvar em", com desfazer) |
-| 06 Fotos e Vistas | em conversão. Prontas: Conferência automática e Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos). Faltam: Renomeando vistas, Separando vistas, Ajustando Stills, Ajustando vistas |
+| 06 Fotos e Vistas | em conversão. Prontas: Conferência automática, Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos) e Renomeando vistas (regras idênticas; renomeia na pasta ou copia para 1 ou 2 destinos, com desfazer e relatório). Faltam: Separando vistas, Ajustando Stills, Ajustando vistas |
 
 ## Teste no navegador
 
@@ -57,11 +57,13 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
 ```
 
-### Aba 06 (Conferência automática e Vitrine)
+### Aba 06 (Conferência automática, Vitrine e Renomeando vistas)
 
 ```
 python3 testes/paridade/aba06_jpeg_python.py /tmp/jt && node testes/paridade/aba06_jpeg.mjs /tmp/jt
 python3 testes/paridade/aba06_cores_python.py "<WESTSUP.py>" /tmp/jc && node testes/paridade/aba06_cores.mjs /tmp/jc
+python3 -I testes/paridade/aba06_vistas_python.py "<WESTSUP.py>" /tmp/jv && node testes/paridade/aba06_vistas.mjs /tmp/jv
+PW=... node testes/navegador/aba06_renomeando.mjs
 python3 testes/navegador/aba06_gerar.py "<WESTSUP.py>" /tmp/t06 && PW=... node testes/navegador/aba06.mjs /tmp/t06
 ```
 
