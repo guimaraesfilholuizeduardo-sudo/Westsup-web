@@ -42,4 +42,13 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 | 01 Concat de Tamanhos | pronto |
 | 02 Concat de Descrições | pronto |
 | 03 Limpar Espaços | pronto |
-| 04 a 09 | em conversão |
+| 04 Renomear Imagens | pronto (Chrome/Edge gravam direto na pasta; outros navegadores baixam ZIP) |
+| 05 a 09 | em conversão |
+
+## Teste no navegador
+
+`testes/navegador/*.mjs` abrem o site num Chrome automático (Playwright) e conferem as telas:
+
+```
+PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
+```
