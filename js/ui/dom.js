@@ -20,14 +20,17 @@ export const botao = (texto, onclick, classe = "") => el("button.btn" + (classe 
 /** Grupo com título (equivalente ao ttk.LabelFrame). */
 export const grupo = (titulo, ...filhos) => el("fieldset.grupo", {}, el("legend", {}, titulo), ...filhos);
 
-/** Sub-abas (equivalente ao ttk.Notebook interno). Devolve {raiz, adicionar(nome) -> div}. */
-export function subabas() {
+/** Sub-abas (equivalente ao ttk.Notebook interno). Devolve {raiz, adicionar(nome) -> div}.
+ *  aoMostrar(i) é chamada quando o usuário troca de sub-aba (como o <<NotebookTabChanged>>). */
+export function subabas(aoMostrar = null) {
   const barra = el("div.subabas");
   const corpo = el("div", { style: { display: "flex", flexDirection: "column", flex: "1", minHeight: "0" } });
   const raiz = el("div", { style: { display: "flex", flexDirection: "column", flex: "1", minHeight: "0" } }, barra, corpo);
   const itens = [];
+  let atual = -1;
   function mostrar(i) {
     itens.forEach((it, k) => { it.b.classList.toggle("ativa", k === i); it.c.style.display = k === i ? "flex" : "none"; });
+    if (i !== atual) { atual = i; if (aoMostrar) aoMostrar(i); }
   }
   return {
     raiz,

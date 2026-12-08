@@ -97,7 +97,7 @@ label.check { display: inline-flex; gap: 6px; align-items: center; cursor: point
 .caixa .cab .contador.passou { color: var(--erro); }
 .caixa .corpo { flex: 1; display: flex; border: 1px solid var(--borda-forte); background: var(--campo); min-height: 120px; }
 .caixa .corpo:focus-within { border-color: var(--destaque); }
-.caixa .numeros { flex: none; min-width: 34px; background: var(--cabecalho); border-right: 1px solid var(--borda-forte); overflow: hidden; color: var(--suave); font: 11px/var(--linha) var(--fonte); text-align: right; user-select: none; cursor: default; }
+.caixa .numeros { flex: none; min-width: 34px; contain: size; background: var(--cabecalho); border-right: 1px solid var(--borda-forte); overflow: hidden; color: var(--suave); font: 11px/var(--linha) var(--fonte); text-align: right; user-select: none; cursor: default; }
 .caixa .numeros div { height: var(--linha); padding-right: 6px; border-bottom: 1px solid var(--grade); }
 .caixa .numeros div.marcada { background: var(--erro-fundo); color: var(--erro); font-weight: 700; }
 .caixa .numeros div.atual { background: var(--cabecalho-ativo); color: var(--destaque); }

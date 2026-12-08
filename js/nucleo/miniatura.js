@@ -5,8 +5,8 @@
 // PNG/TIFF: leitores próprios (aba 09). Outros formatos: o navegador abre (WEBP sem perda, GIF e BMP
 // dão os mesmos pixels; WEBP com perda e AVIF podem ter diferenças mínimas de decodificação).
 
-import { identificar, lerTiff } from "../abas/aba09/logica.js";
-import { decodificar } from "../abas/aba09/imagens.js";
+import { identificar, lerTiff, blocoPng, concat } from "../abas/aba09/logica.js";
+import { decodificar, comprimir } from "../abas/aba09/imagens.js";
 import { decodificarJpeg, NaoSuportado } from "./jpeg.js";
 import { imagem, miniatura, transpor, sobreBranco, paraRgb, reduzir } from "./pillow.js";
 
@@ -67,4 +67,22 @@ export async function abrirComoPillow(dados, rascunho = null) {
 export async function abrir_miniatura(dados, tamanho = TAMANHO_MINIATURA) {
   const img = await abrirComoPillow(dados, [tamanho * 2, tamanho * 2]);
   return miniatura(img, [tamanho, tamanho]);
+}
+
+// ---------------------------------------------------------------------------
+// PNG simples (para pôr miniaturas no Excel)
+// ---------------------------------------------------------------------------
+
+/** Imagem RGB -> bytes de um PNG (sem filtro; o conteúdo é o mesmo que o Pillow salvaria). */
+export async function pngDe(img) {
+  const { largura: w, altura: h, px } = img;
+  const be32 = (n) => new Uint8Array([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  const linhas = new Uint8Array(h * (w * 3 + 1));
+  for (let y = 0; y < h; y++) linhas.set(px.subarray(y * w * 3, (y + 1) * w * 3), y * (w * 3 + 1) + 1);
+  return concat([
+    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    blocoPng("IHDR", concat([be32(w), be32(h), new Uint8Array([8, 2, 0, 0, 0])])),
+    blocoPng("IDAT", await comprimir(linhas)),
+    blocoPng("IEND", new Uint8Array(0)),
+  ]);
 }
