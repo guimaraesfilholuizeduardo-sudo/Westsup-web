@@ -148,3 +148,4 @@ table.tabela td { padding: 4px 6px; border-bottom: 1px solid var(--grade); }
 .linha-diario ::selection, .pagina-diario::selection { background: #f5dc8a; color: #2a2c30; }
 .pagina-diario ::selection { background: #f5dc8a; color: #2a2c30; }
 .folha .tarefa { cursor: pointer; user-select: none; }
+.barra .btn { white-space: nowrap; flex: none; }
