@@ -8,7 +8,7 @@
 import { identificar, lerTiff, blocoPng, concat } from "../abas/aba09/logica.js";
 import { decodificar, comprimir } from "../abas/aba09/imagens.js";
 import { decodificarJpeg, NaoSuportado } from "./jpeg.js";
-import { imagem, miniatura, transpor, sobreBranco, paraRgb, reduzir } from "./pillow.js";
+import { imagem, miniatura, transpor, sobreCor, paraRgb, reduzir } from "./pillow.js";
 
 export const TAMANHO_MINIATURA = 220;
 
@@ -38,9 +38,11 @@ export function escalaDraft(largura, altura, pedido) {
   return 1;
 }
 
-/** Abre a imagem inteira já como o Pillow faria antes do thumbnail. Retorna imagem RGB. */
-export async function abrirComoPillow(dados, rascunho = null) {
-  const info = identificar(dados);
+/**
+ * Abre a imagem inteira já como o Pillow faria antes do thumbnail (exif_transpose, transparência sobre o
+ * fundo, convert("RGB")). Retorna imagem RGB.
+ */
+export async function abrirComoPillow(dados, rascunho = null, fundo = [255, 255, 255], info = identificar(dados)) {
   let img;
   if (info.formato === "JPEG") {
     const escala = rascunho ? escalaDraft(info.largura, info.altura, rascunho) : 1;
@@ -59,7 +61,7 @@ export async function abrirComoPillow(dados, rascunho = null) {
   }
   const o = orientacaoExif(dados, info);
   if (o !== 1) img = transpor(img, o);
-  if (img.canais === 4) img = ["RGBA", "LA", "P"].includes(info.modo) ? sobreBranco(img) : paraRgb(img);
+  if (img.canais === 4) img = ["RGBA", "LA", "P"].includes(info.modo) ? sobreCor(img, fundo) : paraRgb(img);
   return paraRgb(img);
 }
 

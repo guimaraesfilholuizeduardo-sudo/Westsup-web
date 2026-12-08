@@ -299,7 +299,7 @@ function sobreBranco(px) {
   return out;
 }
 
-async function canvasPara(px, w, h, tipo, qualidade) {
+export async function canvasPara(px, w, h, tipo, qualidade) {
   const c = new OffscreenCanvas(w, h);
   c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0);
   return new Uint8Array(await (await c.convertToBlob({ type: tipo, quality: qualidade })).arrayBuffer());
@@ -362,7 +362,7 @@ function amostrar(px, modo) {
   return out;
 }
 
-async function escreverPng(px, w, h, modo, { dpi, exif, icc }) {
+export async function escreverPng(px, w, h, modo, { dpi, exif, icc }) {
   const canais = { RGB: 3, RGBA: 4, L: 1, LA: 2 }[modo];
   const tipo = { RGB: 2, RGBA: 6, L: 0, LA: 4 }[modo];
   const partes = [txt("\x89PNG\r\n\x1a\n"), blocoPng("IHDR", concat([be32(w), be32(h), new Uint8Array([8, tipo, 0, 0, 0])]))];
@@ -398,7 +398,7 @@ export function escreverBmp(px, w, h, modo, { dpi }) {
   return out;
 }
 
-async function escreverTiff(px, w, h, modo, { dpi, icc, exif }) {
+export async function escreverTiff(px, w, h, modo, { dpi, icc, exif }) {
   const canais = { RGB: 3, RGBA: 4, L: 1, LA: 2 }[modo];
   const amostras = amostrar(px, modo);
   const lb = w * canais;
@@ -462,7 +462,7 @@ async function escreverTiff(px, w, h, modo, { dpi, icc, exif }) {
 }
 
 /** WEBP sem perda (pixels exatos), com perfil de cor e EXIF (blocos ICCP/EXIF do formato estendido). */
-function escreverWebp(px, w, h, { icc, exif }) {
+export function escreverWebp(px, w, h, { icc, exif }) {
   const { dados: d, temAlfa } = webpSemPerda(px, w, h);
   if (!icc && !exif) return d;
   const imagem = d.subarray(12);
@@ -475,7 +475,7 @@ function escreverWebp(px, w, h, { icc, exif }) {
   return concat([txt("RIFF"), le32(corpo.length + 4), txt("WEBP"), corpo]);
 }
 
-async function metadados(info) {
+export async function metadados(info) {
   let icc = info.icc || null;
   if (!icc && info.iccZ) { try { icc = await inflar(info.iccZ); } catch { icc = null; } }
   return { icc, exif: info.exif || null, dpi: info.dpi ? info.dpi.map(Number) : null };

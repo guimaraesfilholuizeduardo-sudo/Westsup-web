@@ -47,7 +47,7 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 | 08 Contabilizador + Diário de bordo | pronto (lançamentos e diário guardados no navegador; importa/exporta contabilizador.json e diario_de_bordo.json; exporta Excel) |
 | 09 Engordando Imagens | pronto (enchimento idêntico byte a byte ao programa; conversões de formato com pixels iguais aos do Pillow; grava na pasta ou baixa ZIP) |
 | 07 Renomear para Subir | pronto (motor de ligação de nomes idêntico ao programa; renomeia no lugar ou copia para "Salvar em", com desfazer) |
-| 06 Fotos e Vistas | em conversão. Prontas: Conferência automática, Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos) e Renomeando vistas (regras idênticas; renomeia na pasta ou copia para 1 ou 2 destinos, com desfazer e relatório) e Separando vistas (copia ou move para os destinos A/B com o mesmo nome, com desfazer). Faltam: Ajustando Stills, Ajustando vistas |
+| 06 Fotos e Vistas | em conversão. Prontas: Conferência automática, Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos) e Renomeando vistas (regras idênticas; renomeia na pasta ou copia para 1 ou 2 destinos, com desfazer e relatório) e Separando vistas (copia ou move para os destinos A/B com o mesmo nome, com desfazer), Ajustando Stills e Ajustando vistas (JPG prontos idênticos byte a byte ao programa; pasta ou ZIP; ajuste fino). Falta: a opção "fundo branco" do Ajustando Stills e o editor de fundo branco |
 
 ## Teste no navegador
 
@@ -57,7 +57,7 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
 ```
 
-### Aba 06 (Conferência, Vitrine, Renomeando e Separando vistas)
+### Aba 06 (Fotos e Vistas)
 
 ```
 python3 testes/paridade/aba06_jpeg_python.py /tmp/jt && node testes/paridade/aba06_jpeg.mjs /tmp/jt
@@ -65,6 +65,10 @@ python3 testes/paridade/aba06_cores_python.py "<WESTSUP.py>" /tmp/jc && node tes
 python3 -I testes/paridade/aba06_vistas_python.py "<WESTSUP.py>" /tmp/jv && node testes/paridade/aba06_vistas.mjs /tmp/jv
 PW=... node testes/navegador/aba06_renomeando.mjs
 PW=... node testes/navegador/aba06_separando.mjs
+python3 -I testes/paridade/jpeg_encoder_python.py /tmp/je && node testes/paridade/jpeg_encoder.mjs /tmp/je   (gravador de JPG)
+python3 -I testes/paridade/aba06_enquadrar_python.py "<WESTSUP.py>" /tmp/enq && node testes/paridade/aba06_enquadrar.mjs /tmp/enq && python3 -I testes/paridade/aba06_enquadrar_python.py --conferir /tmp/enq
+python3 -I testes/paridade/aba06_ajustar_vistas_python.py "<WESTSUP.py>" /tmp/av && node testes/paridade/aba06_ajustar_vistas.mjs /tmp/av
+PW=... node testes/navegador/aba06_ajustando.mjs "<WESTSUP.py>"   (Ajustando Stills e vistas na tela)
 PW=... node testes/navegador/modulos.mjs   (todos os .js abrem no Chrome)
 python3 testes/navegador/aba06_gerar.py "<WESTSUP.py>" /tmp/t06 && PW=... node testes/navegador/aba06.mjs /tmp/t06
 ```

@@ -308,24 +308,27 @@ export function transpor(img, orientacao) {
 // CORES
 // ---------------------------------------------------------------------------
 
-/** RGBA -> RGB sobre fundo branco (Image.new branco + alpha_composite, depois convert("RGB")). */
-export function sobreBranco(img) {
+/** RGBA -> RGB sobre fundo liso (Image.new(fundo) + alpha_composite, depois convert("RGB")). */
+export function sobreCor(img, fundo = [255, 255, 255]) {
   const n = img.largura * img.altura, s = img.px;
   const out = imagem(img.largura, img.altura, 3);
   const o = out.px;
   for (let i = 0; i < n; i++) {
     const a = s[i * 4 + 3];
-    if (a === 0) { o[i * 3] = o[i * 3 + 1] = o[i * 3 + 2] = 255; continue; }
+    if (a === 0) { o[i * 3] = fundo[0]; o[i * 3 + 1] = fundo[1]; o[i * 3 + 2] = fundo[2]; continue; }
     const outa255 = a * 255 + 255 * (255 - a);
     const coef1 = Math.floor((a * 255 * 255 * 128) / outa255);
     const coef2 = 255 * 128 - coef1;
     for (let k = 0; k < 3; k++) {
-      const t = s[i * 4 + k] * coef1 + 255 * coef2 + (0x80 << 7);
+      const t = s[i * 4 + k] * coef1 + fundo[k] * coef2 + (0x80 << 7);
       o[i * 3 + k] = ((((t >>> 8) + t) >>> 8) >>> 7);
     }
   }
   return out;
 }
+
+/** RGBA -> RGB sobre fundo branco. */
+export const sobreBranco = (img) => sobreCor(img);
 
 /** convert("RGB") de L (repete o cinza) ou de RGBA ignorando o alfa. */
 export function paraRgb(img) {
