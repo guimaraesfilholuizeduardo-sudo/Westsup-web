@@ -16,6 +16,7 @@ import { identificar, float_py } from "../aba09/logica.js";
 import { ENQUADRAR_PADRAO, FORMATOS, cor_rgb } from "./logica_enquadrar.js";
 import { VISTAS_PADRAO } from "./logica_ajustar_vistas.js";
 import { FUNDO_SENS_PADRAO } from "./logica_fundo_branco.js";
+import { EditorFundo } from "./editor_fundo.js";
 
 const msgErro = (e) => e?.message || String(e);
 const splitBase = (nome) => { const k = nome.lastIndexOf("."); return k > 0 ? nome.slice(0, k) : nome; };
@@ -118,6 +119,9 @@ export function montarAjustando(f, modo) {
   const analisando = new Map();  // "chave|sens|vaos" -> Promise do estado
   let gerFundo = 0, agendadoFundo = null;
   let fbLigado = null, fbSens = null, fbVaos = null, fbDetalhes = null, lblFundo = null, btMarcadas = null;
+  let editorFundo = null;         // janela "Conferir fundo branco" aberta
+  const editorVivo = () => editorFundo !== null && editorFundo.vivo();
+  const fecharEditor = () => { if (editorVivo()) editorFundo.fechar(); };
 
   // ---------------- pastas ----------------
   const origem = { pasta: null, campo: el("input", { type: "text", readOnly: true, placeholder: "nenhuma pasta escolhida" }) };
@@ -438,6 +442,7 @@ export function montarAjustando(f, modo) {
   function limparLista() {
     itens = []; ajustes.clear(); ultimaInfo = {};
     esquecerFundos();
+    fecharEditor();
     corpoLista.replaceChildren();
     status.textContent = "";
     selecionado = -1;
@@ -620,6 +625,7 @@ export function montarAjustando(f, modo) {
     } else {
       fbDetalhes.style.display = "none";
       gerFundo++;
+      fecharEditor();
       if (ajudantes) ajudantes.cancelar((p) => p.tipo === "analisar" && !p.daGeracao);
     }
     atualizarColunaFundo();
@@ -656,13 +662,13 @@ export function montarAjustando(f, modo) {
   }
 
   /** Frase que explica a situação da foto (embaixo da prévia). */
-  function textoFundoLongo(est) {
-    const dica = "  Clique duas vezes na foto da lista para conferir e corrigir.";
+  function textoFundoLongo(est, editor = false) {
+    const dica = editor ? "" : "  Clique duas vezes na foto da lista para conferir e corrigir.";
     if (!est) return ["Analisando a foto…", "var(--suave)"];
     const motivo = est.motivo || "";
     if (est.pular) return ["— Esta foto fica com o fundo original (você escolheu)." + dica, "var(--suave)"];
     if (est.status === "erro") return [`✕ ${motivo.slice(0, 1).toUpperCase()}${motivo.slice(1)}.`, "var(--erro)"];
-    if (est.revisada) return ["✓ Conferida por você: o fundo vai ser trocado com esta seleção.  Clique duas vezes para mexer de novo.", "var(--destaque)"];
+    if (est.revisada) return ["✓ Conferida por você: o fundo vai ser trocado com esta seleção." + (editor ? "" : "  Clique duas vezes para mexer de novo."), "var(--destaque)"];
     if (est.status === "ok") return ["✓ Produto e fundo separados sem problemas.", "var(--ok)"];
     if (est.status === "verificar") return [`⚠ Confira: ${motivo}.` + dica, "var(--alerta)"];
     return [`✕ Não consegui separar (${motivo}). Fica com o fundo original, a não ser que você corrija a seleção.` + dica, "var(--erro)"];
@@ -730,10 +736,52 @@ export function montarAjustando(f, modo) {
         return;
       }
     }
-    info("O editor \"Conferir fundo branco\" (corrigir a seleção à mão) ainda está sendo convertido para o site.\n\n" +
-      "Por enquanto, as fotos marcadas com ✕ ficam com o fundo original e, nas marcadas com ⚠, você escolhe na hora " +
-      "de gerar se o fundo é trocado ou não. Mudar a tolerância também refaz a análise.");
+    let inicio;
+    if (marcadas) {
+      const [sens, vaos] = paramFundo();
+      inicio = itens.find((it) => precisaConferir(it, sens, vaos));
+    } else {
+      inicio = selecionado >= 0 && itens[selecionado] ? itens[selecionado] : itens[0];
+    }
+    if (editorVivo()) {
+      editorFundo.ckMarcadas.checked = marcadas;
+      editorFundo.abrir(inicio);
+      return;
+    }
+    editorFundo = new EditorFundo(donoDoEditor, inicio, marcadas);
   }
+
+  /** Foto ainda não conferida e marcada com ⚠ / ✕. */
+  function precisaConferir(it, sens, vaos) {
+    if (sens === undefined) [sens, vaos] = paramFundo();
+    const est = estadoFundo(it, sens, vaos);
+    return Boolean(est && !est.pular && !est.revisada && ["verificar", "falhou", "erro"].includes(est.status));
+  }
+
+  /** O editor mudou a foto (seleção, conferida, manter fundo original...). */
+  function salvarFundo(it, mudancas) {
+    fundos.set(it.chave, { ...(fundos.get(it.chave) || {}), ...mudancas });
+    atualizarLinhaFundo(it);
+    atualizarResumoFundo();
+    if (editorVivo()) return;     // a prévia é refeita quando o editor fechar (deixa o editor leve)
+    if (selecionado >= 0 && itens[selecionado] && itens[selecionado].chave === it.chave) agendarPrevia();
+  }
+
+  const donoDoEditor = {
+    itens: () => itens,
+    paramFundo: () => paramFundo(),
+    analisar: (it, sens, vaos, prioridade) => analisar(it, sens, vaos, prioridade),
+    estadoAtual: (it) => fundos.get(it.chave) || null,
+    salvarFundo,
+    precisaConferir,
+    textoFundoLongo,
+    corFundo: () => { try { return cor_rgb(campos.fundo.value); } catch { return [255, 255, 255]; } },
+    aoFechar: (ed) => {
+      if (editorFundo === ed) editorFundo = null;
+      atualizarColunaFundo();
+      agendarPrevia();
+    },
+  };
 
   /** Antes de gerar: "todas", "so_ok" ou null (cancelou). */
   async function perguntarFundo() {
@@ -918,6 +966,7 @@ export function montarAjustando(f, modo) {
   desenharVazio();
   return {
     parar() {
+      fecharEditor();
       geracao++;
       gerando = false;
       gerFundo++;

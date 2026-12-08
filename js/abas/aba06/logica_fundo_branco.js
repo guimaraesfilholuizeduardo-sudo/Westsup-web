@@ -5,8 +5,8 @@
 import { abrirComoPillow } from "../../nucleo/miniatura.js";
 import { imagem, miniatura, redimensionar, recortar } from "../../nucleo/pillow.js";
 import { rint } from "../../nucleo/cv.js";
-import { LADO_ANALISE, detectar, aplicar } from "./fundo_preciso.js";
-import { acharBordas } from "./logica_ajustar_vistas.js";
+import { LADO_ANALISE, detectar, aplicar, varinha, recortar as recortarProduto } from "./fundo_preciso.js";
+import { poligono, clarear, subtrair } from "../../nucleo/desenho.js";
 import { enquadrar_rgb } from "./logica_enquadrar.js";
 
 export const FUNDO_SENS_PADRAO = 50;
@@ -69,40 +69,55 @@ export function mascara_no_tamanho(mascara, [w, h]) {
   return binaria(redimensionar(mascara, [w, h], "bilinear"));
 }
 
-/** filter(MaxFilter(3)) numa imagem L (beirada repetida, como o Pillow faz com expand). */
-function maximo3(m) {
-  const { largura: w, altura: h, px } = m;
-  const out = new Uint8Array(w * h);
+/** filter(MaxFilter(3)) numa máscara 0/255 (beirada repetida, como o Pillow faz com expand): linhas e depois colunas. */
+function maximo3(px, w, h) {
+  const t = new Uint8Array(w * h), out = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) {
+    const b = y * w;
     for (let x = 0; x < w; x++) {
-      let v = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        const yy = Math.min(h - 1, Math.max(0, y + dy)) * w;
-        for (let dx = -1; dx <= 1; dx++) { const t = px[yy + Math.min(w - 1, Math.max(0, x + dx))]; if (t > v) v = t; }
-      }
-      out[y * w + x] = v;
+      const v = px[b + x], e = px[b + (x > 0 ? x - 1 : 0)], d = px[b + (x < w - 1 ? x + 1 : w - 1)];
+      t[b + x] = v > e ? (v > d ? v : d) : (e > d ? e : d);
     }
   }
-  return imagem(w, h, 1, out);
+  for (let y = 0; y < h; y++) {
+    const a = (y > 0 ? y - 1 : 0) * w, b = y * w, c = (y < h - 1 ? y + 1 : h - 1) * w;
+    for (let x = 0; x < w; x++) {
+      const v = t[b + x], e = t[a + x], d = t[c + x];
+      out[b + x] = v > e ? (v > d ? v : d) : (e > d ? e : d);
+    }
+  }
+  return out;
 }
 
 /** Mostra a seleção: o fundo (que vai ficar branco) pintado de azul e a borda do produto em amarelo. */
 export function desenhar_selecao(img, mascara, tinta = [38, 104, 214]) {
-  const { largura: w, altura: h } = img;
-  const m = binaria(redimensionar(mascara, [w, h], "bilinear"));
+  const { largura: w, altura: h } = img, n = w * h;
+  const r = mascara.largura === w && mascara.altura === h ? mascara : redimensionar(mascara, [w, h], "bilinear");
+  const m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) m[i] = r.px[i] >= 128 ? 255 : 0;
   const px = img.px.slice();
   const A = f32(0.6);
-  for (let i = 0; i < w * h; i++) {
-    if (m.px[i]) continue;
+  for (let i = 0; i < n; i++) {
+    if (m[i]) continue;
     for (let k = 0; k < 3; k++) {
       const a = px[i * 3 + k];
       px[i * 3 + k] = Math.trunc(f32(a + f32(A * (tinta[k] - a))));   // Image.blend(..., 0.6)
     }
   }
-  let borda = acharBordas(m);
-  borda = imagem(w, h, 1, Uint8Array.from(borda.px, (v) => (v ? 255 : 0)));
-  if (Math.min(w, h) >= 300) borda = maximo3(borda);
-  for (let i = 0; i < w * h; i++) if (borda.px[i]) { px[i * 3] = 255; px[i * 3 + 1] = 214; px[i * 3 + 2] = 64; }
+  // FIND_EDGES (bordas da imagem ficam como estão) -> 0/255
+  let borda = new Uint8Array(n);
+  for (let i = 0; i < n; i++) borda[i] = m[i];
+  if (w >= 3 && h >= 3) {
+    for (let y = 1; y < h - 1; y++) {
+      const a = (y - 1) * w, b = y * w, c = (y + 1) * w;
+      for (let x = 1; x < w - 1; x++) {
+        const s = 8 * m[b + x] - m[a + x - 1] - m[a + x] - m[a + x + 1] - m[b + x - 1] - m[b + x + 1] - m[c + x - 1] - m[c + x] - m[c + x + 1];
+        borda[b + x] = s > 0 ? 255 : 0;
+      }
+    }
+  }
+  if (Math.min(w, h) >= 300) borda = maximo3(borda, w, h);
+  for (let i = 0; i < n; i++) if (borda[i]) { px[i * 3] = 255; px[i * 3 + 1] = 214; px[i * 3 + 2] = 64; }
   return imagem(w, h, 3, px);
 }
 
@@ -136,4 +151,23 @@ export function enquadrar_com_fundo_branco(img, mascara, largura, altura, pct_la
     if (c) pronta = recortar(pronta, c);
   }
   return enquadrar_rgb(pronta, largura, altura, pct_largura, pct_altura, fundo, false);
+}
+
+/** Varinha do editor: área de cor parecida com a do ponto (x, y), sem atravessar bordas (L, 255 = área pega). */
+export function area_parecida(med, x, y, sens) {
+  return varinha(med, x, y, sens);
+}
+
+/** Laço: o que fica dentro do contorno vira produto (produto = true) ou fundo. */
+export function fundo_laco(mascara, pontos, produto) {
+  const area = poligono(imagem(mascara.largura, mascara.altura, 1), pontos, 255);
+  return produto ? clarear(mascara, area) : subtrair(mascara, area);
+}
+
+/**
+ * Contorno feito à mão em volta do produto: o que fica fora vira fundo e, dentro dele, o programa separa o
+ * fundo que sobrou. Retorna [máscara L do tamanho de 'med', aviso ou ""].
+ */
+export function fundo_recortar(med, pontos, sens) {
+  return recortarProduto(med, pontos, sens);
 }

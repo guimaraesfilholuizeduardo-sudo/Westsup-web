@@ -22,7 +22,7 @@ const conferir = (nome, ok, extra = "") => { console.log((ok ? "OK   " : "FALHA"
 await pg.evaluate(async ({ orig }) => {
   const opfs = await navigator.storage.getDirectory();
   const handles = {};
-  for (const nome of ["orig", "prontas", "orig_fb", "prontas_fb"]) {
+  for (const nome of ["orig", "prontas", "orig_fb", "prontas_fb", "prontas_fb2"]) {
     await opfs.removeEntry(nome, { recursive: true }).catch(() => {});
     handles[nome] = await opfs.getDirectoryHandle(nome, { create: true });
   }
@@ -140,6 +140,120 @@ await pg.click(`${S} button:has-text('Gerar fotos prontas')`);
 conferir("fundo branco: confirmação avisa a troca", (await dialogo()).includes("O fundo das fotos vai ser trocado (fundo branco ligado)."));
 await pg.waitForFunction((s) => document.querySelector(s).textContent.includes("✓ 3 foto(s) prontas"), S, { timeout: 180000 });
 comparar("Stills com fundo branco", await pg.evaluate(() => window.__ler("prontas_fb")), "stills_fb");
+
+// ---------- Editor "Conferir fundo branco" ----------
+// Tudo com o mouse e o teclado de verdade; as coordenadas exatas que o editor usou são anotadas para o
+// Python refazer igual (aba06_editor_replay.py) e as fotos prontas são comparadas byte a byte.
+await pg.dblclick(`${S} tbody tr >> nth=0`);
+await pg.waitForSelector(".editor-fundo", { timeout: 10000 });
+const ED = ".editor-fundo";
+const editorPronto = () => pg.waitForFunction(() => { const e = document.querySelector(".editor-fundo")?.__editor; return e && e.foto && !e.ocupado; }, null, { timeout: 180000 });
+await editorPronto();
+await pg.evaluate(() => {
+  const ed = () => document.querySelector(".editor-fundo").__editor;
+  // ponto da foto (fração da largura/altura) -> ponto inteiro da página
+  window.__tela = (fx, fy) => { const e = ed(), r = e.area.getBoundingClientRect();
+    return [Math.round(r.left + e._ox + fx * e.foto.largura * e.escala), Math.round(r.top + e._oy + fy * e.foto.altura * e.escala)]; };
+  // ponto da página -> coordenada da seleção, do mesmo jeito que o editor calcula no clique
+  window.__masc = (X, Y) => { const e = ed(), r = e.area.getBoundingClientRect(); return e._paraMascara(X - r.left, Y - r.top); };
+  window.__raio = () => { const e = ed(); return Math.max(0.5, e.tamPincel / 2 / e.escala * e.mascara.largura / e.foto.largura); };
+  window.__sens = () => ed()._sens();
+});
+const tela = (fx, fy) => pg.evaluate(([a, b]) => window.__tela(a, b), [fx, fy]);
+const masc = (p) => pg.evaluate(([a, b]) => window.__masc(a, b), p);
+conferir("editor: abre a foto 1 de 3", (await pg.textContent(ED)).includes("f1.jpg   ·   foto 1 de 3"));
+conferir("editor: frase da situação", (await pg.textContent(ED)).includes("(Seleção: azul = fundo que vai ficar branco"));
+const ops = { _fim: {} };
+const f1 = (ops["f1.jpg"] = []);
+// contornar o produto (com folga), fechando com Enter
+await pg.click(`${ED} button:has-text('Contornar o produto')`);
+const cont = [];
+for (const [a, b] of [[0.1, 0.08], [0.9, 0.08], [0.92, 0.95], [0.08, 0.94]]) {
+  const p = await tela(a, b);
+  cont.push(await masc(p));
+  await pg.mouse.click(...p);
+}
+conferir("editor: contorno com 4 pontos", (await pg.evaluate(() => document.querySelector(".editor-fundo").__editor.pontos.length)) === 4);
+f1.push({ tipo: "contornar", pontos: cont, sens: await pg.evaluate(() => window.__sens()) });
+await pg.keyboard.press("Enter");
+await pg.waitForTimeout(100);
+await editorPronto();
+// varinha com o botão direito (= produto) no fundo e Ctrl+Z (não fica)
+await pg.click(`${ED} button:has-text('Varinha')`);
+await pg.mouse.click(...(await tela(0.05, 0.05)), { button: "right" });
+await editorPronto();
+await pg.keyboard.press("Control+z");
+// varinha (fundo) no meio do produto
+const pv = await tela(0.5, 0.6);
+f1.push({ tipo: "varinha", ...Object.fromEntries((await masc(pv)).map((v, k) => [k ? "my" : "mx", v])), produto: false, sens: await pg.evaluate(() => window.__sens()) });
+await pg.mouse.click(...pv);
+await editorPronto();
+// laço (produto) fechado com duplo clique
+await pg.click(`${ED} button:has-text('Laço')`);
+await pg.click(`${ED} button:has-text('Produto (fica na foto)')`);
+const laco = [];
+const pl = [[0.45, 0.55], [0.6, 0.56], [0.58, 0.68]];
+for (const [a, b] of pl) { const p = await tela(a, b); laco.push(await masc(p)); await pg.mouse.click(...p); }
+const pd = await tela(0.46, 0.67);
+laco.push(await masc(pd));
+await pg.mouse.dblclick(...pd);
+f1.push({ tipo: "laco", pontos: laco, produto: true });
+// pincel (fundo): aperta, arrasta por 3 pontos e solta
+await pg.click(`${ED} button:has-text('Pincel')`);
+await pg.click(`${ED} button:has-text('Fundo (fica branco)')`);
+const raio = await pg.evaluate(() => window.__raio());
+const pts = [];
+const caminho = [[0.3, 0.3], [0.35, 0.33], [0.42, 0.31], [0.47, 0.36]];
+const p0 = await tela(...caminho[0]);
+await pg.mouse.move(...p0);
+await pg.mouse.down();
+pts.push([...(await masc(p0)), raio]);
+for (const c of caminho.slice(1)) { const p = await tela(...c); pts.push([...(await masc(p)), raio]); await pg.mouse.move(...p); }
+await pg.mouse.up();
+f1.push({ tipo: "pincel", tinta: 0, pts });
+conferir("editor: desfazer guarda os passos", (await pg.evaluate(() => document.querySelector(".editor-fundo").__editor.desfazer.length)) === 4);
+// vistas e zoom
+await pg.click(`${ED} button:has-text('Resultado')`);
+await pg.waitForFunction(() => document.querySelector(".editor-fundo").__editor._resultado, null, { timeout: 120000 });
+conferir("editor: vista Resultado", true);
+await pg.click(`${ED} button:has-text('Seleção')`);
+await pg.mouse.move(...(await tela(0.5, 0.5)));
+await pg.keyboard.down("Control"); await pg.mouse.wheel(0, -100); await pg.keyboard.up("Control");
+await pg.waitForTimeout(100);
+conferir("editor: Ctrl + rodinha dá zoom", (await pg.textContent(ED)).includes("Zoom 125%"));
+await pg.keyboard.press("Control+0");
+conferir("editor: Ctrl+0 ajusta à tela", (await pg.textContent(ED)).includes("Zoom 100%"));
+// aprovar (Enter) -> próxima foto
+await pg.keyboard.press("Enter");
+ops._fim["f1.jpg"] = "aprovada";
+await pg.waitForFunction(() => document.querySelector(".editor-fundo").textContent.includes("f2.jpg   ·   foto 2 de 3"), null, { timeout: 10000 });
+await editorPronto();
+conferir("editor: Enter aprova e vai para a próxima", true);
+// manter o fundo original -> próxima
+await pg.click(`${ED} button:has-text('Manter o fundo original nesta foto')`);
+ops._fim["f2.jpg"] = "pular";
+await pg.waitForFunction(() => document.querySelector(".editor-fundo").textContent.includes("f3.png   ·   foto 3 de 3"), null, { timeout: 10000 });
+await editorPronto();
+// tolerância 30 + "Limpar vãos" refaz a seleção automática
+await pg.evaluate(() => { const i = document.querySelector(".editor-fundo").__editor.inSens; i.value = "30"; i.dispatchEvent(new Event("input")); });
+await pg.click(`${ED} label:has-text('Limpar vãos')`);
+ops["f3.png"] = [{ tipo: "refazer", sens: 30, vaos: true }];
+ops._fim["f3.png"] = "aberta";
+await pg.waitForTimeout(100);
+await editorPronto();
+await pg.keyboard.press("Escape");
+await pg.waitForFunction(() => !document.querySelector(".editor-fundo"), null, { timeout: 5000 });
+const col = await pg.$$eval(`${S} tbody tr`, (trs) => trs.map((tr) => tr.children[3].textContent));
+conferir("editor: coluna depois de conferir", col[0] === "✓ Conferida" && col[1] === "— Fundo original", col.join(" | "));
+writeFileSync(join(T, "editor_ops.json"), JSON.stringify(ops));
+const replay = execFileSync("python3", ["-I", new URL("./aba06_editor_replay.py", import.meta.url).pathname, PY, T, join(T, "editor_ops.json"), join(T, "stills_fb2")]).toString();
+console.log("      programa:", replay.trim());
+await escolher("prontas_fb2"); await pg.click(`${S} button:has-text('Selecionar…') >> nth=1`);
+await pg.click(`${S} button:has-text('Gerar fotos prontas')`);
+await dialogo();
+for (let i = 0; i < 2 && await pg.$(".dialogo"); i++) await dialogo();
+await pg.waitForFunction((s) => document.querySelector(s).textContent.includes("✓ 3 foto(s) prontas"), S, { timeout: 180000 });
+comparar("Stills depois do editor", await pg.evaluate(() => window.__ler("prontas_fb2")), "stills_fb2");
 await pg.uncheck(`${S} label:has-text('Deixar o fundo da foto branco') input`);
 await pg.click(`${S} button:has-text('Limpar lista')`);
 

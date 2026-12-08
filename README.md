@@ -47,7 +47,7 @@ O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 | 08 Contabilizador + Diário de bordo | pronto (lançamentos e diário guardados no navegador; importa/exporta contabilizador.json e diario_de_bordo.json; exporta Excel) |
 | 09 Engordando Imagens | pronto (enchimento idêntico byte a byte ao programa; conversões de formato com pixels iguais aos do Pillow; grava na pasta ou baixa ZIP) |
 | 07 Renomear para Subir | pronto (motor de ligação de nomes idêntico ao programa; renomeia no lugar ou copia para "Salvar em", com desfazer) |
-| 06 Fotos e Vistas | em conversão. Prontas: Conferência automática, Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos) e Renomeando vistas (regras idênticas; renomeia na pasta ou copia para 1 ou 2 destinos, com desfazer e relatório) e Separando vistas (copia ou move para os destinos A/B com o mesmo nome, com desfazer), Ajustando Stills e Ajustando vistas (JPG prontos idênticos byte a byte ao programa; pasta ou ZIP; ajuste fino), com a opção "Deixar o fundo da foto branco" do Stills (motor preciso: as funções do OpenCV e as contas do numpy refeitas em JS, seleção e foto pronta idênticas ao programa). Falta: o editor "Conferir fundo branco" (corrigir a seleção à mão) |
+| 06 Fotos e Vistas | pronta: Conferência automática, Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos) e Renomeando vistas (regras idênticas; renomeia na pasta ou copia para 1 ou 2 destinos, com desfazer e relatório) e Separando vistas (copia ou move para os destinos A/B com o mesmo nome, com desfazer), Ajustando Stills e Ajustando vistas (JPG prontos idênticos byte a byte ao programa; pasta ou ZIP; ajuste fino), com a opção "Deixar o fundo da foto branco" do Stills (motor preciso: as funções do OpenCV e as contas do numpy refeitas em JS, seleção e foto pronta idênticas ao programa). e o editor "Conferir fundo branco" (varinha, pincel, laço e contornar o produto idênticos ao programa; zoom, vistas Original/Seleção/Resultado, desfazer, refazer a seleção automática, aprovar e navegar entre as fotos) |
 
 ## Teste no navegador
 
@@ -68,10 +68,11 @@ PW=... node testes/navegador/aba06_separando.mjs
 python3 -I testes/paridade/jpeg_encoder_python.py /tmp/je && node testes/paridade/jpeg_encoder.mjs /tmp/je   (gravador de JPG)
 python3 -I testes/paridade/aba06_enquadrar_python.py "<WESTSUP.py>" /tmp/enq && node testes/paridade/aba06_enquadrar.mjs /tmp/enq && python3 -I testes/paridade/aba06_enquadrar_python.py --conferir /tmp/enq
 python3 -I testes/paridade/aba06_ajustar_vistas_python.py "<WESTSUP.py>" /tmp/av && node testes/paridade/aba06_ajustar_vistas.mjs /tmp/av
-PW=... node testes/navegador/aba06_ajustando.mjs "<WESTSUP.py>"   (Ajustando Stills e vistas na tela, com fundo branco)
+PW=... node testes/navegador/aba06_ajustando.mjs "<WESTSUP.py>"   (Ajustando Stills e vistas na tela, com fundo branco e o editor: o Python refaz as correções e as fotos prontas são comparadas)
 python3 testes/paridade/cv_python.py /tmp/cvp && node testes/paridade/cv.mjs /tmp/cvp   (funções do OpenCV: js/nucleo/cv.js)
 python3 -I testes/paridade/aba06_fundo_python.py "<WESTSUP.py>" /tmp/fb 12 && node testes/paridade/aba06_fundo.mjs /tmp/fb   (motor preciso)
 python3 -I testes/paridade/aba06_fundo_quadro_python.py "<WESTSUP.py>" /tmp/fq 8 && node testes/paridade/aba06_fundo_quadro.mjs /tmp/fq   (do arquivo à foto pronta)
+python3 -I testes/paridade/aba06_editor_python.py "<WESTSUP.py>" /tmp/ped 8 && node testes/paridade/aba06_editor.mjs /tmp/ped   (desenho do Pillow, varinha e contornar do editor)
 PW=... node testes/navegador/modulos.mjs   (todos os .js abrem no Chrome)
 python3 testes/navegador/aba06_gerar.py "<WESTSUP.py>" /tmp/t06 && PW=... node testes/navegador/aba06.mjs /tmp/t06
 ```

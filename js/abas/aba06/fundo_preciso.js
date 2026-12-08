@@ -6,6 +6,7 @@
 // A explicação do método está no Python (docstring de _criar_motor_preciso).
 
 import * as cv from "../../nucleo/cv.js";
+import { poligono } from "../../nucleo/desenho.js";
 
 const f32 = Math.fround;
 const { rint } = cv;
@@ -872,6 +873,73 @@ export function detectar(img, sens = 50, vaos = false) {
   }
   r.sens_usada = sens;
   return r;
+}
+
+// =============================================================================================
+// ferramentas do editor
+// =============================================================================================
+
+/**
+ * Varinha: a área de cor parecida com a do ponto clicado, sem atravessar bordas (cv2.floodFill com
+ * vizinhança 4, FIXED_RANGE e a borda como barreira na máscara). img: imagem do Pillow (RGB).
+ * Retorna máscara L do tamanho da imagem (255 = área pega).
+ */
+export function varinha(img, x, y, sens) {
+  const w = img.largura, h = img.altura, n = w * h;
+  const lisa = cv.medianBlur({ w, h, c: 3, d: img.px }, 3).d;
+  x = Math.min(w - 1, Math.max(0, Math.trunc(x)));
+  y = Math.min(h - 1, Math.max(0, Math.trunc(y)));
+  const s = Math.max(1.0, Math.min(100.0, Number(sens)));
+  const lum = _lum({ w, h, c: 3, d: Float32Array.from(lisa) });
+  const c1 = new Float32Array(n), c2 = new Float32Array(n);
+  for (let i = 0; i < n; i++) { c1[i] = lisa[i * 3] - lisa[i * 3 + 1]; c2[i] = lisa[i * 3 + 2] - lisa[i * 3 + 1]; }
+  const R = f32(REALCE_TOM);
+  const u8 = (v) => { const r = rint(v); return r < 0 ? 0 : r > 255 ? 255 : r; };
+  const e0 = new Uint8Array(n), e1 = new Uint8Array(n), e2 = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    e0[i] = u8(lum[i]);
+    e1[i] = u8(f32(128 + f32(R * c1[i])));
+    e2[i] = u8(f32(128 + f32(R * c2[i])));
+  }
+  const tol = Math.floor(2.0 + 0.24 * s);          // floodFill guarda a diferença em 8 bits (cvFloor)
+  const t = tolerancias(s);
+  const gl = _gradiente(lum, w, h), g1 = _gradiente(c1, w, h), g2 = _gradiente(c2, w, h);
+  const BL = f32(t.borda_lum), BT = f32(t.borda_tom);
+  const bloqueado = new Uint8Array(n);             // 1 = a tinta não passa (borda) ou já pegou
+  for (let i = 0; i < n; i++) bloqueado[i] = gl[i] > BL || Math.max(g1[i], g2[i]) > BT ? 1 : 0;
+  const ini = y * w + x;
+  const s0 = e0[ini], s1 = e1[ini], s2 = e2[ini];
+  const parecido = (i) => Math.abs(e0[i] - s0) <= tol && Math.abs(e1[i] - s1) <= tol && Math.abs(e2[i] - s2) <= tol;
+  const px = new Uint8Array(n);
+  const fila = new Int32Array(n);
+  let a = 0, b = 0;
+  fila[b++] = ini; bloqueado[ini] = 1; px[ini] = 255;
+  while (a < b) {
+    const i = fila[a++], yy = (i / w) | 0, xx = i - yy * w;
+    const viz = [xx > 0 ? i - 1 : -1, xx < w - 1 ? i + 1 : -1, yy > 0 ? i - w : -1, yy < h - 1 ? i + w : -1];
+    for (const j of viz) {
+      if (j < 0 || bloqueado[j] || !parecido(j)) continue;
+      bloqueado[j] = 1; px[j] = 255; fila[b++] = j;
+    }
+  }
+  return { largura: w, altura: h, canais: 1, px };
+}
+
+/**
+ * Contorno feito à mão em volta do produto (com folga): fora dele tudo vira fundo; dentro, o produto é
+ * separado do fundo que sobrou. pontos: [[x, y], ...] na imagem. Retorna [máscara L, aviso ou ""].
+ */
+export function recortar(img, pontos, sens) {
+  const w = img.largura, h = img.altura, n = w * h;
+  const dentroImg = poligono({ largura: w, altura: h, canais: 1, px: new Uint8Array(n) }, pontos, 255);
+  const dentro = Uint8Array.from(dentroImg.px, (v) => (v > 0 ? 1 : 0));
+  const area = contar(dentro);
+  if (area < 9) return [dentroImg, "o contorno ficou pequeno demais"];
+  const [produto] = segmentar(para_float(img), sens, false, dentro);
+  if (contar(produto) < 0.05 * area) {
+    return [dentroImg, "não achei o produto dentro do contorno: usei o contorno do jeito que você desenhou"];
+  }
+  return [mascaraL(produto, w, h), ""];
 }
 
 // =============================================================================================
