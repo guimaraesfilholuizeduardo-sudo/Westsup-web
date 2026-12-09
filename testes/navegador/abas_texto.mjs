@@ -1,28 +1,8 @@
-import http from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join } from "node:path";
-import { createRequire } from "node:module";
+import { abrirSite } from "./comum.mjs";
 
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PW);
-const raiz = new URL("../..", import.meta.url).pathname;
-const tipos = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-const srv = http.createServer(async (q, r) => {
-  const url = decodeURIComponent(q.url.split("?")[0]);
-  try {
-    const p = join(raiz, url === "/" ? "index.html" : url);
-    const dados = await readFile(p);
-    r.writeHead(200, { "content-type": tipos[extname(p)] || "application/octet-stream" });
-    r.end(dados);
-  } catch { r.writeHead(404); r.end(); }
-}).listen(8765);
-
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
-const pg = await b.newPage({ viewport: { width: 1500, height: 900 } });
-const erros = [];
-pg.on("pageerror", (e) => erros.push(String(e)));
+const { pg, erros: errosPagina, fechar } = await abrirSite();
+const erros = errosPagina;
 pg.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
-await pg.goto("http://localhost:8765/");
 await pg.screenshot({ path: "/tmp/westsup_inicio.png" });
 
 await pg.click(".item-menu >> nth=0");
@@ -50,4 +30,4 @@ await pg.click(".painel.ativo button.primario"); await pg.waitForTimeout(200);
 console.log("saida3:", JSON.stringify(await v3[1].inputValue()));
 await pg.screenshot({ path: "/tmp/westsup_aba03.png" });
 console.log("erros:", erros);
-await b.close(); srv.close();
+await fechar();

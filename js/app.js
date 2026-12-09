@@ -97,3 +97,22 @@ btColar.addEventListener("click", () => {
     : "Ao copiar, o \" -\" vai com espaço normal (formate a coluna do Excel como Texto antes de colar valores).", 4);
 });
 mostrarModo();
+
+// ---------------- quem está usando (login com Google pelo Cloudflare Access) ----------------
+(async () => {
+  let eu;
+  try {
+    const r = await fetch("/api/eu", { cache: "no-store", credentials: "same-origin" });
+    if (!r.ok) return;
+    eu = await r.json();
+  } catch { return; }
+  const rodape = document.querySelector(".rodape");
+  if (!eu.protecao) {
+    rodape.append(el("div.conta.alerta", { title: "O login com Google ainda não foi configurado no Cloudflare." }, "⚠ Site sem login (proteção desligada)"));
+    return;
+  }
+  rodape.append(el("div.conta", {},
+    el("div.email", { title: eu.email || "" }, eu.email || ""),
+    eu.admin ? el("span.admin", {}, "ADMINISTRADOR") : null,
+    el("a.sair", { href: "/cdn-cgi/access/logout" }, "Sair da conta")));
+})();

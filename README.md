@@ -92,3 +92,13 @@ PW="$(npm root -g)/playwright" node testes/navegador/aba09_conversao.mjs <acervo
 python3 -I testes/paridade/aba09_pixels.py "<WESTSUP.py>" <acervo> /tmp/saida09   # pixels das conversões
 PW="$(npm root -g)/playwright" node testes/navegador/aba09.mjs <acervo>       # tela
 ```
+
+## Segurança
+
+- `functions/_middleware.js` (Cloudflare Pages Functions): confere o login do Cloudflare Access (JWT RS256: assinatura,
+  aud, iss, validade) em todo pedido, esconde `testes/`, `ferramentas/` e `functions/`, e responde `/api/eu`
+  (e-mail logado e se é administrador). Variáveis no Pages: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ADMIN_EMAILS`.
+  Sem as duas primeiras, o site abre sem conferir (só durante a configuração).
+- `_headers`: CSP rígida (só arquivos do próprio site), HSTS, X-Frame-Options, Permissions-Policy, COOP/CORP, noindex.
+  Os testes de tela rodam com essas mesmas regras (comum.mjs) e falham se o navegador bloquear algo.
+- `robots.txt`: nada é indexado. Sem dependências externas (nenhum CDN, nenhum pacote npm no site).
