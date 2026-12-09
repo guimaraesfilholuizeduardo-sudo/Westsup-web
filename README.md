@@ -35,6 +35,13 @@ node testes/paridade/rodar.mjs "caminho/para/TESTE WESTSUP ALPHA_1.20.25.py" 300
 Projeto do Pages ligado a este repositório, sem comando de build, pasta de saída `/`.
 O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
 
+## Publicação (GitHub Pages)
+
+Versão pública (portfólio, sem login): https://guimaraesfilholuizeduardo-sudo.github.io/westsup-web/ ,
+publicada pelo workflow `.github/workflows/pages.yml` a cada push no `main` (só `index.html`, `robots.txt`,
+`css/` e `js/`). No GitHub Pages não há o porteiro nem o `_headers`; a regra de conteúdo (CSP) vai também
+numa meta tag do `index.html`.
+
 ## Situação dos módulos
 
 | Módulo | Situação |
