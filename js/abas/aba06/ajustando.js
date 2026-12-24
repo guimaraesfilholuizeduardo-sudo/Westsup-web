@@ -301,7 +301,8 @@ export function montarAjustando(f, modo) {
       "2. Traga as fotos: arraste para o campo, cole (Ctrl+V),\n" +
       "    use  Adicionar fotos…  ou escolha a pasta e clique em  Carregar fotos\n" +
       "3. Clique numa foto da lista para ver o antes e depois\n" +
-      "4. Clique em  Gerar fotos prontas"));
+      "4. Clique em  Gerar fotos prontas" +
+      (STILLS ? "\n\nSe o fundo da foto não for branco (bege, cinza...), marque\n\"Deixar o fundo da foto branco\" antes de gerar." : "")));
   }
 
   function redesenharLista(selecionar_ = null) {

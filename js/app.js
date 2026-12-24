@@ -4,6 +4,7 @@ import { el } from "./ui/dom.js";
 import { APLICACOES } from "./registro.js";
 import { modoColar, definirModoColar } from "./nucleo/excel.js";
 import { mostrarAviso } from "./ui/dialogos.js";
+import { seloDePendencias } from "./ui/selo_pendencias.js";
 
 const guias = document.querySelector(".guias");
 const paineis = document.querySelector(".paineis");
@@ -57,6 +58,7 @@ async function abrirApp(app) {
 APLICACOES.forEach((app, n) => {
   nav.append(el("button.item-menu", { type: "button", "data-nome": app.nome, onclick: () => abrirApp(app) },
     el("span.num", {}, num(n)), el("span.ico", {}, app.icone), el("span", {}, app.nome),
+    app.nome === "Contabilizador" ? seloDePendencias() : null,
     app.carregar ? null : el("span.breve", {}, "em breve")));
 });
 

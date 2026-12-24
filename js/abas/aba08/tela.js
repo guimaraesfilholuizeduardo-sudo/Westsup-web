@@ -394,6 +394,7 @@ export function montar({ nome, fechar }) {
   }
 
   document.addEventListener("keydown", (e) => {
+    if (document.querySelector(".fundo-dialogo")) return;      // o Delete do diário (ou de outra janela) não é da tabela
     if (e.key === "Delete" && abaAtual === 0 && raiz.isConnected && raiz.offsetParent && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) excluir();
   });
 

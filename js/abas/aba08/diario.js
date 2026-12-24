@@ -17,6 +17,8 @@ const CORES = [["Preto", "#2a2c30"], ["Azul", "#1f5fa8"], ["Vermelho", "#c0392b"
 const MARCAS = [["Amarelo", "#fff2a8"], ["Verde", "#d4f2d0"], ["Rosa", "#f9d3e3"], ["Azul", "#d3e6fa"], ["Laranja", "#fde0c2"]];
 const DE_LINHA = (t) => t === "alinha_c" || t === "alinha_d" || t.startsWith("recuo_") || t === "divisor";
 const FITA = "#9c3b37";
+// o que faz parte do "estilo do que é digitado" (caixa, feito e hora não entram)
+const DE_ESTADO = (t) => ["negrito", "italico", "sublinhado", "tachado", "sobre", "sub"].includes(t) || /^(tam|cor|marca|fam)_/.test(t);
 
 // ---------------- tags -> estilo ----------------
 function estiloDasTags(tags) {
@@ -108,6 +110,9 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
   let dias = carregar_diario();
   let atual = null;
   let agendado = null;
+  let estado = [];            // tags que valem para o próximo texto digitado (o "estado" do programa)
+  let inicioDigitado = null;  // onde começou o que está sendo digitado
+  let historico = [], passo = -1;   // desfazer / refazer: [{segs, cursor, tipo, hora}]
 
   const lblNumero = el("div", { style: { fontSize: "64px", fontWeight: "700", color: FITA, lineHeight: "1" } });
   const lblSemanaDia = el("div", { style: { fontSize: "18px", color: "#7c7466" } });
@@ -136,14 +141,17 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
     s.value = "-";
     return s;
   };
+  const botoesEstado = {
+    negrito: b("N", "Negrito (Ctrl+B)", () => alternar("negrito")), italico: b("I", "Itálico (Ctrl+I)", () => alternar("italico")),
+    sublinhado: b("S", "Sublinhado (Ctrl+U)", () => alternar("sublinhado")), tachado: b("T̶", "Tachado (Ctrl+Shift+X)", () => alternar("tachado")),
+    sobre: b("x²", "Sobrescrito", () => alternar("sobre", "sub")), sub: b("x₂", "Subscrito", () => alternar("sub", "sobre")),
+  };
   const barra = el("div.barra-diario", {},
-    selFonte, selTam,
-    b("N", "Negrito (Ctrl+B)", () => alternar("negrito")), b("I", "Itálico (Ctrl+I)", () => alternar("italico")),
-    b("S", "Sublinhado (Ctrl+U)", () => alternar("sublinhado")), b("T̶", "Tachado", () => alternar("tachado")),
-    b("x²", "Sobrescrito", () => alternar("sobre", "sub")), b("x₂", "Subscrito", () => alternar("sub", "sobre")),
+    b("↶", "Desfazer (Ctrl+Z)", () => andarHistorico(-1)), b("↷", "Refazer (Ctrl+Y)", () => andarHistorico(1)),
+    selFonte, selTam, Object.values(botoesEstado),
     menuCores("Cor", CORES, "cor_"), menuCores("Marca-texto", MARCAS, "marca_"),
     b("⯇", "Alinhar à esquerda", () => alinhar(null)), b("≡", "Centralizar", () => alinhar("alinha_c")), b("⯈", "Alinhar à direita", () => alinhar("alinha_d")),
-    b("⇤", "Diminuir recuo", () => recuo(-1)), b("⇥", "Aumentar recuo", () => recuo(1)),
+    b("⇤", "Diminuir recuo (Shift+Tab)", () => recuo(-1)), b("⇥", "Aumentar recuo (Tab)", () => recuo(1)),
     b("•", "Lista com marcadores", () => lista("•")), b("1.", "Lista numerada", () => lista("1")), b("☐", "Lista de tarefas", () => lista("☐")),
     b("🕑", "Inserir hora", inserirHora), b("──", "Inserir divisor", inserirDivisor), b("⌫", "Limpar formatação", limparFormatacao));
 
@@ -176,6 +184,8 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
     pagina.focus();
     const r = document.createRange(); r.selectNodeContents(pagina); r.collapse(false);
     const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    historico = []; passo = -1; registrar("abrir");
+    lerEstado();
   }
 
   function preencherSemana() {
@@ -227,7 +237,11 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
     preencherSemana(); preencherPendencias();
     aoMudar && aoMudar();
   }
-  function modificou() { avisoPagina(); clearTimeout(agendado); agendado = setTimeout(salvar, 1200); }
+  function vaiSalvar() {
+    lblSalvo.textContent = "Salvando…"; avisoPagina();
+    clearTimeout(agendado); agendado = setTimeout(salvar, 900);
+  }
+  function modificou(tipo = "acao") { registrar(tipo); vaiSalvar(); }
 
   function fecharJanela() { salvar(); fundo.remove(); document.removeEventListener("keydown", teclaGlobal, true); aberto = null; }
   function teclaGlobal(e) { if (e.key === "Escape") { e.preventDefault(); fecharJanela(); } }
@@ -242,7 +256,142 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
     const a = linhaDe(r.startContainer), z = linhaDe(r.endContainer);
     if (!a) return [];
     const todas = [...pagina.children];
-    return todas.slice(todas.indexOf(a), todas.indexOf(z || a) + 1);
+    const linhas = todas.slice(todas.indexOf(a), todas.indexOf(z || a) + 1);
+    // seleção que termina no comecinho de uma linha não pega essa linha
+    if (linhas.length > 1 && posicaoDe(r.endContainer, r.endOffset) === inicioDaLinha(z)) linhas.pop();
+    return linhas;
+  }
+
+  // ---------- posições (contadas em letras desde o começo da página; cada quebra de linha vale 1) ----------
+  function inicioDaLinha(linha) {
+    let n = 0;
+    for (const l of pagina.children) { if (l === linha) break; n += l.textContent.length + 1; }
+    return n;
+  }
+  function posicaoDe(no, off) {
+    if (no === pagina) {
+      const l = pagina.children[off];
+      return l ? inicioDaLinha(l) : Math.max(0, textoDaPagina(pagina).length);
+    }
+    const linha = linhaDe(no);
+    if (!linha) return 0;
+    const r = document.createRange(); r.setStart(linha, 0); r.setEnd(no, off);
+    return inicioDaLinha(linha) + r.toString().length;
+  }
+  function lerCursor() {
+    const s = getSelection();
+    if (!s.rangeCount || !pagina.contains(s.anchorNode)) return null;
+    const r = s.getRangeAt(0);
+    return [posicaoDe(r.startContainer, r.startOffset), posicaoDe(r.endContainer, r.endOffset)];
+  }
+  function pontoEm(pos) {
+    let falta = pos, ultima = null;
+    for (const l of pagina.children) {
+      ultima = l;
+      const tam = l.textContent.length;
+      if (falta <= tam) {
+        const it = document.createNodeIterator(l, NodeFilter.SHOW_TEXT);
+        for (let t = it.nextNode(); t; t = it.nextNode()) { if (falta <= t.length) return [t, falta]; falta -= t.length; }
+        return [l, 0];
+      }
+      falta -= tam + 1;
+    }
+    return [ultima, ultima.childNodes.length];
+  }
+  function porCursor([ini, fim]) {
+    const r = document.createRange();
+    r.setStart(...pontoEm(ini)); r.setEnd(...pontoEm(fim));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  /** Tags da letra que fica logo antes de "pos" (na mesma linha), ou null. */
+  function tagsAntes(pos) {
+    const [no, off] = pontoEm(pos);
+    return no.nodeType === 3 && off > 0 ? tagsDe(no.parentNode) : null;
+  }
+
+  // ---------- apagar passando de uma linha para outra ----------
+  // (o Chrome junta as linhas perdendo a formatação da segunda; aqui cada pedaço fica com a sua)
+  function apagarTrecho(ini, fim) {
+    const pontoIni = pontoEm(ini), pontoFim = pontoEm(fim);
+    const a = linhaDe(pontoIni[0]), z = linhaDe(pontoFim[0]);
+    const cabeca = document.createRange(); cabeca.setStart(...pontoIni); cabeca.setEnd(a, a.childNodes.length);
+    const cauda = document.createRange(); cauda.setStart(z, 0); cauda.setEnd(...pontoFim);
+    cabeca.deleteContents(); cauda.deleteContents();
+    if (!a.textContent) estiloLinha(a, tagsDe(z));
+    while (a.nextElementSibling !== z) a.nextElementSibling.remove();
+    a.append(...z.childNodes);
+    z.remove();
+    for (const n of [...a.childNodes]) if (!n.textContent) n.remove();
+    if (!a.childNodes.length) a.append(el("br"));
+    porCursor([ini, ini]);
+  }
+  const passaDeLinha = (ini, fim) => ini < fim && linhaDe(pontoEm(ini)[0]) !== linhaDe(pontoEm(fim)[0]);
+  /** Se a seleção pega mais de uma linha, apaga-a (devolve true se apagou). */
+  function apagarSelecaoDeLinhas() {
+    const c = lerCursor();
+    if (!c || !passaDeLinha(...c)) return false;
+    apagarTrecho(...c);
+    return true;
+  }
+
+  // ---------- estilo do que é digitado ----------
+  /** Ao mudar o cursor de lugar, o estilo passa a ser o do texto ali (a letra antes do cursor). */
+  function lerEstado() {
+    const s = getSelection();
+    if (!s.rangeCount || !pagina.contains(s.focusNode)) return;
+    const pos = posicaoDe(s.focusNode, s.focusOffset);
+    let tags = tagsAntes(pos);
+    if (!tags) { const l = linhaDe(pontoEm(pos)[0]); tags = tagsDe(l?.querySelector("span")); }
+    estado = tags.filter(DE_ESTADO);
+    mostrarEstado();
+  }
+  function mostrarEstado() {
+    for (const [nome, bt] of Object.entries(botoesEstado)) {
+      bt.classList.toggle("ligado", estado.includes(nome));
+      bt.setAttribute("aria-pressed", String(estado.includes(nome)));
+    }
+    selTam.value = estado.find((t) => t.startsWith("tam_")) || "";
+    selFonte.value = (estado.find((t) => t.startsWith("fam_")) || "fam_" + FONTES[0]).slice(4);
+  }
+  /** O trecho recém-digitado fica com o estilo do estado, e não com o do vizinho. */
+  function aplicarEstado(ini, fim) {
+    if (fim <= ini) return;
+    const [no] = pontoEm(fim);
+    const antes = tagsAntes(ini) || [];
+    const [prox, offProx] = pontoEm(fim);
+    let depois = [];
+    if (prox.nodeType === 3) depois = offProx < prox.length ? tagsDe(prox.parentNode) : tagsDe(prox.parentNode.nextSibling);
+    const tags = [...estado, ...(antes.includes("feito") && depois.includes("feito") ? ["feito"] : [])];
+    const iguais = (a, z) => a.length === z.length && a.every((t) => z.includes(t));
+    if (no.nodeType === 3 && no.parentNode.nodeName === "SPAN" && no.parentNode.parentNode.parentNode === pagina && iguais(tagsDe(no.parentNode), tags)) return;
+    porCursor([ini, fim]);
+    for (const sp of spansSelecionados()) trocarTags(sp, tags);
+    porCursor([fim, fim]);
+  }
+
+  // ---------- desfazer / refazer ----------
+  function registrar(tipo) {
+    const segs = domParaSegmentos(pagina);
+    const chave = JSON.stringify(segs);
+    const topo = historico[passo];
+    if (topo && topo.chave === chave) return;
+    historico.length = passo + 1;
+    const novo = { segs, chave, cursor: lerCursor() || [0, 0], tipo, hora: Date.now() };
+    // o que foi digitado de uma vez só se desfaz de uma vez só
+    if (topo && (tipo === "digitar" || tipo === "apagar") && topo.tipo === tipo && novo.hora - topo.hora < 1000) historico[passo] = novo;
+    else { historico.push(novo); if (historico.length > 300) historico.shift(); }
+    passo = historico.length - 1;
+  }
+  function andarHistorico(d) {
+    const h = historico[passo + d];
+    if (!h) return;
+    passo += d;
+    h.hora = 0;                    // o que vier depois é um passo novo
+    segmentosParaDom(h.segs, pagina);
+    pagina.focus();
+    porCursor(h.cursor);
+    lerEstado();
+    vaiSalvar();
   }
   /** Separa os spans nas pontas da seleção e devolve os spans (ou textos) que estão dentro dela. */
   function spansSelecionados() {
@@ -272,16 +421,24 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
   function trocarTags(sp, tags) { sp.dataset.tags = tags.join(" "); sp.removeAttribute("style"); Object.assign(sp.style, estiloDasTags(tags)); }
   function alternar(tag, tira = null) {
     const sps = spansSelecionados();
-    if (!sps.length) return;
-    const todos = sps.every((sp) => tagsDe(sp).includes(tag));
+    if (!sps.length) {             // sem seleção: vale para o que for digitado a partir daqui
+      estado = estado.includes(tag) ? estado.filter((x) => x !== tag) : [...estado.filter((x) => x !== tira), tag];
+      mostrarEstado();
+      return;
+    }
+    const todos = tagsDe(sps[0]).includes(tag);
     for (const sp of sps) {
       let t = tagsDe(sp).filter((x) => x !== tag && x !== tira);
       if (!todos) t.push(tag);
       trocarTags(sp, t);
     }
+    estado = [...estado.filter((x) => x !== tag && x !== tira), ...(todos ? [] : [tag])];
+    mostrarEstado();
     modificou();
   }
   function aplicarGrupo(prefixo, tag) {
+    estado = [...estado.filter((x) => !x.startsWith(prefixo)), ...(tag ? [tag] : [])];
+    mostrarEstado();
     const sps = spansSelecionados();
     for (const sp of sps) trocarTags(sp, [...tagsDe(sp).filter((x) => !x.startsWith(prefixo)), ...(tag ? [tag] : [])]);
     if (sps.length) modificou();
@@ -348,8 +505,20 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
   function inserirNoCursor(nos) {
     const s = getSelection();
     if (!s.rangeCount) return;
+    apagarSelecaoDeLinhas();
     const r = s.getRangeAt(0);
     r.deleteContents();
+    // no meio de um trecho: divide o trecho, para o que entra ficar ao lado dele (e não dentro)
+    const sp = r.startContainer.nodeType === 3 ? r.startContainer.parentNode : r.startContainer;
+    if (sp.nodeName === "SPAN" && sp.parentNode?.parentNode === pagina) {
+      const fim = document.createRange();
+      fim.setStart(r.startContainer, r.startOffset); fim.setEnd(sp, sp.childNodes.length);
+      const resto = fim.extractContents().textContent;
+      if (resto) sp.after(span(resto, tagsDe(sp)));
+      r.setStartAfter(sp); r.collapse(true);
+      if (!sp.textContent) sp.remove();
+    }
+    linhaDe(r.startContainer)?.querySelector("br")?.remove();
     const frag = document.createDocumentFragment();
     nos.forEach((n) => frag.append(n));
     const ultimo = nos[nos.length - 1];
@@ -380,6 +549,8 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
     if (!sps.length) sps = linhasSelecionadas().flatMap((l) => [...l.querySelectorAll("span")]);
     for (const sp of sps) trocarTags(sp, tagsDe(sp).filter((t) => t === "caixa" || t === "feito"));
     for (const l of linhasSelecionadas()) estiloLinha(l, tagsDe(l).filter((t) => t.startsWith("recuo_")));
+    estado = [];
+    mostrarEstado();
     modificou();
   }
 
@@ -390,19 +561,83 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
       else if (!no.classList?.contains("linha-diario")) { const d = el("div.linha-diario"); estiloLinha(d, []); d.append(span(no.textContent, [])); no.replaceWith(d); }
     }
     if (!pagina.children.length) pagina.append(el("div.linha-diario", {}, el("br")));
+    // dentro da linha só vale <span data-tags> com texto: ao apagar e reescrever, o Chrome às vezes
+    // embrulha os trechos em <font> ou cria spans por conta própria, e a formatação se perderia ao salvar
+    const certo = (n) => n.nodeName === "BR" || (n.nodeName === "SPAN" && n.dataset.tags !== undefined && [...n.childNodes].every((x) => x.nodeType === 3));
+    const tortas = [...pagina.children].filter((l) => ![...l.childNodes].every(certo));
+    if (!tortas.length) return;
+    const cursor = lerCursor();
+    for (const l of tortas) {
+      const nos = [];
+      const it = document.createNodeIterator(l, NodeFilter.SHOW_TEXT);
+      for (let t = it.nextNode(); t; t = it.nextNode()) {
+        const dono = t.parentNode.closest("[data-tags]");
+        if (t.length) nos.push(span(t.textContent, dono && dono !== l ? tagsDe(dono) : []));
+      }
+      l.replaceChildren(...(nos.length ? nos : [el("br")]));
+    }
+    if (cursor) porCursor(cursor);
   }
 
-  pagina.addEventListener("input", () => { normalizar(); modificou(); });
+  // o que é digitado recebe o estilo marcado na barra (com acento, só depois que a letra fica pronta)
+  const digitou = () => {
+    const ini = inicioDigitado, c = lerCursor();
+    inicioDigitado = null;
+    if (ini !== null && c) aplicarEstado(ini, c[1]);
+  };
+  pagina.addEventListener("beforeinput", (e) => {
+    if (e.inputType === "historyUndo" || e.inputType === "historyRedo") { e.preventDefault(); andarHistorico(e.inputType === "historyUndo" ? -1 : 1); }
+    else if (e.inputType === "insertText" && !e.isComposing) { apagarSelecaoDeLinhas(); inicioDigitado = lerCursor()?.[0] ?? null; }
+    else if (e.inputType.startsWith("delete") && !e.isComposing) {
+      let [ini, fim] = lerCursor() || [0, 0];
+      if (ini === fim) {             // no começo da linha, Backspace junta com a de cima; no fim, Delete junta com a de baixo
+        const letras = textoDaPagina(pagina);
+        if (e.inputType.endsWith("Backward") && letras[ini - 1] === "\n") ini--;
+        else if (e.inputType.endsWith("Forward") && letras[fim] === "\n") fim++;
+      }
+      if (!passaDeLinha(ini, fim)) return;
+      e.preventDefault();
+      apagarTrecho(ini, fim);
+      lerEstado();
+      modificou("apagar");
+    }
+  });
+  pagina.addEventListener("compositionstart", () => { inicioDigitado = lerCursor()?.[0] ?? null; });
+  pagina.addEventListener("compositionend", () => { normalizar(); digitou(); modificou("digitar"); });
+  pagina.addEventListener("input", (e) => {
+    if (e.isComposing) { vaiSalvar(); return; }
+    normalizar();
+    if (e.inputType === "insertText") digitou();
+    modificou(e.inputType?.startsWith("delete") ? "apagar" : "digitar");
+  });
+  pagina.addEventListener("mouseup", () => setTimeout(lerEstado, 0));   // o cursor só muda depois do mouseup
+  pagina.addEventListener("keyup", (e) => {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown", "Backspace", "Delete"].includes(e.key)) lerEstado();
+  });
   pagina.addEventListener("paste", (e) => {
     e.preventDefault();
     const texto = (e.clipboardData.getData("text/plain") || "").replace(/\r\n?/g, "\n");
     const partes = texto.split("\n");
+    apagarSelecaoDeLinhas();
     if (partes.length === 1) { document.execCommand("insertText", false, texto); return; }
     partes.forEach((p, i) => { if (i) quebrarLinha(); if (p) document.execCommand("insertText", false, p); });
   });
   pagina.addEventListener("keydown", (e) => {
     const ctrl = e.ctrlKey || e.metaKey;
-    if (ctrl && e.key.toLowerCase() === "b") { e.preventDefault(); alternar("negrito"); }
+    const k = e.key.toLowerCase();
+    if (e.isComposing) return;
+    if (ctrl && k === "z") { e.preventDefault(); andarHistorico(e.shiftKey ? 1 : -1); }
+    else if (ctrl && k === "y") { e.preventDefault(); andarHistorico(1); }
+    // Ctrl+T do programa: no navegador ele abre outra guia, então vale também Ctrl+Shift+X
+    else if (ctrl && (k === "t" || (e.shiftKey && k === "x"))) { e.preventDefault(); alternar("tachado"); }
+    else if (e.key === "Tab" && !ctrl && !e.altKey) {
+      e.preventDefault();
+      const [linha] = linhasSelecionadas();
+      if (e.shiftKey) recuo(-1);
+      else if (linha && prefixo(linha)) recuo(1);
+      else { inserirNoCursor([span("\t", estado)]); modificou("digitar"); }
+    }
+    else if (ctrl && e.key.toLowerCase() === "b") { e.preventDefault(); alternar("negrito"); }
     else if (ctrl && e.key.toLowerCase() === "i") { e.preventDefault(); alternar("italico"); }
     else if (ctrl && e.key.toLowerCase() === "u") { e.preventDefault(); alternar("sublinhado"); }
     else if (ctrl && e.key.toLowerCase() === "s") { e.preventDefault(); salvar(); }
@@ -413,6 +648,7 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
   function quebrarLinha() {
     const s = getSelection();
     if (!s.rangeCount) return null;
+    apagarSelecaoDeLinhas();
     const r = s.getRangeAt(0);
     r.deleteContents();
     const linha = linhaDe(r.startContainer) || pagina.lastElementChild;
@@ -463,6 +699,7 @@ export function abrirDiarioDeBordo({ dia, lancamentosDoDia, aoMudar, aoListar })
       const t = tagsDe(outro).filter((x) => x !== "feito");
       trocarTags(outro, feito ? [...t, "feito"] : t);
     }
+    registrar("acao");
     salvar();
     avisoPagina();
   });
