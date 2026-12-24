@@ -30,17 +30,12 @@ Precisa de Python 3 e Node 18+:
 node testes/paridade/rodar.mjs "caminho/para/TESTE WESTSUP ALPHA_1.21.py" 3000
 ```
 
-## Publicação (Cloudflare Pages)
-
-Projeto do Pages ligado a este repositório, sem comando de build, pasta de saída `/`.
-O ramo `main` é o site oficial; o ramo `dev` gera uma prévia.
-
 ## Publicação (GitHub Pages)
 
-Versão pública (portfólio, sem login): https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/ ,
-publicada pelo workflow `.github/workflows/pages.yml` a cada push no `main` (só `index.html`, `robots.txt`,
-`css/` e `js/`). No GitHub Pages não há o porteiro nem o `_headers`; a regra de conteúdo (CSP) vai também
-numa meta tag do `index.html`.
+Endereço: https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/ (com W maiúsculo; com minúsculo dá 404).
+O workflow `.github/workflows/pages.yml` publica a cada push no `main`, sem build: só `index.html`, `robots.txt`,
+`css/` e `js/`. O site é público, sem login. O que cada pessoa salva (base, lançamentos, diário) fica só no
+navegador dela.
 
 ## Situação dos módulos
 
@@ -120,10 +115,6 @@ PW="$(npm root -g)/playwright" node testes/navegador/aba09.mjs <acervo>       # 
 
 ## Segurança
 
-- `functions/_middleware.js` (Cloudflare Pages Functions): confere o login do Cloudflare Access (JWT RS256: assinatura,
-  aud, iss, validade) em todo pedido, esconde `testes/`, `ferramentas/` e `functions/`, e responde `/api/eu`
-  (e-mail logado e se é administrador). Variáveis no Pages: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ADMIN_EMAILS`.
-  Sem as duas primeiras, o site abre sem conferir (só durante a configuração).
-- `_headers`: CSP rígida (só arquivos do próprio site), HSTS, X-Frame-Options, Permissions-Policy, COOP/CORP, noindex.
-  Os testes de tela rodam com essas mesmas regras (comum.mjs) e falham se o navegador bloquear algo.
-- `robots.txt`: nada é indexado. Sem dependências externas (nenhum CDN, nenhum pacote npm no site).
+- CSP rígida na meta tag do `index.html`: só arquivos do próprio site, sem estilo nem script embutido. Os testes
+  de tela rodam com essa regra e falham se o navegador bloquear algo.
+- Sem dependências externas (nenhum CDN, nenhum pacote npm no site).

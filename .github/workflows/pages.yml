@@ -1,5 +1,5 @@
 # Publica o site no GitHub Pages (https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/) a cada push no main.
-# Só vão os arquivos do site: testes, ferramentas e o código do servidor da Cloudflare ficam de fora.
+# Só vão os arquivos do site: testes e ferramentas ficam de fora.
 name: GitHub Pages
 on:
   push:
