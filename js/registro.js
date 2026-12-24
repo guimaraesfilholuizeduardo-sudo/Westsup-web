@@ -10,4 +10,6 @@ export const APLICACOES = [
   { nome: "Renomear para Subir", icone: "🏷", descricao: "Troca a referência pelo ID (mantém _1, _2…)", carregar: () => import("./abas/aba07/tela.js") },
   { nome: "Contabilizador", icone: "📊", descricao: "Fichas e SKUs por dia e semana", carregar: () => import("./abas/aba08/tela.js") },
   { nome: "Engordando Imagens", icone: "🐘", descricao: "Imagens com no mínimo 200 KB, sem mudar o conteúdo", carregar: () => import("./abas/aba09/tela.js") },
+  { nome: "Extraindo Fotos", icone: "📦", descricao: "Separa as fotos dos SKUs/IDs num ZIP", carregar: () => import("./abas/aba10/tela.js") },
+  { nome: "Separando por Final", icone: "🔎", descricao: "Todas as fotos que terminam com _01, _02…", carregar: () => import("./abas/aba11/tela.js") },
 ];

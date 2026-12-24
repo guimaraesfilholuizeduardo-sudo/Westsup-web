@@ -3,7 +3,7 @@
 // Aqui só ficam as REGRAS (sem disco). Quem lê as pastas e grava é a tela (vistas_pastas.js), porque no
 // navegador o acesso às pastas é por "handles".
 // Os caminhos são textos "pasta/arquivo.jpg" (a pasta é o rótulo da pasta escolhida).
-import { strip, int, comparar, splitext, S, D } from "../../nucleo/py.js";
+import { strip, int, comparar, splitext, isdigitTexto, len, S, D } from "../../nucleo/py.js";
 import { EXTENSOES_IMAGEM, referencia_da_foto, chave_codigo, _chave_natural, compararListas } from "../../nucleo/fotos.js";
 import { criarXlsx } from "../../nucleo/xlsx.js";
 
@@ -75,11 +75,89 @@ export function agrupar_vistas_pastas(pastas, aceitar_hifen = false, ordenar_por
       else grupos.get(chave).fotos.push([indice, ordem === -1 ? -1 : 0, _chave_natural(arquivo), caminho]);
     }
   });
+  return ordenar_grupos(grupos);
+}
+
+/** Grupos em ordem de código, cada um com as fotos na ordem (tira as chaves de ordenação). */
+function ordenar_grupos(grupos) {
   return [...grupos.keys()].sort(comparar).map((chave) => {
     const g = grupos.get(chave);
     g.fotos.sort(compararTuplas);
     return { ref: g.ref, fotos: g.fotos.map((f) => f[3]) };
   });
+}
+
+// ---------------- bússola de SKUs: as fotos são ligadas SÓ aos SKUs colados ----------------
+
+/** '23322_1-scaled' -> ['23322', '1', 'scaled']: qualquer sinal separa os pedaços; maiúsculas não importam. */
+const pecas_do_codigo = (texto) => chave_codigo(texto).split(/[^\p{L}\p{N}]+/u).filter((p) => p);
+
+/** Número de 4+ algarismos, ou de 3 sem zero na frente (_100), é parte do código, não número de foto. */
+const continua_o_codigo = (p) => isdigitTexto(p) && (len(p) >= 4 || (len(p) === 3 && !p.startsWith("0")));
+
+/** Map(primeiro pedaço -> [[sku, pedaços]]). SKUs repetidos contam uma vez. */
+export function indice_da_bussola(skus) {
+  const indice = new Map(), vistos = new Set();
+  for (const sku of skus) {
+    const pecas = pecas_do_codigo(sku);
+    const chave = pecas.join("_");
+    if (!pecas.length || vistos.has(chave)) continue;
+    vistos.add(chave);
+    if (!indice.has(pecas[0])) indice.set(pecas[0], []);
+    indice.get(pecas[0]).push([sku, pecas]);
+  }
+  return indice;
+}
+
+/**
+ * Qual SKU da bússola é dono desta foto: [sku, número, motivo] (motivo: "" achou, "fora" ou "duvida").
+ * O SKU tem de estar no COMEÇO do nome, em pedaços inteiros; o que vem depois é ignorado, menos um número que
+ * continua o código ('3064' não pega '3064_100_1'). Dois SKUs no mesmo nome: vale o mais comprido.
+ */
+export function sku_pela_bussola(nome_sem_extensao, indice) {
+  const pecas = pecas_do_codigo(nome_sem_extensao);
+  const candidatos = [];
+  for (const [sku, sp] of (pecas.length && indice.get(pecas[0])) || []) {
+    if (!sp.every((p, k) => p === pecas[k])) continue;
+    const resto = pecas.slice(sp.length);
+    if (resto.length && continua_o_codigo(resto[0])) continue;
+    candidatos.push([sp.length, sku, resto]);
+  }
+  if (!candidatos.length) return [null, null, "fora"];
+  const maior = Math.max(...candidatos.map((c) => c[0]));
+  const melhores = new Map(candidatos.filter((c) => c[0] === maior).map((c) => [chave_codigo(c[1]), c]));
+  if (melhores.size > 1) return [null, null, "duvida"];
+  const [, sku, resto] = [...melhores.values()][0];
+  const numero = resto.find((p) => RE_NUMERO_DA_FOTO.test(p));
+  return [sku, numero === undefined ? null : int(numero), ""];
+}
+const RE_NUMERO_DA_FOTO = new RegExp(`^${D}{1,3}$`, "u");
+
+/**
+ * Como agrupar_vistas_pastas, mas SÓ pelos SKUs colados: 23322_00, 23322_2 e 23322_1-scaled viram uma linha.
+ * Retorna {grupos, fora, duvidas}: as fotos de nenhum SKU da lista e as com mais de um SKU possível.
+ */
+export function agrupar_vistas_bussola(pastas, skus, ordenar_por_numero = true) {
+  const indice = indice_da_bussola(skus);
+  const grupos = new Map(), fora = [], duvidas = [];
+  pastas.forEach((pasta, n_pasta) => {
+    for (const arquivo of [...pasta.arquivos].sort((a, b) => comparar(a.toLowerCase(), b.toLowerCase()))) {
+      const caminho = pasta.caminho + "/" + arquivo;
+      const [base, ext] = splitext(arquivo);
+      if (!EXTENSOES_IMAGEM.includes(ext.toLowerCase()) || arquivo.startsWith("~westsup_")) continue;
+      const [sku, numero, motivo] = sku_pela_bussola(base, indice);
+      if (motivo) { (motivo === "fora" ? fora : duvidas).push(caminho); continue; }
+      const chave = chave_codigo(sku);
+      if (!grupos.has(chave)) grupos.set(chave, { ref: sku, fotos: [] });
+      let ordem;
+      if (numero !== null) ordem = numero;
+      else if (chave_codigo(base) === chave) ordem = -1;   // só o SKU: vem primeiro
+      else ordem = 10000;                                  // com descrição (Verso, scaled...): depois das numeradas
+      if (ordenar_por_numero) grupos.get(chave).fotos.push([ordem, n_pasta, arquivo.toLowerCase(), caminho]);
+      else grupos.get(chave).fotos.push([n_pasta, ordem === -1 ? -1 : 0, _chave_natural(arquivo), caminho]);
+    }
+  });
+  return { grupos: ordenar_grupos(grupos), fora, duvidas };
 }
 
 /**

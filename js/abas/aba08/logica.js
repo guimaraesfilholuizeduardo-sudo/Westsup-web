@@ -107,4 +107,7 @@ const ler = (chave, padrao) => { try { const t = localStorage.getItem(chave); re
 export const carregar_contabil = () => ler(LS_CONTABIL, {}).lancamentos || [];
 export const salvar_contabil = (lancamentos) => localStorage.setItem(LS_CONTABIL, JSON.stringify({ versao: 1, lancamentos }, null, 1));
 export const carregar_diario = () => ler(LS_DIARIO, {}).dias || {};
-export const salvar_diario = (dias) => localStorage.setItem(LS_DIARIO, JSON.stringify({ versao: 1, dias }, null, 1));
+export const salvar_diario = (dias) => {
+  localStorage.setItem(LS_DIARIO, JSON.stringify({ versao: 1, dias }, null, 1));
+  globalThis.dispatchEvent?.(new Event("westsup:diario"));   // o <<DiarioSalvo>> do programa: atualiza o selo do menu
+};

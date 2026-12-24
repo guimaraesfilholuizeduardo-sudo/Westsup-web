@@ -27,7 +27,11 @@ function dataDos(ms) {
   };
 }
 
-/** Monta um ZIP. itens: [{nome: "pasta/arq.jpg", dados: Blob|File|Uint8Array, data?: ms}] -> Blob. */
+const LIMITE_32 = 0xffffffff, LIMITE_16 = 0xffff;
+
+/** Monta um ZIP (com mais de 4 GB ou de 65.535 arquivos usa o formato ZIP64, como o programa).
+ *  Os arquivos do computador entram por referência: a memória só segura uma foto de cada vez.
+ *  itens: [{nome: "pasta/arq.jpg", dados: Blob|File|Uint8Array, data?: ms}] -> Blob. */
 export async function criarZip(itens, aoProgresso = null) {
   const enc = new TextEncoder();
   const partes = [];
@@ -50,7 +54,7 @@ export async function criarZip(itens, aoProgresso = null) {
     local.setUint32(18, bytes.length, true);
     local.setUint32(22, bytes.length, true);
     local.setUint16(26, nome.length, true);
-    partes.push(local, nome, bytes);
+    partes.push(local, nome, item.dados);
 
     const c = new DataView(new ArrayBuffer(46));
     c.setUint32(0, 0x02014b50, true);
@@ -63,19 +67,42 @@ export async function criarZip(itens, aoProgresso = null) {
     c.setUint32(20, bytes.length, true);
     c.setUint32(24, bytes.length, true);
     c.setUint16(28, nome.length, true);
-    c.setUint32(42, pos, true);
-    central.push(c, nome);
+    c.setUint32(42, Math.min(pos, LIMITE_32), true);
+    if (pos >= LIMITE_32) {
+      const extra = new DataView(new ArrayBuffer(12));   // campo extra ZIP64: a posição com 8 bytes
+      extra.setUint16(0, 1, true);
+      extra.setUint16(2, 8, true);
+      extra.setBigUint64(4, BigInt(pos), true);
+      c.setUint16(6, 45, true);
+      c.setUint16(30, 12, true);
+      central.push(c, nome, extra);
+    } else central.push(c, nome);
     pos += 30 + nome.length + bytes.length;
     i++;
     if (aoProgresso) aoProgresso(i, itens.length);
   }
   const tamCentral = central.reduce((s, p) => s + p.byteLength, 0);
+  if (pos >= LIMITE_32 || itens.length >= LIMITE_16) {
+    const f64 = new DataView(new ArrayBuffer(56 + 20));  // fim ZIP64 + localizador
+    f64.setUint32(0, 0x06064b50, true);
+    f64.setBigUint64(4, 44n, true);
+    f64.setUint16(12, 45, true);
+    f64.setUint16(14, 45, true);
+    f64.setBigUint64(24, BigInt(itens.length), true);
+    f64.setBigUint64(32, BigInt(itens.length), true);
+    f64.setBigUint64(40, BigInt(tamCentral), true);
+    f64.setBigUint64(48, BigInt(pos), true);
+    f64.setUint32(56, 0x07064b50, true);
+    f64.setBigUint64(64, BigInt(pos + tamCentral), true);
+    f64.setUint32(72, 1, true);
+    central.push(f64);
+  }
   const fim = new DataView(new ArrayBuffer(22));
   fim.setUint32(0, 0x06054b50, true);
-  fim.setUint16(8, itens.length, true);
-  fim.setUint16(10, itens.length, true);
+  fim.setUint16(8, Math.min(itens.length, LIMITE_16), true);
+  fim.setUint16(10, Math.min(itens.length, LIMITE_16), true);
   fim.setUint32(12, tamCentral, true);
-  fim.setUint32(16, pos, true);
+  fim.setUint32(16, Math.min(pos, LIMITE_32), true);
   return new Blob([...partes, ...central, fim], { type: "application/zip" });
 }
 

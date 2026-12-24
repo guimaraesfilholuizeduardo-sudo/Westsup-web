@@ -1,7 +1,7 @@
 # WESTSUP web
 
 Versão em site do WESTSUP (central de ferramentas de cadastro de produtos), reescrita em
-JavaScript puro a partir do WESTSUP em Python (`TESTE WESTSUP ALPHA_1.20.25.py`).
+JavaScript puro a partir do WESTSUP em Python (`TESTE WESTSUP ALPHA_1.21.py`).
 
 - **Sem servidor e sem instalação:** é um site estático. Todo o processamento (textos, fotos,
   planilhas) acontece no navegador de quem usa; nenhum arquivo é enviado para lugar nenhum.
@@ -27,7 +27,7 @@ ferramentas/secoes.py        separa o .py único nas seções originais
 Precisa de Python 3 e Node 18+:
 
 ```
-node testes/paridade/rodar.mjs "caminho/para/TESTE WESTSUP ALPHA_1.20.25.py" 3000
+node testes/paridade/rodar.mjs "caminho/para/TESTE WESTSUP ALPHA_1.21.py" 3000
 ```
 
 ## Publicação (Cloudflare Pages)
@@ -55,6 +55,9 @@ numa meta tag do `index.html`.
 | 09 Engordando Imagens | pronto (enchimento idêntico byte a byte ao programa; conversões de formato com pixels iguais aos do Pillow; grava na pasta ou baixa ZIP) |
 | 07 Renomear para Subir | pronto (motor de ligação de nomes idêntico ao programa; renomeia no lugar ou copia para "Salvar em", com desfazer) |
 | 06 Fotos e Vistas | pronta: Conferência automática, Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos) e Renomeando vistas (regras idênticas; renomeia na pasta ou copia para 1 ou 2 destinos, com desfazer e relatório) e Separando vistas (copia ou move para os destinos A/B com o mesmo nome, com desfazer), Ajustando Stills e Ajustando vistas (JPG prontos idênticos byte a byte ao programa; pasta ou ZIP; ajuste fino), com a opção "Deixar o fundo da foto branco" do Stills (motor preciso: as funções do OpenCV e as contas do numpy refeitas em JS, seleção e foto pronta idênticas ao programa). e o editor "Conferir fundo branco" (varinha, pincel, laço e contornar o produto idênticos ao programa; zoom, vistas Original/Seleção/Resultado, desfazer, refazer a seleção automática, aprovar e navegar entre as fotos) |
+| 10 Extraindo Fotos | pronto (acha as fotos dos SKUs/IDs nas pastas e entrega num ZIP; sem limite de 4 GB) |
+| 11 Separando por Final | pronto (todas as fotos com os finais _01, _02…: copia para uma pasta e/ou baixa ZIP) |
+| 06 · Bússola de SKUs (1.21) | pronta: organiza as linhas do Renomeando vistas pela lista de SKUs colada |
 
 ## Teste no navegador
 
@@ -89,6 +92,21 @@ python3 testes/navegador/aba06_gerar.py "<WESTSUP.py>" /tmp/t06 && PW=... node t
 ```
 node testes/paridade/aba07.mjs "<WESTSUP.py>" 2000      # SEMENTE=n muda os casos
 PW="$(npm root -g)/playwright" node testes/navegador/aba07.mjs
+```
+
+### Abas 10, 11, Bússola de SKUs e ZIP grande
+
+```
+node testes/paridade/aba10_11.mjs "<WESTSUP.py>" 1500   # SEMENTE=n muda os casos
+node testes/paridade/zip.mjs /tmp                         # ZIP com 70 mil arquivos e com mais de 4 GB
+PW=... node testes/navegador/aba10_11.mjs
+```
+
+### Aba 08 (Contabilizador e diário de bordo)
+
+```
+PW=... node testes/navegador/aba08.mjs
+PW=... node testes/navegador/aba08_diario.mjs             # estilo ao digitar, desfazer/refazer, Tab, selo do menu
 ```
 
 ### Paridade da aba 09 (imagens)

@@ -17,7 +17,7 @@ const ESP = "[\\t\\n\\v\\f\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\
 const RE_COPIA_NO_FIM = new RegExp(`${ESP}*\\((${D}{1,3})\\)${ESP}*$`, "u");
 const RE_PEDACO_NOME = /[\p{L}\p{N}]+/gu;
 const RE_NOTACAO_CIENTIFICA = new RegExp(`^${D}+(?:[.,]${D}+)?[eE][+-]?${D}+\\n?$`, "u");
-const ORDEM_ESTADO = { ok: 0, duvida: 1, parecida: 2 };
+export const ORDEM_ESTADO = { ok: 0, duvida: 1, parecida: 2 };
 
 const soAlgarismos = (s) => /^[0-9]+$/.test(s);
 const tamanho = (s) => [...s].length;
@@ -102,7 +102,7 @@ export function analisar_referencia(ref) {
 const colado = (sep) => !!sep && [...sep].every((c) => c === "-" || c === ".");
 const curto = (p, t) => t === "num" && p.length < DIGITOS_CODIGO_DE_BARRAS;
 
-function conferir_trecho(nome, i, j, forte) {
+export function conferir_trecho(nome, i, j, forte) {
   const { tipo, bruto, sep } = nome;
   const total = bruto.length;
   let estado = "ok";
