@@ -157,6 +157,7 @@ export function criarCena(canvas, { pecas, medir, aoMedir, reduzido = false }) {
 
   // ---------------- quadro ----------------
   const INI = 0.52, FIM = 0.86;
+  let assentar = 0;
   function avancar(dt) {
     tempo += dt;
     prog += (progAlvo - prog) * (reduzido ? 1 : 1 - Math.exp(-9 * dt));
@@ -221,7 +222,13 @@ export function criarCena(canvas, { pecas, medir, aoMedir, reduzido = false }) {
   const api = {
     redimensionar, ponteiro, pecas: itens,
     sairPonteiro() { mouse.dentro = false; },
-    progresso(p) { progAlvo = p; if (reduzido && m) { avancar(1); renderer.render(cena, camera); } },
+    progresso(p) {
+      progAlvo = p;
+      if (!reduzido || !m) return;
+      // sem animação contínua: acompanha a rolagem em passos curtos e, quando ela para, deixa as peças no lugar final
+      const andar = (n) => { for (let i = 0; i < n; i++) avancar(1 / 60); renderer.render(cena, camera); };
+      andar(10); clearTimeout(assentar); assentar = setTimeout(() => andar(150), 90);
+    },
     focar(i) { foco = i; },
     mergulhar(v) { mergulho = v; },
     rodar(sim) {

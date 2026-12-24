@@ -17,7 +17,7 @@ export const GUIA = {
     id: "descricoes", peca: "sofa", frase: "Arruma a descrição que veio de qualquer jeito.",
     resolve: "Descrição de fornecedor vem com bolinhas, espaços sobrando, aspas diferentes e linhas quebradas. A ferramenta corrige e deixa tudo no formato de tópicos do site.",
     passos: ["Cole a descrição principal do jeito que ela veio.", "Se quiser, cole outras colunas nos campos 1 a 7: elas entram antes da descrição, na ordem.", "Clique em Gerar e confira os itens separados.", "Copie a saída e cole no Excel."],
-    antes: ["•  Estrutura em madeira  maciça.\n•\tNão molhar. Limpar com pano seco"], depois: [" - Estrutura em madeira maciça;<br> - Não molhar;<br> - Limpar com pano seco"],
+    antes: ["•  Estrutura em madeira  maciça.\n•\tNão molhar. Limpar com pano seco"], depois: [" - Estrutura em madeira maciça;<br> - Não molhar;<br> - Limpar com pano seco."],
     item: ["descrição", "descrições"], seg: 27,           // referência: 200 em 1h30
   },
   "Limpar Espaços": {
@@ -87,7 +87,8 @@ export const GUIA = {
 
 /** Tempo por extenso: 5400 -> "1 h 30 min". */
 export function porExtenso(seg) {
-  if (seg < 1) return `${(Math.max(0.01, seg)).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} s`;
+  if (seg < 0.1) return "menos de 0,1 s";
+  if (seg < 10) return `${seg.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s`;
   if (seg < 60) return `${Math.round(seg)} s`;
   const min = Math.round(seg / 60), h = Math.floor(min / 60), r = min % 60;
   return h ? `${h} h${r ? ` ${r} min` : ""}` : `${min} min`;

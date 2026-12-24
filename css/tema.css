@@ -89,6 +89,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .guia-aba p { margin: 0; max-width: 88ch; font-size: 14.5px; color: #25443c; }
 .guia-aba .acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .guia-aba .acoes .btn { min-height: 40px; border-radius: 99px; padding: 0 18px; border: 0; }
+.guia-aba .exemplo-pronto { background: var(--primario); color: #fff; font-weight: 600; }
+.guia-aba .exemplo-pronto:hover { background: var(--primario-hover); }
 .guia-aba .passos { grid-column: 1 / -1; margin: 6px 0 8px 8px; padding: 0; list-style: none; counter-reset: p; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
 .guia-aba .passos[hidden] { display: none; }
 .guia-aba .passos li { counter-increment: p; background: rgb(255 255 255 / .62); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
@@ -121,12 +123,12 @@ dialog.exemplo[open] { display: flex; flex-direction: column; animation: sobe .4
 .ex-tabela .n { width: 52px; color: var(--apagado); text-align: right; padding-right: 8px; font-variant-numeric: tabular-nums; }
 .ex-tabela .nota { width: 23%; }
 .ex-tabela tr.feita td.depois { background: var(--ok-fundo); }
-.ex-tabela tr.aviso td.depois { background: var(--alerta-fundo); }
+.ex-tabela tr.duvida td.depois { background: var(--alerta-fundo); }
 .ex-tabela tr.nova td.depois, .ex-tabela tr.nova td.nota { animation: aparece .4s ease-out backwards; }
 @keyframes aparece { from { opacity: 0; } }
 .ex-tabela .sujo { background: #ffd9d0; color: #8c1f0c; border-radius: 4px; padding: 0 2px; }
 .ex-tabela .marca { display: inline-block; background: #fff; border: 1px solid #a9d9c0; color: var(--ok); border-radius: 99px; padding: 1px 9px; margin: 0 4px 4px 0; font-size: 12.5px; font-weight: 500; white-space: normal; }
-.ex-tabela tr.aviso .marca { border-color: #e6c57a; color: var(--alerta); }
+.ex-tabela tr.duvida .marca { border-color: #e6c57a; color: var(--alerta); }
 .ex-tabela .espera { color: var(--apagado); }
 .ex-tabela img, .ex-tabela canvas { display: block; height: 168px; width: auto; max-width: 100%; object-fit: contain; border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--grade); }
 .ex-pe { flex: none; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 18px 16px; font-size: 13.5px; color: var(--suave); }
@@ -280,5 +282,17 @@ table.tabela td { padding: 4px 6px; border-bottom: 1px solid var(--grade); }
   .ex-placar { grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; } .ex-placar .btn { grid-column: 1 / -1; min-height: 52px; } .ex-placar > div { padding: 8px 12px; }
   .ex-tabela { margin: 0 10px; } .ex-tabela thead { display: none; } .ex-tabela tr { display: block; padding: 8px 0; border-top: 6px solid var(--fundo); } .ex-tabela td, .ex-tabela .n, .ex-tabela .nota { display: block; width: auto; text-align: left; border: 0; padding: 5px 12px; }
   .ex-pe { padding: 10px; }
+
+  /* as telas das ferramentas montam colunas lado a lado (estilo no elemento): no celular, uma embaixo da outra */
+  .aba div:has(> .caixa + .caixa), .aba div[style*="2fr"], .aba div[style*="display: flex"][style*="gap: 12px"], .aba div[style*="display: flex"][style*="gap: 14px"]:not([style*="font-weight"]) { display: flex !important; flex-direction: column !important; align-items: stretch !important; height: auto !important; }
+  .aba div:has(> .caixa + .caixa) > .caixa, .aba div[style*="2fr"] > .caixa { flex: none !important; height: auto; min-height: 0; margin-left: 0 !important; }
+  .aba div:has(> .caixa + .caixa) > .caixa .corpo, .aba div[style*="2fr"] > .caixa .corpo { flex: none; height: 230px; }
+  .aba div[style*="2fr"] > div:not(.caixa) { min-height: 340px; }
+  .aba div[style*="gap: 12px"] > div, .aba div[style*="gap: 14px"] > div { width: auto !important; }
+  .aba div:has(> .rolagem-tabela[style*="440px"]) { flex-direction: column; } .aba .rolagem-tabela[style*="440px"] { flex: none !important; }
+  .aba div[tabindex="0"][style*="display: flex"] { flex-wrap: wrap; gap: 6px; }
+  .aba div[style*="auto 1fr auto auto"] { grid-template-columns: auto minmax(0, 1fr) auto auto !important; }
+  .aba div[style*="repeat(4, 1fr)"] { grid-template-columns: 1fr 1fr !important; }
+  .aba input[type=text] { max-width: 100%; min-width: 0; } .aba .linha, .aba .barra { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }

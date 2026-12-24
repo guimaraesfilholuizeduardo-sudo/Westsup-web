@@ -1,5 +1,5 @@
 // Fotografa cada peça 3D (retratos usados no menu e na lista de ferramentas): window.retrato(nome, lado, giro) -> data URL.
-import { WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, NeutralToneMapping, PCFShadowMap, PlaneGeometry, Mesh, MeshStandardMaterial, Color } from "../../js/vendor/three.js";
+import { WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, NeutralToneMapping, PCFShadowMap } from "../../js/vendor/three.js";
 import { criarMateriais, criarMovel } from "../../js/apresentacao/moveis.js";
 import { criarAmbiente } from "../../js/apresentacao/luz.js";
 const r = new WebGLRenderer({ canvas: document.querySelector("canvas"), antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -18,19 +18,21 @@ window.retrato = (nome, lado = 480, giro = -0.5, tipo = "image/webp") => {
   r.setPixelRatio(1); r.setSize(lado, lado, false); r.render(cena, cam);
   const u = r.domElement.toDataURL(tipo, 0.86); cena.remove(m); return u;
 };
-window.pronto = true;
-// Foto fictícia de estúdio (fundo colorido claro, produto fora do centro) para os exemplos: window.foto(...)
+// Foto fictícia de estúdio (papel de fundo colorido, sombra suave, produto fora do centro) para os exemplos: window.foto(...)
 window.foto = (nome, fundo, dx, dy, esc, giro, material) => {
-  const m = criarMovel(nome, mats, material), t = m.userData.tamanho, chao = -t.y / 2 * esc + dy;
+  const m = criarMovel(nome, mats, material), t = m.userData.tamanho, L = 1200, A = 960;
   m.scale.setScalar(esc); m.position.set(dx, dy, 0); m.rotation.y = giro; cena.add(m);
-  const mat = new MeshStandardMaterial({ color: fundo, roughness: 1, envMapIntensity: 0.9 });
-  const piso = new Mesh(new PlaneGeometry(40, 40), mat); piso.rotation.x = -Math.PI / 2; piso.position.y = chao; piso.receiveShadow = true;
-  cena.add(piso); cena.background = new Color(fundo);
-  const sombra = sol.shadow.camera; Object.assign(sombra, { left: -3, right: 3, top: 3, bottom: -3 }); sombra.updateProjectionMatrix();
-  cam.aspect = 1.25; cam.updateProjectionMatrix(); cam.position.set(0, 0.7, 8.4); cam.lookAt(0, 0, 0);
-  r.setSize(1200, 960, false);
-  r.render(cena, cam);
-  // piso e parede com a mesma cor: a parede vira a cor do piso ao longe (fundo infinito)
-  const u = r.domElement.toDataURL("image/jpeg", 0.88);
-  cena.remove(m, piso); cena.background = null; cam.aspect = 1; cam.updateProjectionMatrix(); return u;
+  cam.aspect = L / A; cam.updateProjectionMatrix(); cam.position.set(0, 0.7, 8.4); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+  r.setPixelRatio(1); r.setSize(L, A, false); r.render(cena, cam);
+  const c = document.createElement("canvas"); c.width = L; c.height = A;
+  const g = c.getContext("2d"), px = A / (2 * 8.43 * Math.tan(Math.PI / 18));   // pixels por unidade no plano do produto
+  g.fillStyle = fundo; g.fillRect(0, 0, L, A);
+  const x = L / 2 + dx * px, y = A / 2 - (dy - t.y / 2 * esc) * px * 0.995, raio = Math.max(t.x, t.z) * esc * px * 0.62;
+  g.save(); g.translate(x, y); g.scale(1, 0.13);
+  const s = g.createRadialGradient(0, 0, raio * 0.2, 0, 0, raio); s.addColorStop(0, "rgba(40,45,60,.30)"); s.addColorStop(1, "rgba(40,45,60,0)");
+  g.fillStyle = s; g.beginPath(); g.arc(0, 0, raio, 0, 7); g.fill(); g.restore();
+  g.drawImage(r.domElement, 0, 0);
+  cena.remove(m); cam.aspect = 1; cam.updateProjectionMatrix();
+  return c.toDataURL("image/jpeg", 0.88);
 };
+window.pronto = true;

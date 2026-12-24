@@ -21,6 +21,7 @@ function ativar(item) {
     a.painel.classList.toggle("ativo", sim);
   }
   for (const b of nav.children) b.classList.toggle("ativo", !!item.app && b.dataset.nome === item.app.nome);
+  requestAnimationFrame(() => item.guia.scrollIntoView({ block: "nearest", inline: "nearest" }));
   menuAberto(false);
 }
 
@@ -52,6 +53,8 @@ async function abrirApp(app, verExemplo = false) {
     const mod = await app.carregar();
     const tela = mod.montar({ nome: app.nome, fechar: () => fechar(item) });
     painel.replaceChildren(...(GUIA[app.nome] ? [cartaoDoGuia(app.nome, tela, item.verExemplo)] : []), tela);
+    // algumas abas põem o cursor num campo ao abrir: a explicação do alto continua à vista
+    setTimeout(() => { painel.scrollTop = 0; }, 60);
   } catch (e) {
     console.error(e);
     painel.replaceChildren(el("div.em-breve.erro", {}, "Não foi possível abrir este módulo: " + e.message));

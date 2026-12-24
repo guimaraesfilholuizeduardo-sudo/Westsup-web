@@ -9,8 +9,8 @@ import { limpar_linhas } from "../../nucleo/texto.js";
 import { strip, S } from "../../nucleo/py.js";
 import { escolherPasta } from "../../nucleo/arquivos.js";
 import { indexar_entradas, fotos_do_codigo, normalizar_codigo, chave_codigo, MAX_PASTAS_VISTAS } from "../../nucleo/fotos.js";
-import { MAX_LINHAS_CORES, SITUACOES, CORES_SITUACAO, SITUACAO_DIVERGE, sem_acento } from "./logica_cores.js";
-import { lerPastas, trabalhadores, canvasDaFoto, texto_detectado, abrirFotos, extras_do_item, excelVitrine, basename } from "./comum.js";
+import { MAX_LINHAS_CORES, SITUACOES, SITUACAO_DIVERGE, sem_acento } from "./logica_cores.js";
+import { CORES_SITUACAO_TELA, lerPastas, trabalhadores, canvasDaFoto, texto_detectado, abrirFotos, extras_do_item, excelVitrine, basename } from "./comum.js";
 
 const POR_PAGINA = 120;
 const MAX_EXTRAS = 8;
@@ -255,7 +255,7 @@ export function montarVitrine(f, estado) {
   function criarCartao(item, campos, painel) {
     const i = item._i;
     const situacao = item.situacao;
-    const [fundoSit, textoSit] = CORES_SITUACAO[situacao] || ["#1a2030", "var(--suave)"];
+    const [fundoSit, textoSit] = CORES_SITUACAO_TELA[situacao] || ["var(--cabecalho)", "var(--suave)"];
     const grande = painel.largura > 220;
     const foto = el("div", { style: { width: painel.tam + "px", height: painel.tam + "px", background: "var(--campo)", display: "grid", placeItems: "center", color: "var(--suave)", margin: "0 auto" } });
     painel.cartoes.set(i, foto);

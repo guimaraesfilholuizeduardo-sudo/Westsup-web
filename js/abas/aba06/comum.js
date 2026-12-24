@@ -7,7 +7,17 @@ import { EXTENSOES_IMAGEM } from "../../nucleo/fotos.js";
 import { splitext } from "../../nucleo/py.js";
 import { miniatura } from "../../nucleo/pillow.js";
 import { abrir_miniatura, pngDe } from "../../nucleo/miniatura.js";
-import { analisar_cores, CORES_SITUACAO } from "./logica_cores.js";
+import {
+  analisar_cores, CORES_SITUACAO, SITUACAO_OK, SITUACAO_DIVERGE, SITUACAO_VERIFICAR, SITUACAO_SEM_FOTO,
+  SITUACAO_COR_DESCONHECIDA, SITUACAO_ERRO,
+} from "./logica_cores.js";
+
+/** [fundo, texto] de cada situação na TELA (tema claro). O Excel continua com CORES_SITUACAO, igual ao programa. */
+export const CORES_SITUACAO_TELA = {
+  [SITUACAO_OK]: ["var(--ok-fundo)", "var(--ok)"], [SITUACAO_DIVERGE]: ["var(--erro-fundo)", "var(--erro)"],
+  [SITUACAO_VERIFICAR]: ["var(--alerta-fundo)", "var(--alerta)"], [SITUACAO_SEM_FOTO]: ["var(--cabecalho)", "var(--suave)"],
+  [SITUACAO_COR_DESCONHECIDA]: ["#e9e4fb", "#5a3fc0"], [SITUACAO_ERRO]: ["var(--cabecalho)", "var(--suave)"],
+};
 import { criarXlsx, letraColuna } from "../../nucleo/xlsx.js";
 import { baixar } from "../../nucleo/zip.js";
 import { limpar_celula } from "../../nucleo/texto.js";

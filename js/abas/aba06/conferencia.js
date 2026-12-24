@@ -9,10 +9,10 @@ import { escolherPasta } from "../../nucleo/arquivos.js";
 import { indexar_entradas, fotos_do_codigo, normalizar_codigo } from "../../nucleo/fotos.js";
 import { preparar_para_excel, copiarTexto } from "../../nucleo/excel.js";
 import {
-  MAX_LINHAS_CORES, SITUACOES, CORES_SITUACAO, SITUACAO_OK, SITUACAO_DIVERGE, SITUACAO_VERIFICAR,
+  MAX_LINHAS_CORES, SITUACOES, SITUACAO_OK, SITUACAO_DIVERGE, SITUACAO_VERIFICAR,
   SITUACAO_SEM_FOTO, SITUACAO_ERRO, avaliar_cor,
 } from "./logica_cores.js";
-import { lerPastas, trabalhadores, canvasDaFoto, texto_detectado, abrirFotos, excelConferencia } from "./comum.js";
+import { CORES_SITUACAO_TELA, lerPastas, trabalhadores, canvasDaFoto, texto_detectado, abrirFotos, excelConferencia } from "./comum.js";
 
 export function montarConferencia(f, estado) {
   let pasta = null;
@@ -187,7 +187,7 @@ export function montarConferencia(f, estado) {
   }
   function pintarLinha(i) {
     const tr = linhasTabela.get(i), item = estado.itens[i];
-    const cores = CORES_SITUACAO[item.situacao];
+    const cores = CORES_SITUACAO_TELA[item.situacao];
     tr.style.background = i === selecionado ? "var(--selecao)" : cores ? cores[0] : "";
     tr.style.color = cores ? cores[1] : "";
     tr.replaceChildren(...valoresLinha(item).map((v, k) => el("td", { style: { textAlign: [0, 4, 5].includes(k) ? "center" : "left" } }, String(v))));

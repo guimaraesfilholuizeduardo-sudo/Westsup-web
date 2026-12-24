@@ -12,8 +12,16 @@ JavaScript puro a partir do WESTSUP em Python (`TESTE WESTSUP ALPHA_1.21.py`).
 ## Estrutura
 
 ```
-index.html, css/tema.css     casca do site (menu lateral, Início, guias) no tema "ônix e safira"
+index.html                   apresentação: a história do programa, móveis em 3D e a lista das ferramentas
+css/base.css                 cores, letra (Host Grotesk) e cortina comuns às duas páginas
+css/apresentacao.css         visual da apresentação
+js/apresentacao/             cena 3D (móveis feitos em código), rolagem e passagem animada para o programa
+js/guia.js                   o que cada ferramenta faz, como usar e o TEMPO NA MÃO estimado (campo "seg")
+programa.html, css/tema.css  o programa (menu lateral, Início, guias)
 js/app.js, js/registro.js    janela principal e lista de módulos
+js/exemplos/                 exemplos prontos de cada aba: dados fictícios, ferramenta de verdade, tempo medido
+js/vendor/                   three.js e GSAP guardados no próprio site (licenças no começo dos arquivos)
+midia/                       retratos dos móveis e fotos fictícias dos exemplos (feitos por testes/navegador/catalogo.html)
 js/nucleo/                   regras compartilhadas (Excel, texto, compatibilidade com o Python)
 js/ui/                       componentes de tela (caixa estilo Excel, diálogos, sub-abas)
 js/abas/abaNN/logica.js      regras da aba (tradução fiel do logica.py)
@@ -33,8 +41,8 @@ node testes/paridade/rodar.mjs "caminho/para/TESTE WESTSUP ALPHA_1.21.py" 3000
 ## Publicação (GitHub Pages)
 
 Endereço: https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/ (com W maiúsculo; com minúsculo dá 404).
-O workflow `.github/workflows/pages.yml` publica a cada push no `main`, sem build: só `index.html`, `robots.txt`,
-`css/` e `js/`. O site é público, sem login. O que cada pessoa salva (base, lançamentos, diário) fica só no
+O workflow `.github/workflows/pages.yml` publica a cada push no `main`, sem build: só `index.html`, `programa.html`,
+`robots.txt`, `css/`, `js/` e `midia/`. O site é público, sem login. O que cada pessoa salva (base, lançamentos, diário) fica só no
 navegador dela.
 
 ## Situação dos módulos
@@ -60,6 +68,13 @@ navegador dela.
 
 ```
 PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
+```
+
+### Apresentação e exemplos
+
+```
+PW=... node testes/navegador/apresentacao.mjs [pasta]     # vários tamanhos de tela, passagem, voltar, sem animação, sem WebGL
+PW=... node testes/navegador/exemplos.mjs [pasta] [cel]   # roda o exemplo pronto das 11 ferramentas (SO=fotos,contas limita)
 ```
 
 ### Aba 06 (Fotos e Vistas)
@@ -115,6 +130,6 @@ PW="$(npm root -g)/playwright" node testes/navegador/aba09.mjs <acervo>       # 
 
 ## Segurança
 
-- CSP rígida na meta tag do `index.html`: só arquivos do próprio site, sem estilo nem script embutido. Os testes
+- CSP rígida na meta tag do `index.html` e do `programa.html`: só arquivos do próprio site, sem estilo nem script embutido. Os testes
   de tela rodam com essa regra e falham se o navegador bloquear algo.
-- Sem dependências externas (nenhum CDN, nenhum pacote npm no site).
+- Nada vem de outro endereço (nenhum CDN). As únicas bibliotecas são three.js e GSAP, só na apresentação, em `js/vendor/`.

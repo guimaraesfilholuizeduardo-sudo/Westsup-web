@@ -108,13 +108,17 @@ a { color: inherit; }
 .folha-escura dd { max-width: 52ch; color: #e3efe9; }
 
 .saida { padding: clamp(96px, 14vw, 230px) var(--m); display: grid; justify-items: start; gap: 40px; }
-.saida h2 { font-size: clamp(2.8rem, 8.2vw, 9rem); max-width: 13ch; line-height: .96; }
+.saida { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 24px; }
+.saida h2 { font-size: clamp(2.8rem, 7.2vw, 8rem); max-width: 13ch; line-height: .96; align-self: end; }
+.saida .botao { grid-column: 1; align-self: start; }
+.saida img { grid-column: 2; grid-row: 1 / 3; align-self: center; width: 100%; height: auto; }
 .pe { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; padding: 24px var(--m) 32px; color: var(--tinta-suave); }
 .pe .marca { color: var(--tinta); }
 .pe a { margin-left: auto; padding: 10px 0; }
 
 /* ---------- telas em pé ---------- */
-@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+@media (max-width: 860px) and (max-aspect-ratio: 13/10), (max-aspect-ratio: 1/1) {
+  .saida { grid-template-columns: 1fr; } .saida img { grid-column: 1; grid-row: auto; width: min(70%, 380px); justify-self: end; }
   .topo nav { display: none; }
   .topo .botao { margin-left: auto; }
   .abertura { grid-template-columns: 1fr; gap: 14px; }

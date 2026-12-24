@@ -15,3 +15,6 @@
   --curva: cubic-bezier(.2, .8, .2, 1);
 }
 .cortina { position: fixed; z-index: 100; left: 0; top: 0; width: 100px; height: 100px; margin: -50px 0 0 -50px; border-radius: 50%; background: var(--garrafa); pointer-events: none; visibility: hidden; transform: scale(0); }
+
+/* a letra troca "240 X 78" por "240 × 78" e muda os traços: desligado, porque aqui o texto precisa aparecer como é */
+html { font-variant-ligatures: none; font-feature-settings: "calt" 0, "case" 0, "liga" 0; }
