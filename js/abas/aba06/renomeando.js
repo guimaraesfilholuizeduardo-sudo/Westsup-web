@@ -361,7 +361,7 @@ export function montarRenomeando(f, estado) {
         if (!alvos.size) rotulo = el("span.etiqueta.alerta", {}, "SEM DESTINO");
         else {
           const partes = ["1", "2"].filter((k) => alvos.has(k)).map((k) => `D${k} ${porDestino[k].get(caminho).slice(g.ref.length)}`);
-          rotulo = el("div.rotulo", { style: { color: alvos.size === 2 ? "var(--titulo)" : alvos.has("1") ? "var(--destaque)" : "#a68bff" } }, partes.join("  ·  "));
+          rotulo = el("div.rotulo", { style: { color: alvos.size === 2 ? "var(--titulo)" : alvos.has("1") ? "var(--destaque)" : "var(--destino-b)" } }, partes.join("  ·  "));
         }
       } else {
         const ordemTxt = `${v.indexOf(caminho) + 1}ª`;

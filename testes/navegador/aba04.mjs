@@ -23,7 +23,7 @@ const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
 const pg = await b.newPage({ viewport: { width: 1500, height: 900 } });
 const erros = [];
 pg.on("pageerror", (e) => erros.push(String(e)));
-await pg.goto("http://localhost:8766/");
+await pg.goto("http://localhost:8766/programa.html");
 await pg.evaluate(async () => {
   const opfs = await navigator.storage.getDirectory();
   const origem = await opfs.getDirectoryHandle("origem", { create: true });

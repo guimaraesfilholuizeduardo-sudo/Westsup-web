@@ -58,7 +58,7 @@ export function montarSeparando(f, estado) {
   };
   const slots = [];
   for (let n = 0; n < MAX_PASTAS_VISTAS; n++) slots.push(novoSlot(`Pasta ${n + 1}:`, false));
-  const destinos = { A: novoSlot("Destino A:", true, "var(--destaque)"), B: novoSlot("Destino B:", true, "#a68bff") };
+  const destinos = { A: novoSlot("Destino A:", true, "var(--destaque)"), B: novoSlot("Destino B:", true, "var(--destino-b)") };
   const hifen = el("input", { type: "checkbox" });
   const mover = el("input", { type: "checkbox", onchange: () => modoMudou() });
   const avisoModo = el("span", { style: { color: "var(--alerta)", fontWeight: "700", fontSize: "12px" } });
@@ -233,7 +233,7 @@ export function montarSeparando(f, estado) {
     } }, g.ref);
     const esq = el("div.esq", {}, el("div.topo", {}, `Linha ${String(i + 1).padStart(2, "0")}`, el("i", {}, "2 cliques no código copia")), ref,
       el("div", { style: { display: "flex", gap: "14px", fontWeight: "700" } },
-        el("span", { style: { color: "var(--destaque)" } }, `A: ${qtd.A}`), el("span", { style: { color: "#a68bff" } }, `B: ${qtd.B}`),
+        el("span", { style: { color: "var(--destaque)" } }, `A: ${qtd.A}`), el("span", { style: { color: "var(--destino-b)" } }, `B: ${qtd.B}`),
         el("span", { style: { color: "var(--suave)", fontWeight: "400" } }, `✕: ${qtd.X}`)),
       sem ? el("div", {}, el("span.etiqueta.alerta", {}, `⚠ ${sem} foto(s) sem escolha`)) : el("div", { style: { color: "var(--ok)" } }, "✓ tudo escolhido"));
     if (carregadas.length > 1) {
@@ -251,7 +251,7 @@ export function montarSeparando(f, estado) {
       const alvo = g.destino.get(caminho);
       const caixa = lista.caixaFoto(i, caminho, alvo === "X", alvo === "A" ? "d1" : alvo === "B" ? "d2" : "");
       const legenda = alvo === "A" || alvo === "B"
-        ? el("div.rotulo", { style: { color: alvo === "A" ? "var(--destaque)" : "#a68bff" } }, `VAI PARA ${alvo}`)
+        ? el("div.rotulo", { style: { color: alvo === "A" ? "var(--destaque)" : "var(--destino-b)" } }, `VAI PARA ${alvo}`)
         : el("span.etiqueta." + (alvo === "X" ? "neutra" : "alerta"), {}, alvo === "X" ? "DESCONSIDERADA" : "SEM ESCOLHA");
       const prefixo = carregadas.length > 1 ? `P${arquivos.get(caminho).pasta + 1} · ` : "";
       const larg = { width: lista.larguraCelula - 10 + "px", marginTop: "2px", fontWeight: "700" };

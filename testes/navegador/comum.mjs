@@ -43,6 +43,6 @@ export async function abrirSite({ largura = 1500, altura = 900 } = {}) {
   const erros = [];
   pg.on("pageerror", (e) => erros.push(String(e)));
   pg.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) erros.push("CSP: " + m.text()); });
-  await pg.goto(`http://localhost:${srv.address().port}/`);
+  await pg.goto(`http://localhost:${srv.address().port}/programa.html`);
   return { pg, erros, fechar: async () => { await b.close(); srv.close(); } };
 }

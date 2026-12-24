@@ -5,12 +5,14 @@ import { APLICACOES } from "./registro.js";
 import { modoColar, definirModoColar } from "./nucleo/excel.js";
 import { mostrarAviso } from "./ui/dialogos.js";
 import { seloDePendencias } from "./ui/selo_pendencias.js";
+import { GUIA } from "./guia.js";
+import { cartaoDoGuia } from "./ui/cartao_guia.js";
 
 const guias = document.querySelector(".guias");
 const paineis = document.querySelector(".paineis");
 const nav = document.querySelector(".menu nav");
 const abertas = [];   // {app, guia, painel}
-const num = (n) => String(n + 1).padStart(2, "0");
+const retrato = (app) => el("img", { src: `midia/pecas/${GUIA[app.nome]?.peca || "bola"}.webp`, alt: "", width: "240", height: "240" });
 
 function ativar(item) {
   for (const a of [inicio, ...abertas]) {
@@ -19,6 +21,7 @@ function ativar(item) {
     a.painel.classList.toggle("ativo", sim);
   }
   for (const b of nav.children) b.classList.toggle("ativo", !!item.app && b.dataset.nome === item.app.nome);
+  menuAberto(false);
 }
 
 function fechar(item) {
@@ -29,10 +32,10 @@ function fechar(item) {
   ativar(abertas[Math.min(i, abertas.length - 1)] || inicio);
 }
 
-async function abrirApp(app) {
+async function abrirApp(app, verExemplo = false) {
   const painel = el("div.painel", {}, el("div.carregando", {}, "Carregando…"));
-  const guia = el("button.guia", { type: "button" }, `${app.icone} ${app.nome}`);
-  const item = { app, guia, painel };
+  const guia = el("button.guia", { type: "button" }, app.nome);
+  const item = { app, guia, painel, verExemplo };
   guia.addEventListener("click", () => ativar(item));
   guia.addEventListener("auxclick", (e) => { if (e.button === 1) fechar(item); });
   guia.addEventListener("contextmenu", (e) => { e.preventDefault(); fechar(item); });
@@ -47,7 +50,8 @@ async function abrirApp(app) {
   }
   try {
     const mod = await app.carregar();
-    painel.replaceChildren(mod.montar({ nome: app.nome, fechar: () => fechar(item) }));
+    const tela = mod.montar({ nome: app.nome, fechar: () => fechar(item) });
+    painel.replaceChildren(...(GUIA[app.nome] ? [cartaoDoGuia(app.nome, tela, item.verExemplo)] : []), tela);
   } catch (e) {
     console.error(e);
     painel.replaceChildren(el("div.em-breve.erro", {}, "Não foi possível abrir este módulo: " + e.message));
@@ -55,9 +59,9 @@ async function abrirApp(app) {
 }
 
 // ---------------- menu lateral ----------------
-APLICACOES.forEach((app, n) => {
+APLICACOES.forEach((app) => {
   nav.append(el("button.item-menu", { type: "button", "data-nome": app.nome, onclick: () => abrirApp(app) },
-    el("span.num", {}, num(n)), el("span.ico", {}, app.icone), el("span", {}, app.nome),
+    el("span.ico", {}, retrato(app)), el("span", {}, app.nome),
     app.nome === "Contabilizador" ? seloDePendencias() : null,
     app.carregar ? null : el("span.breve", {}, "em breve")));
 });
@@ -66,31 +70,50 @@ APLICACOES.forEach((app, n) => {
 const inicio = {
   guia: el("button.guia", { type: "button" }, "Início"),
   painel: el("div.painel", {}, el("div.inicio", {},
-    el("h1", {}, "WESTWING"), el("div.sub", {}, "Selecione um módulo para começar"),
-    el("div.cartoes", {}, APLICACOES.map((app, n) => el("button.cartao", { type: "button", onclick: () => abrirApp(app) },
-      el("div.num", {}, num(n) + (app.carregar ? "" : "  ·  em breve")),
-      el("div.nome", {}, `${app.icone}  ${app.nome}`),
-      el("div.desc", {}, app.descricao)))))),
+    el("h1", {}, "O que vamos resolver?"),
+    el("p.sub", {}, "Escolha uma ferramenta. Todas têm uma explicação e um exemplo pronto para você ver funcionando."),
+    el("div.cartoes", {}, APLICACOES.map((app) => el("button.cartao", { type: "button", onclick: () => abrirApp(app) },
+      el("span.foto", {}, retrato(app)),
+      el("span.nome", {}, app.nome),
+      el("span.desc", {}, GUIA[app.nome]?.frase || app.descricao))))))
 };
 inicio.guia.addEventListener("click", () => ativar(inicio));
 guias.append(inicio.guia); paineis.append(inicio.painel);
 ativar(inicio);
 
-// ---------------- rodapé: relógio, tela cheia, modo de colar ----------------
-const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-function relogio() {
-  const d = new Date();
-  document.querySelector(".relogio").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  document.querySelector(".data").textContent = `${DIAS[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")} ${MESES[d.getMonth()]} ${d.getFullYear()}`;
+// ---------------- menu no celular ----------------
+function menuAberto(sim) {
+  document.body.classList.toggle("com-menu", sim);
+  document.querySelector(".veu").hidden = !sim;
+  document.querySelector(".abre-menu").setAttribute("aria-expanded", sim);
 }
-relogio(); setInterval(relogio, 10000);
+document.querySelector(".abre-menu").addEventListener("click", () => menuAberto(!document.body.classList.contains("com-menu")));
+document.querySelector(".veu").addEventListener("click", () => menuAberto(false));
+addEventListener("keydown", (e) => { if (e.key === "Escape") menuAberto(false); });
 
+// ---------------- link direto: programa.html#descricoes abre a ferramenta já com o exemplo ----------------
+function abrirPeloEndereco() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const app = id && APLICACOES.find((a) => GUIA[a.nome]?.id === id);
+  if (!app) return;
+  history.replaceState(null, "", location.pathname);
+  abrirApp(app, true);
+}
+abrirPeloEndereco();
+addEventListener("hashchange", abrirPeloEndereco);
+
+// ---------------- chegada animada, vinda da apresentação ----------------
+if (document.documentElement.classList.contains("chegando")) {
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("chegou")));
+  setTimeout(() => document.documentElement.classList.remove("chegando", "chegou"), 1300);
+}
+
+// ---------------- rodapé: tela cheia, modo de colar ----------------
 document.querySelector("#tela-cheia").addEventListener("click", () => {
   if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
 });
 const btColar = document.querySelector("#modo-colar");
-const mostrarModo = () => { btColar.textContent = `⚙  Excel: " -" com ${modoColar() === "fixo" ? "espaço fixo" : "espaço normal"}`; };
+const mostrarModo = () => { btColar.textContent = `Excel: " -" com ${modoColar() === "fixo" ? "espaço fixo" : "espaço normal"}`; };
 btColar.addEventListener("click", () => {
   definirModoColar(modoColar() === "fixo" ? "normal" : "fixo");
   mostrarModo();
