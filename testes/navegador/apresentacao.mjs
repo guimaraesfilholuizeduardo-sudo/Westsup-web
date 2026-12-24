@@ -36,6 +36,17 @@ async function caso(nome, ctx, args = GL) {
     pior = Math.max(pior, await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth));
     if (pasta) await pg.screenshot({ path: `${pasta}/ap-${nome}-${p * 100}.png` });
   }
+  // norte da rolagem: a tela volta a ficar reta quando para, e cada parada da trena leva ao lugar certo
+  const reta = () => pg.waitForFunction(() => { const v = document.querySelector(".palco").style.getPropertyValue("--arco"); return !v || parseFloat(v) === 0; }, null, { timeout: 12000 }).then(() => true, () => false);
+  conferir(`${nome}: a tela fica reta quando a rolagem para`, await reta());
+  const paradas = await pg.$$eval(".trena button", (l) => l.map((b) => b.textContent)); let certas = 0, erradas = "";
+  for (let i = 0; i < paradas.length; i++) {
+    await pg.evaluate((n) => document.querySelectorAll(".trena button")[n].click(), i);
+    const ok = await pg.waitForFunction((n) => document.querySelectorAll(".trena button")[n].hasAttribute("aria-current"), i, { timeout: 12000 }).then(() => true, () => false);
+    if (ok) certas++; else erradas += paradas[i] + " ";
+    if (pasta) { await pg.waitForTimeout(1600); await reta(); await pg.screenshot({ path: `${pasta}/ap-${nome}-parada${i}.png` }); }
+  }
+  conferir(`${nome}: as ${paradas.length} paradas da trena levam ao lugar`, certas === 7, erradas);
   conferir(`${nome}: nada passa da largura da tela`, pior <= 0, String(pior));
   await pg.locator(".saida [data-entrar]").click();
   if (pasta) { await pg.waitForTimeout(450); await pg.screenshot({ path: `${pasta}/ap-${nome}-passagem.png` }).catch(() => {}); }
