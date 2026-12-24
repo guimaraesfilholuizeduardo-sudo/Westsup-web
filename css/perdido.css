@@ -1,0 +1,5 @@
+/* Página de endereço não encontrado (404.html) */
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--lilas); color: var(--tinta); font: 18px/1.5 var(--letra); text-align: center; }
+main { padding: 24px; }
+h1 { margin: 8px 0; font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
+a { display: inline-block; margin-top: 12px; padding: 14px 28px; border-radius: 99px; background: var(--garrafa); color: #fff; text-decoration: none; }
