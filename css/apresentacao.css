@@ -66,7 +66,7 @@ a { color: inherit; }
 .com-3d .dica { display: block; position: absolute; left: 0; right: 0; bottom: calc(var(--m) + 22px); margin: 0 auto; width: fit-content; padding: 9px 18px; border-radius: 99px; background: #fff; font-weight: 500; font-size: 1rem; pointer-events: none; }
 
 /* ---------- trena: mostra onde a pessoa está na página ---------- */
-.trena { --larg: 14px; --alt: min(58vh, 480px); position: fixed; z-index: 30; right: 8px; top: calc(50% - var(--alt) / 2); width: var(--larg); height: var(--alt); }
+.trena { --larg: min(14px, var(--m) - 12px); --alt: min(58vh, 480px); position: fixed; z-index: 30; right: 8px; top: calc(50% - var(--alt) / 2); width: var(--larg); height: var(--alt); }
 .trena::before { content: ""; position: absolute; inset: 0; border-radius: 99px; background: rgb(18 49 42 / .16); }
 .fita { position: absolute; inset: 0; border-radius: 5px; clip-path: inset(0 0 calc(100% - var(--p, 0) * 100%) 0 round 5px); background:
   repeating-linear-gradient(var(--tinta) 0 1.5px, transparent 1.5px 40px) right / 62% 100% no-repeat, repeating-linear-gradient(var(--tinta) 0 1px, transparent 1px 8px) right / 34% 100% no-repeat, #f2c14e; }
