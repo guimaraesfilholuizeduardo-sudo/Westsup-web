@@ -65,6 +65,17 @@ export function criarCena(canvas, { pecas, medir, aoMedir, reduzido = false }) {
     return new ExtrudeGeometry(s, { depth: fundo, bevelEnabled: false, curveSegments: 10 });
   }
 
+  // ---------------- curva da tela: tudo o que é desenhado arqueia junto, já na projeção ----------------
+  const curva = { value: 0 };
+  cena.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const mat of [o.material].flat()) mat.onBeforeCompile = (s) => {
+      s.uniforms.uCurva = curva;
+      s.vertexShader = "uniform float uCurva;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+        { float nx = gl_Position.x / gl_Position.w; gl_Position.y -= uCurva * (min(nx * nx, 1.6) - 0.3) * gl_Position.w; }`);
+    };
+  });
+
   // ---------------- medidas: pixels -> mundo ----------------
   let L = 1, A = 1, porPx = 1, dpr = Math.min(devicePixelRatio || 1, 1.75), m = null;
   const noPlano = (px, py, z) => { const k = (porPx * (DIST - z)) / DIST; return [(px - L / 2) * k, (A / 2 - py) * k]; };
@@ -156,7 +167,7 @@ export function criarCena(canvas, { pecas, medir, aoMedir, reduzido = false }) {
   }
 
   // ---------------- quadro ----------------
-  const INI = 0.52, FIM = 0.86;
+  const INI = 0.48, FIM = 0.86;
   let assentar = 0;
   function avancar(dt) {
     tempo += dt;
@@ -169,7 +180,7 @@ export function criarCena(canvas, { pecas, medir, aoMedir, reduzido = false }) {
     const k = suave(limitar((prog - 0.02) / 0.13)), h = m.heroi, s = m.bolo;
     const cx = h.x + h.w / 2 + (s.x + s.w / 2 - h.x - h.w / 2) * k, cy = h.y + h.h / 2 + (s.y + s.h / 2 - h.y - h.h / 2) * k;
     // enquanto as peças saem, o que sobra do bolo desce para a última fileira e não cobre quem já chegou
-    const saindo = suave(limitar((prog - 0.52) / (0.86 - 0.52 - 0.12))), ult = m.celulas[m.celulas.length - 3];
+    const saindo = suave(limitar((prog - INI) / (FIM - INI - 0.12))), ult = m.celulas[m.celulas.length - 3];
     const [x, y] = noPlano(cx, cy + (ult.y + ult.h * 0.4 - cy) * saindo * k, 0); alvo.set(x, y, 0);
     const heroi = Math.min(h.h * 1.45, h.w * 0.8) * porPx, lado = Math.min(s.h * 1.02, s.w * 0.74) * porPx;
     escalaBolo = ((heroi + (lado - heroi) * k) / 5.1) * (1 - 0.42 * saindo);
@@ -230,6 +241,7 @@ export function criarCena(canvas, { pecas, medir, aoMedir, reduzido = false }) {
       andar(10); clearTimeout(assentar); assentar = setTimeout(() => andar(150), 90);
     },
     focar(i) { foco = i; },
+    curvar(px) { curva.value = A ? (2 * px) / A : 0; },
     mergulhar(v) { mergulho = v; },
     rodar(sim) {
       if (reduzido) { if (sim && m) { for (let i = 0; i < 240; i++) avancar(1 / 60); renderer.render(cena, camera); } return; }
