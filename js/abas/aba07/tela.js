@@ -5,9 +5,10 @@ import { el, botao, grupo } from "../../ui/dom.js";
 import { CaixaTexto, GrupoRolagem } from "../../ui/caixa_texto.js";
 import { info, aviso, perguntar, mostrarAviso } from "../../ui/dialogos.js";
 import { limpar_linhas } from "../../nucleo/texto.js";
-import { comparar, splitext, strip } from "../../nucleo/py.js";
+import { strip } from "../../nucleo/py.js";
 import { escolherPasta, pedirEscrita, podeGravarEmPasta } from "../../nucleo/arquivos.js";
-import { EXTENSOES_IMAGEM, MAX_PASTAS_VISTAS, PASTA_VERSOES_ANTERIORES } from "../../nucleo/fotos.js";
+import { MAX_PASTAS_VISTAS, PASTA_VERSOES_ANTERIORES } from "../../nucleo/fotos.js";
+import { LeitorDeFotos } from "../../nucleo/leitor_de_fotos.js";
 import { basename, dirname } from "../../nucleo/ligacao_de_nomes.js";
 import { planejar_ids, chave_de_aprovacao } from "./logica.js";
 
@@ -51,8 +52,7 @@ export function montar({ nome, fechar }) {
   let listagem = null;        // cache da leitura das pastas
   let selecionado = null;     // id da linha da prévia selecionada
   const abertas = new Map();
-  const arquivos = new Map(); // caminho -> {dir, nome, chaveDir, arquivo}
-  const resumos = new Map();
+  const leitor = new LeitorDeFotos();
 
   // ---------------- pastas ----------------
   const pastas = [];
@@ -123,60 +123,6 @@ export function montar({ nome, fechar }) {
     return pastas.filter((p) => p.pasta).map((p) => p.pasta);
   }
 
-  /** As fotos das pastas, na mesma ordem do programa (nome em minúsculas; subpasta entra onde aparece). */
-  async function listarFotos() {
-    const lista = escolhidas();
-    // pasta repetida ou dentro de outra: as fotos dela não se repetem
-    const unicas = [];
-    for (const p of lista) { let rep = false; for (const u of unicas) if (await u.handle.isSameEntry(p.handle)) rep = true; if (!rep) unicas.push(p); }
-    const canon = [];
-    for (let i = 0; i < unicas.length; i++) {
-      canon[i] = `${i}:`;
-      for (let j = 0; j < unicas.length; j++) {
-        if (i === j) continue;
-        const r = await unicas[j].handle.resolve(unicas[i].handle).catch(() => null);
-        if (r && r.length) { canon[i] = `${j}:${r.join("/")}/`; break; }
-      }
-    }
-    const nomesUsados = new Map();
-    const fotos = [], vistos = new Set();
-    arquivos.clear();
-    for (let n = 0; n < unicas.length; n++) {
-      const p = unicas[n];
-      let rotulo = p.nome;
-      nomesUsados.set(p.nome, (nomesUsados.get(p.nome) || 0) + 1);
-      if (nomesUsados.get(p.nome) > 1) rotulo = `${p.nome} (${nomesUsados.get(p.nome)})`;
-      const ler = async (dir, rel) => {
-        const entradas = [];
-        for await (const [nm, h] of dir.entries()) entradas.push([nm, h]);
-        entradas.sort((a, b) => comparar(a[0].toLowerCase(), b[0].toLowerCase()));
-        for (const [nm, h] of entradas) {
-          if (h.kind === "directory") { if (subpastas.checked) await ler(h, rel + nm + "/"); continue; }
-          if (!EXTENSOES_IMAGEM.includes(splitext(nm)[1].toLowerCase()) || nm.startsWith("~westsup_")) continue;
-          const chave = (canon[n] + rel + nm).toLowerCase();
-          if (vistos.has(chave)) continue;
-          vistos.add(chave);
-          const arquivo = await h.getFile();
-          const caminho = `${rotulo}/${rel}${nm}`;
-          arquivos.set(caminho, { dir, nome: nm, chaveDir: (canon[n] + rel).toLowerCase(), arquivo });
-          fotos.push([caminho, n, arquivo.size]);
-        }
-      };
-      await ler(p.handle, "");
-    }
-    return fotos;
-  }
-
-  async function resumo(caminho) {
-    const a = arquivos.get(caminho).arquivo;
-    const chave = `${caminho}|${a.size}|${a.lastModified}`;
-    if (!resumos.has(chave)) {
-      const h = await crypto.subtle.digest("SHA-256", await a.arrayBuffer());
-      resumos.set(chave, [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""));
-    }
-    return resumos.get(chave);
-  }
-
   // ---------------- prévia ----------------
   function agendar(espera = 500) {
     clearTimeout(agendado);
@@ -193,8 +139,8 @@ export function montar({ nome, fechar }) {
       return false;
     }
     try {
-      if (!listagem) { status.textContent = "Lendo as pastas…"; listagem = await listarFotos(); }
-      ({ linhas, plano, extras } = await planejar_ids(listagem, refs, ids, aprovadas, resumo));
+      if (!listagem) { status.textContent = "Lendo as pastas…"; listagem = await leitor.listar(escolhidas(), subpastas.checked); }
+      ({ linhas, plano, extras } = await planejar_ids(listagem, refs, ids, aprovadas, (c) => leitor.resumo(c)));
     } catch (e) {
       listagem = null;
       if (!silencioso) aviso(`Não consegui ler a pasta:\n${e.message || e}`);
@@ -305,8 +251,7 @@ export function montar({ nome, fechar }) {
       return;
     }
     const c = dado[0] === "sobra" ? dado[1] : dado[2];
-    const a = c && arquivos.get(c);
-    if (a) window.open(URL.createObjectURL(a.arquivo), "_blank");
+    if (c) leitor.abrir(c);
   }
 
   async function aprovarTodas() {
@@ -328,7 +273,7 @@ export function montar({ nome, fechar }) {
     let texto;
     if (destino) {
       for (const [c] of plano) {
-        if (await destino.handle.isSameEntry(arquivos.get(c).dir)) {
+        if (await destino.handle.isSameEntry(leitor.arquivos.get(c).dir)) {
           aviso("\"Salvar em\" não pode ser a pasta onde as fotos estão. Deixe vazio para renomear no lugar, ou escolha outra pasta.");
           return;
         }
@@ -358,10 +303,10 @@ export function montar({ nome, fechar }) {
   async function renomearNoLugar() {
     const avisos = [];
     const alvos = new Map();
-    const proprios = new Set(plano.map(([c]) => arquivos.get(c).chaveDir + arquivos.get(c).nome.toLowerCase()));
+    const proprios = new Set(plano.map(([c]) => leitor.arquivos.get(c).chaveDir + leitor.arquivos.get(c).nome.toLowerCase()));
     const validos = [];
     for (const [c, novo] of plano) {
-      const a = arquivos.get(c);
+      const a = leitor.arquivos.get(c);
       const chave = a.chaveDir + novo.toLowerCase();
       if (alvos.has(chave)) { avisos.push(`"${a.nome}" viraria "${novo}", que já vai ser usado por "${basename(alvos.get(chave))}". Ficou como estava.`); continue; }
       if (await existe(a.dir, novo) && !proprios.has(chave)) { avisos.push(`Já existe "${novo}" na pasta. "${a.nome}" ficou como estava.`); continue; }
@@ -395,7 +340,7 @@ export function montar({ nome, fechar }) {
     const usados = new Set();
     let feitos = 0;
     for (const [c, novo] of plano) {
-      const a = arquivos.get(c);
+      const a = leitor.arquivos.get(c);
       if (usados.has(novo.toLowerCase())) { avisos.push(`"${a.nome}" viraria "${novo}", que já foi gerado por outra foto (pastas diferentes). Pulada.`); continue; }
       usados.add(novo.toLowerCase());
       if (await existe(destino.handle, novo)) {

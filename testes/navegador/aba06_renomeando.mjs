@@ -137,6 +137,25 @@ await pg.keyboard.press("Escape");
 await pg.waitForTimeout(300);
 conferir("saiu da tela cheia", !await pg.$(".tela-cheia-vistas"));
 
+// bússola de SKUs: junta só pelos SKUs colados; o resto fica de fora
+await pg.click(`${S} button:has-text('Bússola de SKUs') >> nth=0`);
+await pg.fill(".dialogo textarea", "XYZ\n789\n789100");
+await pg.click(".dialogo button:has-text('Ligar bússola')");
+await pg.waitForSelector(".dialogo .msg");
+const fora = await dialogo();
+const lb = await linhas();
+conferir("bússola: linhas na ordem colada", lb.map((l) => l[0]).join(",") === "XYZ,789,789100", lb.map((l) => l[0]).join(","));
+conferir("bússola: 789100 com as 4 fotos", lb[2]?.[1].split(" | ").length === 4, lb[2]?.[1]);
+conferir("bússola: aviso do que ficou de fora", fora.startsWith("2 foto(s) das pastas não são de nenhum SKU colado") && fora.includes("ABC-1_1.png"), fora);
+conferir("bússola: botões ligados e resumo", await pg.$$eval(`${S} button`, (b) => b.filter((x) => x.textContent === "🧭  Bússola: 3 SKU(s)" && x.classList.contains("primario")).length) === 2
+  && (await pg.textContent(S)).includes("🧭 bússola   ·   2 foto(s) fora da bússola"));
+await pg.screenshot({ path: "/tmp/westsup_aba06_bussola.png" });
+await pg.click(`${S} button:has-text('Bússola: 3') >> nth=0`);
+await pg.screenshot({ path: "/tmp/westsup_aba06_bussola_janela.png" });
+await pg.click(".dialogo button:has-text('Desligar bússola')");
+await pg.waitForFunction(() => [...document.querySelectorAll(".painel.ativo .linha-vista .ref")].map((r) => r.textContent).join() === "789100,ABC-1,XYZ", null, { timeout: 5000 }).catch(() => {});
+conferir("bússola desligada: ordem alfabética de volta", (await linhas()).map((l) => l[0]).join(",") === "789100,ABC-1,XYZ", (await linhas()).map((l) => l[0]).join(","));
+
 // dois destinos: cada foto escolhe D1 / D2
 await pg.selectOption(`${S} select`, "Todas");
 await escolher("rvdest2"); await pg.click(`${S} button:has-text('Selecionar…') >> nth=5`);

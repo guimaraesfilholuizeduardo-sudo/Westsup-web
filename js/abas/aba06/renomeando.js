@@ -7,6 +7,8 @@
 //   - com 1 ou 2 destinos: COPIA as fotos válidas, já renomeadas (as originais não mudam). Com os dois,
 //     cada foto escolhe para onde vai (D1, D2 ou os dois). Fotos antigas dessas referências no destino
 //     vão para "_versoes_anteriores".
+// "Bússola de SKUs": com os SKUs colados, as fotos são juntadas SÓ por eles (23322_00, 23322_2 e
+// 23322_1-scaled viram uma linha); foto de nenhum SKU colado fica de fora e aparece no resumo.
 // Tudo pode ser desfeito com "Desfazer". Gera um relatório em Excel.
 // No navegador, gravar nas pastas precisa do Chrome ou do Edge; nos outros, as fotos renomeadas saem
 // num ZIP baixado.
@@ -22,7 +24,7 @@ import { criarZip, baixar } from "../../nucleo/zip.js";
 import { listarArquivos, moverArquivo, copiarArquivo, pastaDeGuarda, desfazerCopia, desfazerRenomeio, quatro } from "../../nucleo/operacoes.js";
 import { MAX_LINHAS_CORES } from "./logica_cores.js";
 import {
-  MINIMO_VISTAS, OPCOES_FILTRO, agrupar_vistas_pastas, nomes_finais_vistas, planejar_renomeio, fotos_antigas_no_destino,
+  MINIMO_VISTAS, OPCOES_FILTRO, agrupar_vistas_pastas, agrupar_vistas_bussola, nomes_finais_vistas, planejar_renomeio, fotos_antigas_no_destino,
   validas, questoes, aplicar_ordem, relatorio_vistas, basename, dirname,
 } from "./logica_vistas.js";
 import { ListaVistas, vb, lerPasta } from "./lista_vistas.js";
@@ -46,6 +48,9 @@ export function montarRenomeando(f, estado) {
   let carregadas = [];                  // [{pasta, rotulo, nome, dir, files}]
   let arquivos = new Map();             // caminho -> {pasta (índice), nome}
   let ordem = [];
+  let bussola = [];                     // SKUs colados (vazio = desligada)
+  let foraBussola = [], duvidasBussola = [];
+  const btsBussola = [];
   let desfazer = null;
   let geracao = 0;
   const paineis = [];
@@ -81,7 +86,8 @@ export function montarRenomeando(f, estado) {
   f.append(grupo("Pastas das fotos (de 1 a 4) e destino",
     el("div", { style: { display: "flex", gap: "12px" } },
       el("div", { style: { flex: "1", minWidth: "0" } }, gradePastas),
-      botao("Carregar fotos", () => carregar(), "primario")),
+      el("div", { style: { display: "flex", flexDirection: "column", gap: "6px" } },
+        el("button.btn.primario", { type: "button", style: { flex: "1" }, onclick: () => carregar() }, "Carregar fotos"), botaoBussola())),
     el("div.linha", { style: { marginTop: "6px", gap: "28px" } },
       el("label", {}, hifen, " Considerar \"-1\", \"-2\" no fim do nome como número da foto"),
       el("label", {}, ultimo, " Considerar o último \"_\" como numeração (ordem e nome)")),
@@ -105,7 +111,7 @@ export function montarRenomeando(f, estado) {
     const resumo = el("span.sub", { style: { marginLeft: "auto" } });
     filtros.push(sel); buscas.push(busca); resumos.push(resumo);
     return el("div.linha", {}, "Mostrar:", sel, el("span", { style: { marginLeft: "12px" } }, "Buscar:"), busca,
-      botao("📋  Ordem da planilha…", ordemDialogo), ...extra, resumo);
+      botao("📋  Ordem da planilha…", ordemDialogo), botaoBussola(), ...extra, resumo);
   }
   f.append(el("div", { style: { marginTop: "8px" } }, barraFiltros()));
 
@@ -173,7 +179,11 @@ export function montarRenomeando(f, estado) {
     carregadas = lidas;
     arquivos = new Map();
     lidas.forEach((p, n) => { for (const nome of p.nomes) arquivos.set(p.rotulo + "/" + nome, { pasta: n, nome }); });
-    const agrupados = agrupar_vistas_pastas(lidas.map((p) => ({ caminho: p.rotulo, arquivos: p.nomes })), hifen.checked, ultimo.checked);
+    const listas = lidas.map((p) => ({ caminho: p.rotulo, arquivos: p.nomes }));
+    let agrupados;
+    foraBussola = []; duvidasBussola = [];
+    if (bussola.length) ({ grupos: agrupados, fora: foraBussola, duvidas: duvidasBussola } = agrupar_vistas_bussola(listas, bussola, ultimo.checked));
+    else agrupados = agrupar_vistas_pastas(listas, hifen.checked, ultimo.checked);
     dono.grupos = agrupados.map((g) => ({
       ...g,
       ignorar: ignorados.has(chave_codigo(g.ref)),
@@ -272,7 +282,9 @@ export function montarRenomeando(f, estado) {
     const fotos = reais.filter((g) => !g.ignorar).reduce((s, g) => s + validas(g).length, 0);
     const semFotos = dono.grupos.length - reais.length;
     const fora = reais.filter((g) => g.fora_lista).length;
-    const partes = [`${reais.length} referência(s)` + (ordem.length ? " · ordem da planilha" : "")];
+    const partes = [`${reais.length} referência(s)` + (bussola.length ? " · 🧭 bússola" : ordem.length ? " · ordem da planilha" : "")];
+    if (duvidasBussola.length) partes.push(`⚠ ${duvidasBussola.length} foto(s) com 2 SKUs possíveis (de fora)`);
+    if (foraBussola.length) partes.push(`${foraBussola.length} foto(s) fora da bússola`);
     if (semFotos) partes.push(`✕ ${semFotos} da lista sem fotos`);
     if (fora) partes.push(`${fora} fora da lista`);
     if (poucas) partes.push(`⚠ ${poucas} com menos de ${MINIMO_VISTAS} vistas`);
@@ -423,8 +435,7 @@ export function montarRenomeando(f, estado) {
   function ordemDialogo() {
     const caixa = new CaixaTexto("REFERÊNCIAS (cole da planilha)", { limite: MAX_LINHAS_CORES, altura: 16 });
     if (ordem.length) caixa.definir(ordem);
-    const fecharJanela = () => { fundo.remove(); document.removeEventListener("keydown", tecla, true); };
-    const tecla = (e) => { if (e.key === "Escape") { e.preventDefault(); fecharJanela(); } };
+    let fecharJanela = null;
     function aplicar() {
       const refs = [], vistos = new Set();
       for (const linha of limpar_linhas(caixa.obter())) {
@@ -443,19 +454,85 @@ export function montarRenomeando(f, estado) {
         mostrarAviso(texto, 4);
       }
     }
+    fecharJanela = janelaDeLista({ titulo: "Ordem da planilha", caixa, ajuda: "Cole a coluna de referências (EAN/SKU) na ordem da planilha. " +
+      "As linhas da tela vão seguir essa ordem.\n• Referência sem fotos nas pastas: aparece marcada como \"Sem fotos\".\n" +
+      "• Com fotos, mas fora da lista: vai para o final.",
+    botoes: [botao("Aplicar ordem", aplicar, "primario"), botao("Voltar à ordem alfabética", () => { ordem = []; fecharJanela(); reordenar(); })] });
+  }
+
+  /** Janela com uma caixa para colar uma coluna do Excel. Devolve a função que a fecha. */
+  function janelaDeLista({ titulo, ajuda, caixa, botoes, largura = "460px" }) {
+    const fecharJanela = () => { fundo.remove(); document.removeEventListener("keydown", tecla, true); };
+    const tecla = (e) => { if (e.key === "Escape" && [...document.querySelectorAll(".fundo-dialogo")].at(-1) === fundo) { e.preventDefault(); fecharJanela(); } };
     const fundo = el("div.fundo-dialogo", {},
-      el("div.dialogo", { style: { width: "460px", height: "620px", maxHeight: "92vh", display: "flex", flexDirection: "column" } },
-        el("h3", {}, "Ordem da planilha"),
-        el("div.sub", { style: { whiteSpace: "pre-line", margin: "4px 0 8px" } }, "Cole a coluna de referências (EAN/SKU) na ordem da planilha. " +
-          "As linhas da tela vão seguir essa ordem.\n• Referência sem fotos nas pastas: aparece marcada como \"Sem fotos\".\n" +
-          "• Com fotos, mas fora da lista: vai para o final."),
+      el("div.dialogo", { style: { width: largura, height: "620px", maxHeight: "92vh", display: "flex", flexDirection: "column" } },
+        el("h3", {}, titulo),
+        el("div.sub", { style: { whiteSpace: "pre-line", margin: "4px 0 8px" } }, ajuda),
         el("div", { style: { flex: "1", display: "flex", flexDirection: "column", minHeight: "0" } }, caixa.raiz),
-        el("div.linha", { style: { marginTop: "10px" } }, botao("Aplicar ordem", aplicar, "primario"),
-          botao("Voltar à ordem alfabética", () => { ordem = []; fecharJanela(); reordenar(); }),
-          el("span", { style: { flex: "1" } }), botao("Cancelar", fecharJanela))));
+        el("div.linha", { style: { marginTop: "10px" } }, ...botoes, el("span", { style: { flex: "1" } }), botao("Cancelar", fecharJanela))));
     document.addEventListener("keydown", tecla, true);
     document.body.append(fundo);
     caixa.texto.focus();
+    return fecharJanela;
+  }
+
+  // ---------------- bússola de SKUs ----------------
+  function botaoBussola() {
+    const b = botao("", bussolaDialogo);
+    btsBussola.push(b);
+    atualizarBotoesBussola();
+    return b;
+  }
+  /** O botão mostra se a bússola está ligada (e com quantos SKUs). */
+  function atualizarBotoesBussola() {
+    for (const b of btsBussola) {
+      b.textContent = bussola.length ? `🧭  Bússola: ${bussola.length} SKU(s)` : "🧭  Bússola de SKUs…";
+      b.classList.toggle("primario", bussola.length > 0);
+    }
+  }
+  function bussolaDialogo() {
+    const caixa = new CaixaTexto("SKUs (cole da planilha)", { limite: MAX_LINHAS_CORES, altura: 14 });
+    if (bussola.length) caixa.definir(bussola);
+    async function ligar() {
+      const skus = [], vistos = new Set();
+      for (const linha of limpar_linhas(caixa.obter())) {
+        for (const celula of linha.split("\t")) {          // várias colunas coladas: cada célula vale
+          const sku = normalizar_codigo(celula), chave = chave_codigo(sku);
+          if (sku && !vistos.has(chave)) { vistos.add(chave); skus.push(sku); }
+        }
+      }
+      if (!skus.length) { await aviso("Cole pelo menos um SKU para ligar a bússola."); return; }
+      fecharJanela();
+      await mudarBussola(skus);
+    }
+    const fecharJanela = janelaDeLista({ titulo: "🧭  Bússola de SKUs", caixa, largura: "540px",
+      ajuda: "Cole a coluna de SKUs / EANs do Excel. Com a bússola ligada, o programa para de adivinhar o código pelo \"_\" e junta numa " +
+        "linha só TODAS as fotos de cada SKU colado, ignorando o que vem depois dele no nome.\n" +
+        "• 23322 junta 23322_00, 23322_2 e 23322_1-scaled.\n" +
+        "• Só pedaços inteiros: 23322 nunca pega 123322 nem 23322A; 3064 não pega 3064_100_1.\n" +
+        "• Foto que não é de nenhum SKU colado fica de fora (o resumo mostra quantas).\n• A ordem das linhas segue a lista colada.",
+      botoes: [botao("Ligar bússola", ligar, "primario"), botao("Desligar bússola", () => { fecharJanela(); mudarBussola([]); })] });
+  }
+  /** Liga (skus preenchido) ou desliga (vazio) a bússola e recarrega as fotos. */
+  async function mudarBussola(skus) {
+    const ligando = skus.length > 0;
+    if (!ligando && !bussola.length) return;
+    // a ordem tinha vindo da bússola: volta à alfabética
+    if (!ligando && ordem.length === bussola.length && ordem.every((r, k) => r === bussola[k])) ordem = [];
+    bussola = skus;
+    if (ligando) ordem = [...skus];        // as linhas seguem a lista colada (SKU sem foto = "Sem fotos")
+    atualizarBotoesBussola();
+    if (dono.grupos.length || carregadas.length || slots.some((x) => x.pasta)) await carregar(dono.grupos.length > 0);
+    else reordenar();
+    if (!ligando) { mostrarAviso("Bússola desligada: o código volta a sair do nome da foto"); return; }
+    const reais = dono.grupos.filter((g) => !g.fantasma);
+    mostrarAviso(`🧭 Bússola ligada: ${skus.length} SKU(s) · ${reais.length} com fotos · ${dono.grupos.length - reais.length} sem fotos · ` +
+      `${reais.reduce((t, g) => t + g.fotos.length, 0)} foto(s) ligadas`, 5);
+    const partes = [];
+    const exemplos = (lista, n) => lista.slice(0, n).map((c) => "   " + basename(c)).join("\n") + (lista.length > n ? "\n   …" : "");
+    if (duvidasBussola.length) partes.push(`⚠ ${duvidasBussola.length} foto(s) servem para mais de um SKU colado e ficaram de fora (renomeie ou confira):\n` + exemplos(duvidasBussola, 10));
+    if (foraBussola.length) partes.push(`${foraBussola.length} foto(s) das pastas não são de nenhum SKU colado e ficaram de fora. Exemplos:\n` + exemplos(foraBussola, 8));
+    if (partes.length && dono.grupos.length) await info(partes.join("\n\n"));
   }
   function reordenar() { dono.grupos = aplicar_ordem(dono.grupos, ordem); desenharTudo(false); }
 
@@ -493,7 +570,7 @@ export function montarRenomeando(f, estado) {
     cheia.raiz.remove();
     paineis.splice(paineis.indexOf(cheia.painel), 1);
     btsDesfazer.splice(btsDesfazer.indexOf(cheia.bd), 1);
-    filtros.pop(); buscas.pop(); resumos.pop();
+    filtros.pop(); buscas.pop(); resumos.pop(); btsBussola.pop();
     cheia = null;
     principal.pausada = false;
     principal.atualizar(true);   // mostra o que mudou na tela cheia
