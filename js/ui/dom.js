@@ -20,6 +20,9 @@ export const botao = (texto, onclick, classe = "") => el("button.btn" + (classe 
 /** Grupo com título (equivalente ao ttk.LabelFrame). */
 export const grupo = (titulo, ...filhos) => el("fieldset.grupo", {}, el("legend", {}, titulo), ...filhos);
 
+/** Conta para o quadro de explicação (cartao_guia.js) qual sub-aba está aberta. */
+export const avisarSubaba = (alvo, i) => alvo.dispatchEvent(new CustomEvent("subaba", { bubbles: true, detail: i }));
+
 /** Sub-abas (equivalente ao ttk.Notebook interno). Devolve {raiz, adicionar(nome) -> div}.
  *  aoMostrar(i) é chamada quando o usuário troca de sub-aba (como o <<NotebookTabChanged>>). */
 export function subabas(aoMostrar = null) {
@@ -30,7 +33,7 @@ export function subabas(aoMostrar = null) {
   let atual = -1;
   function mostrar(i) {
     itens.forEach((it, k) => { it.b.classList.toggle("ativa", k === i); it.c.style.display = k === i ? "flex" : "none"; });
-    if (i !== atual) { atual = i; if (aoMostrar) aoMostrar(i); }
+    if (i !== atual) { atual = i; if (aoMostrar) aoMostrar(i); avisarSubaba(raiz, i); }
   }
   return {
     raiz,

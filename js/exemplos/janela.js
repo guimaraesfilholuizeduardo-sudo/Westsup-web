@@ -7,8 +7,9 @@ import { EXEMPLOS } from "./dados.js";
 const numero = (n) => n.toLocaleString("pt-BR");
 const menosMovimento = matchMedia("(prefers-reduced-motion: reduce)");
 
-export function abrirExemplo(nome, tela) {
-  const g = GUIA[nome], ex = EXEMPLOS[g.id]();
+/** sub: a explicação da subaba aberta (guia.js, "subs"); sem ela, vale o exemplo geral da ferramenta. */
+export function abrirExemplo(nome, tela, sub) {
+  const g = { ...GUIA[nome], ...sub }, ex = EXEMPLOS[g.ex || g.id](g);
   const qtd = ex.quantidade ?? ex.linhas.length;
   const segMao = qtd * g.seg;
   const urls = [];

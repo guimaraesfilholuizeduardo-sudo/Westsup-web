@@ -6,13 +6,13 @@ import { modo1_concat, modo2_filter } from "../abas/aba01/logica.js";
 import { formatar_descricao } from "../abas/aba02/logica.js";
 import { limpar_espacos } from "../abas/aba03/logica.js";
 import { montar_plano } from "../abas/aba04/logica.js";
-import { configurar_descricoes, contar_palavras } from "../abas/aba05/logica.js";
+import { configurar_descricoes, contar_palavras, assimilar_informacoes, buscar_informacoes } from "../abas/aba05/logica.js";
 import { planejar_ids } from "../abas/aba07/logica.js";
-import { somar, tabela_semana, resumo_semanas, ddmm, somarDias, DIAS_CURTOS, texto_semana } from "../abas/aba08/logica.js";
+import { somar, tabela_semana, resumo_semanas, resumo_categorias, ddmm, somarDias, DIAS_CURTOS, texto_semana } from "../abas/aba08/logica.js";
 import { planejar_extracao } from "../abas/aba10/logica.js";
 import { ler_finais, planejar_por_final } from "../abas/aba11/logica.js";
-import { GUIA } from "../guia.js";
-import { exemploFotos, exemploEngordar } from "./fotos.js";
+import { agrupar_vistas_pastas, planejar_renomeio, basename } from "../abas/aba06/logica_vistas.js";
+import { exemploFotos, exemploVistas, exemploConferencia, exemploVitrine, exemploEngordar } from "./fotos.js";
 
 // ---------------- sorteio repetível: o exemplo é sempre o mesmo ----------------
 function sorteio(semente) {
@@ -76,6 +76,28 @@ function tamanhos() {
       const c = tela.querySelectorAll(".conteudo-subaba")[0];
       const caixas = c.querySelectorAll("textarea");
       colunas.forEach((v, i) => preencher(caixas[i], v.join("\n")));
+      gerarNaTela(c);
+    },
+  };
+}
+
+/** Modo 2: o texto longo vira o curto. */
+function curtas() {
+  const s = sorteio(13), colunas = [[], [], []];
+  for (let i = 0; i < 200; i++) { const [, , , ...f] = s.de(MOVEIS); f.forEach((x, k) => colunas[k].push(String(s.int(...x)))); }
+  const longas = modo1_concat(colunas, ["Largura", "Altura", "Profundidade"], "cm");
+  return {
+    manchete: "200 textos de medidas longos demais para o filtro",
+    historia: "O campo do filtro só aceita a versão curta. Na mão, é ler cada texto, achar os três números e digitar tudo de novo.",
+    acao: "Encurtar os 200", titulos: ["Texto do Modo 1", "Versão curta"],
+    nota: "Medidas fictícias.",
+    linhas: longas.map((t) => ({ antes: t })),
+    rodar: () => modo2_filter(longas, ["L", "A", "P"], "cm")[0].map((d, i) => ({ depois: d, notas: [`${longas[i].length - d.length} caracteres a menos`, "medidas iguais"] })),
+    resumo: (r) => `${r.length} versões curtas prontas para colar.`,
+    naFerramenta(tela) {
+      tela.querySelectorAll(".subaba")[1].click();
+      const c = tela.querySelectorAll(".conteudo-subaba")[1];
+      preencher(c.querySelector("textarea"), longas.join("\n"));
       gerarNaTela(c);
     },
   };
@@ -219,6 +241,80 @@ function titulos() {
   };
 }
 
+/** Base de informações: aprende a cor de 120 produtos e preenche uma lista nova, fora de ordem. */
+function base() {
+  const s = sorteio(59), cores = new Map();
+  while (cores.size < 120) { const [nome, , linhas] = s.de(MOVEIS); cores.set(`${nome} ${s.de(linhas)} ${s.de(MATERIAIS)} ${s.int(1, 9)}`, s.de(CORES)); }
+  const ensino = [...cores.keys()];
+  const lista = Array.from({ length: 150 }, () => { const d = s.de(ensino); return s.chance(.4) ? d.toUpperCase() : s.chance(.3) ? ` ${d} ` : d; });
+  lista.splice(12, 0, "Mesa Que Ainda Não Está Na Base");
+  return {
+    manchete: "Uma lista nova com 151 produtos, sem a cor de nenhum",
+    historia: "A base já aprendeu a cor de 120 produtos. A lista nova vem em outra ordem, com repetidos, maiúsculas e espaços sobrando. Na mão, é procurar um por um na planilha antiga.",
+    acao: "Trazer as cores", titulos: ["Descrição na lista nova", "Cor que a base devolveu"],
+    nota: "Produtos fictícios. O exemplo usa uma base separada: a sua não é alterada.",
+    linhas: lista.map((t) => ({ antes: t })),
+    rodar() {
+      const itens = new Map();
+      assimilar_informacoes(itens, ensino, ensino.map((d) => cores.get(d)));
+      const [saida] = buscar_informacoes(itens, lista);
+      return saida.map((d, i) => (d ? { depois: d, notas: ["achada na base", ...(cores.has(lista[i]) ? [] : ["mesmo escrita diferente"])] }
+        : { depois: "Não está na base", notas: ["fica vazia e marcada em vermelho"], tipo: "duvida" }));
+    },
+    resumo: (r) => `${r.filter((x) => x.tipo !== "duvida").length} cores preenchidas e ${r.filter((x) => x.tipo === "duvida").length} produto novo avisado.`,
+  };
+}
+
+// ---------------- 06 vistas (nomes) ----------------
+function vistasDeFornecedor(semente, qtd) {
+  const { s, lista } = produtos(semente, qtd);
+  const palavras = ["Frente", "Lado", "Detalhe", "Verso"];
+  const arquivos = lista.flatMap((p) => {
+    const jeito = s.int(0, 3);
+    return Array.from({ length: p.fotos }, (_, k) => [`${p.codigo}_${k * 2 + 1}.jpg`, `${p.codigo} (${k + 1}).jpg`, `${p.codigo}_${String(k + 1).padStart(2, "0")}.png`,
+      k < palavras.length ? `${p.codigo}_${k + 1} ${palavras[k]}.jpg` : `${p.codigo}_${k + 1}.jpg`][jeito]);
+  });
+  return { lista, arquivos };
+}
+function vistas_nomes() {
+  const { lista, arquivos } = vistasDeFornecedor(43, 40);
+  return {
+    quantidade: arquivos.length,
+    manchete: `${arquivos.length} vistas com números pulados e nomes de todo jeito`,
+    historia: "São 40 produtos. Uns vêm com _1, _3, _5, outros com (1), com 01 ou com a palavra Detalhe no fim. O site espera código_1, código_2, código_3.",
+    acao: "Pôr em ordem", titulos: ["Como as fotos chegaram", "Como ficam"],
+    nota: "Nomes fictícios. Aqui vale a ordem do número; na ferramenta, você vê as miniaturas e muda a ordem que quiser.",
+    linhas: lista.map((p) => ({ antes: arquivos.filter((a) => a.startsWith(p.codigo)).join("\n") })),
+    rodar() {
+      const grupos = agrupar_vistas_pastas([{ caminho: "fotos", arquivos }]);
+      const { plano } = planejar_renomeio(grupos.map((g) => [g.ref, g.fotos]), new Map([["fotos", new Set(arquivos.map((a) => a.toLowerCase()))]]));
+      const novo = new Map(plano), por = new Map(grupos.map((g) => [g.ref, g]));
+      return lista.map((p) => {
+        const { fotos } = por.get(p.codigo), trocadas = fotos.filter((f) => novo.has(f)).length;
+        return { depois: fotos.map((f) => basename(novo.get(f) || f)).join("\n"), notas: [`${fotos.length} fotos na ordem`, trocadas ? `${trocadas} ${trocadas === 1 ? "nome trocado" : "nomes trocados"}` : "nomes já certos"] };
+      });
+    },
+    resumo: (r) => `${arquivos.length} fotos de ${r.length} produtos em sequência, sem número pulado.`,
+  };
+}
+function vistas_separar() {
+  const { lista } = produtos(47, 40);
+  const arquivos = lista.flatMap((p) => Array.from({ length: p.fotos }, (_, k) => `${p.codigo}_${k + 1}.jpg`));
+  return {
+    quantidade: arquivos.length,
+    manchete: `${arquivos.length} fotos para dividir em duas pastas`,
+    historia: "A primeira foto de cada produto vai para a pasta Principal e o resto vai para a pasta Detalhes. Na mão, é selecionar com Ctrl, recortar, colar e torcer para não errar.",
+    acao: "Dividir as fotos", titulos: ["Fotos do produto", "Para onde vão"],
+    nota: "Nomes fictícios. Na ferramenta, quem escolhe A ou B em cada foto é você, vendo a miniatura. Aqui a escolha já vem feita.",
+    linhas: lista.map((p) => ({ antes: arquivos.filter((a) => a.startsWith(p.codigo)).join("\n") })),
+    rodar() {
+      const por = new Map(agrupar_vistas_pastas([{ caminho: "fotos", arquivos }]).map((g) => [g.ref, g.fotos.map(basename)]));
+      return lista.map((p) => { const [a, ...b] = por.get(p.codigo); return { depois: [el("b", {}, "A, Principal: "), a, "\n", el("b", {}, "B, Detalhes: "), b.join(", ")], notas: ["1 para A", `${b.length} para B`, "nomes mantidos"] }; });
+    },
+    resumo: (r) => `${r.length} fotos na pasta A e ${arquivos.length - r.length} na pasta B, com os mesmos nomes.`,
+  };
+}
+
 // ---------------- 07 referência -> ID ----------------
 function subir() {
   const { s, lista } = produtos(67, 45);
@@ -252,20 +348,74 @@ function subir() {
 }
 
 // ---------------- 08 contas ----------------
-function contas() {
+function lancamentosDeExemplo() {
   const s = sorteio(71), lanc = [], inicio = "2026-08-03";   // uma segunda-feira
   const cats = ["Sofás", "Mesas", "Cadeiras", "Luminárias", "Decoração"];
   for (let sem = 0; sem < 12; sem++) for (let d = 0; d < 5; d++) {
     for (let k = s.int(1, 3); k > 0; k--) lanc.push({ data: somarDias(inicio, sem * 7 + d), ficha: `F-${1000 + lanc.length}`, categoria: s.de(cats), skus: s.int(4, 48) });
   }
-  const semanas = Array.from({ length: 12 }, (_, i) => somarDias(inicio, i * 7));
+  return { lanc, inicio, cats, semanas: Array.from({ length: 12 }, (_, i) => somarDias(inicio, i * 7)) };
+}
+const umaCasa = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const NOTA_CONTAS = "Fichas e números fictícios. Eles não entram no seu Contabilizador.";
+const escrito = (l) => `${ddmm(l.data)}  ${l.ficha}  ${l.categoria}: ${l.skus}`;
+
+function contas_dias() {
+  const { lanc, inicio, cats } = lancamentosDeExemplo(), semana = lanc.filter((l) => l.data < somarDias(inicio, 7));
+  const linhas = cats.filter((c) => semana.some((l) => l.categoria === c));
+  return {
+    quantidade: semana.length,
+    manchete: `Uma semana com ${semana.length} lançamentos misturados`,
+    historia: "Quanto saiu de cada categoria em cada dia? Na mão, é filtrar a planilha categoria por categoria e somar.",
+    acao: "Montar a semana", titulos: ["Lançamentos da categoria", "De segunda a sexta"], nota: NOTA_CONTAS,
+    linhas: linhas.map((c) => ({ antes: [el("b", {}, c), `\n${semana.filter((l) => l.categoria === c).map(escrito).join("\n")}`] })),
+    rodar() {
+      const por = new Map(tabela_semana(semana, inicio)[1].map((l) => [l[0], l]));
+      return linhas.map((c) => { const [, v, t] = por.get(c), maior = v.indexOf(Math.max(...v)); return { depois: [v.map((x, i) => `${DIAS_CURTOS[i]} ${x || "-"}`).join("   "), "\n", el("b", {}, `Total: ${t} SKUs`)], notas: [`dia mais forte: ${DIAS_CURTOS[maior]}`] }; });
+    },
+    resumo: () => `${texto_semana(inicio)}: ${somar(semana)[0]} SKUs divididos por categoria e por dia.`,
+  };
+}
+function contas_semanas() {
+  const { lanc, semanas } = lancamentosDeExemplo();
+  return {
+    quantidade: lanc.length,
+    manchete: `12 semanas para comparar, com ${lanc.length} lançamentos`,
+    historia: "Qual semana rendeu mais? Na mão, é somar cada uma, contar os dias trabalhados e dividir.",
+    acao: "Comparar as semanas", titulos: ["Semana", "Total e média"], nota: NOTA_CONTAS,
+    linhas: semanas.map((seg) => ({ antes: [el("b", {}, texto_semana(seg)), `\n${lanc.filter((l) => l.data >= seg && l.data < somarDias(seg, 7)).map((l) => l.skus).join(" + ")}`] })),
+    rodar() {
+      const por = new Map(resumo_semanas(lanc).map((r) => [r[0], r])), maior = Math.max(...[...por.values()].map((r) => r[3]));
+      return semanas.map((seg) => { const [, dias, fichas, skus] = por.get(seg); return { depois: [el("b", {}, `${skus} SKUs`), `\n${fichas} fichas em ${dias} dias`], notas: [`média de ${umaCasa(skus / dias)} por dia`, ...(skus === maior ? ["semana que mais rendeu"] : [])] }; });
+    },
+    resumo: () => `12 semanas somadas: ${somar(lanc)[0].toLocaleString("pt-BR")} SKUs no total.`,
+  };
+}
+function contas_categorias() {
+  const { lanc, cats } = lancamentosDeExemplo();
+  return {
+    quantidade: lanc.length,
+    manchete: `${lanc.length} lançamentos, e a pergunta é onde o trabalho está`,
+    historia: "Sofás ou decoração: o que ocupou mais tempo? Na mão, é separar por categoria, somar e calcular a porcentagem.",
+    acao: "Somar por categoria", titulos: ["SKUs lançados na categoria", "Peso no total"], nota: NOTA_CONTAS,
+    linhas: cats.map((c) => ({ antes: [el("b", {}, c), `\n${lanc.filter((l) => l.categoria === c).map((l) => l.skus).join(" + ")}`] })),
+    rodar() {
+      const r = resumo_categorias(lanc), por = new Map(r.map((x) => [x[0], x])), total = somar(lanc)[0];
+      return cats.map((c) => { const [, fichas, skus] = por.get(c); return { depois: [el("b", {}, `${umaCasa((100 * skus) / total)}% do total`), `\n${skus.toLocaleString("pt-BR")} SKUs em ${fichas} fichas`], notas: [`${r.findIndex((x) => x[0] === c) + 1}º lugar`] }; });
+    },
+    resumo: () => { const [c, , k] = resumo_categorias(lanc)[0]; return `${c} foi a categoria com mais SKUs: ${k.toLocaleString("pt-BR")}.`; },
+  };
+}
+
+function contas() {
+  const { lanc, semanas } = lancamentosDeExemplo();
   const daSemana = (seg) => lanc.filter((l) => l.data >= seg && l.data < somarDias(seg, 7));
   return {
     quantidade: lanc.length,
     manchete: `${lanc.length} lançamentos soltos em 12 semanas de trabalho`,
     historia: "Quantos SKUs saíram em cada semana, em cada dia e em cada categoria? Na mão, é somar tudo de novo a cada pergunta.",
     acao: "Somar tudo", titulos: ["Lançamentos da semana", "Total pronto", "Detalhe"],
-    nota: "Fichas e números fictícios. Eles não entram no seu Contabilizador.",
+    nota: NOTA_CONTAS,
     linhas: semanas.map((seg) => ({ antes: daSemana(seg).map((l) => `${ddmm(l.data)}  ${l.ficha}  ${l.categoria}: ${l.skus}`).join("\n") })),
     rodar() {
       const resumo = new Map(resumo_semanas(lanc).map((r) => [r[0], r]));
@@ -324,4 +474,8 @@ function final() {
   };
 }
 
-export const EXEMPLOS = { tamanhos, descricoes, espacos, renomear, titulos, fotos: () => exemploFotos(GUIA["Fotos e Vistas"]), subir, contas, engordar: exemploEngordar, extrair, final };
+export const EXEMPLOS = {
+  tamanhos, curtas, descricoes, espacos, renomear, titulos, base, subir, contas, contas_dias, contas_semanas, contas_categorias,
+  fotos: (g) => exemploFotos(g, true), stills: (g) => exemploFotos(g, false), conferencia: exemploConferencia, vitrine: exemploVitrine,
+  vistas_nomes, vistas_separar, vistas_ajustar: exemploVistas,
+  engordar: exemploEngordar, extrair, final };
