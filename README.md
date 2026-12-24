@@ -1,135 +1,101 @@
-# WESTSUP web
+<h1 align="center">WESTSUP</h1>
 
-Versão em site do WESTSUP (central de ferramentas de cadastro de produtos), reescrita em
-JavaScript puro a partir do WESTSUP em Python (`TESTE WESTSUP ALPHA_1.21.py`).
+<p align="center"><b>Onze ferramentas que tiram do caminho o que atrasa o cadastro de móveis e decoração.</b><br>
+Descrições, medidas, planilhas e fotos, direto no navegador.</p>
 
-- **Sem servidor e sem instalação:** é um site estático. Todo o processamento (textos, fotos,
-  planilhas) acontece no navegador de quem usa; nenhum arquivo é enviado para lugar nenhum.
-- **Abre rápido:** cada módulo só é baixado quando é aberto (import dinâmico).
-- **Mesmo resultado do Python:** a lógica de cada aba é uma tradução linha a linha da original, e
-  os testes de paridade conferem que o JS dá exatamente a mesma saída que o Python.
+<p align="center">
+  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/botao-site.png" height="46" alt="Abrir o site"></a>
+  &nbsp;
+  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html"><img src="docs/imagens/botao-programa.png" height="46" alt="Ir direto para o programa"></a>
+</p>
 
-## Estrutura
+<p align="center">
+  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/passeio.gif" width="960" alt="Passeio pelo site: móveis em 3D se juntam numa pilha e cada um vira uma ferramenta do programa"></a>
+</p>
 
-```
-index.html                   apresentação: a história do programa, móveis em 3D e a lista das ferramentas
-css/base.css                 cores, letra (Host Grotesk) e cortina comuns às duas páginas
-css/apresentacao.css         visual da apresentação
-js/apresentacao/             cena 3D (móveis feitos em código), rolagem e passagem animada para o programa
-js/guia.js                   o que cada ferramenta faz, como usar e o TEMPO NA MÃO estimado (campo "seg")
-programa.html, css/tema.css  o programa (menu lateral, Início, guias)
-js/app.js, js/registro.js    janela principal e lista de módulos
-js/exemplos/                 exemplos prontos de cada aba: dados fictícios, ferramenta de verdade, tempo medido
-js/vendor/                   three.js e GSAP guardados no próprio site (licenças no começo dos arquivos)
-midia/                       retratos dos móveis e fotos fictícias dos exemplos (feitos por testes/navegador/catalogo.html)
-js/nucleo/                   regras compartilhadas (Excel, texto, compatibilidade com o Python)
-js/ui/                       componentes de tela (caixa estilo Excel, diálogos, sub-abas)
-js/abas/abaNN/logica.js      regras da aba (tradução fiel do logica.py)
-js/abas/abaNN/tela.js        tela da aba (equivalente ao interface.py)
-testes/paridade/             compara JS x Python com as mesmas entradas
-ferramentas/secoes.py        separa o .py único nas seções originais
-```
+## O que é
 
-## Teste de paridade
+Para um produto entrar num site de móveis, alguém precisa juntar medidas, arrumar a descrição, dar nome a cada foto,
+conferir a cor e deixar o fundo branco. Feito à mão, item por item, isso atrasa tudo o que vem depois.
 
-Precisa de Python 3 e Node 18+:
+O WESTSUP nasceu dentro dessa rotina, para resolver problemas reais da operação. Cada atraso virou uma ferramenta, uma
+de cada vez, até tudo ficar no mesmo lugar. Começou como um programa em Python para computador e hoje é este site, que
+abre sem instalar nada.
 
-```
-node testes/paridade/rodar.mjs "caminho/para/TESTE WESTSUP ALPHA_1.21.py" 3000
-```
+**Este repositório é a vitrine do projeto:** dá para ler o código, ver como foi feito e testar tudo no
+[site](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/). Todos os produtos, códigos e fotos que aparecem nos exemplos são fictícios.
 
-## Publicação (GitHub Pages)
+## Veja funcionando
 
-Endereço: https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/ (com W maiúsculo; com minúsculo dá 404).
-O workflow `.github/workflows/pages.yml` publica a cada push no `main`, sem build: só `index.html`, `programa.html`,
-`robots.txt`, `css/`, `js/` e `midia/`. O site é público, sem login. O que cada pessoa salva (base, lançamentos, diário) fica só no
-navegador dela.
+Cada ferramenta tem um exemplo pronto: você clica, ela roda de verdade na sua frente e mostra o que mudou.
 
-## Situação dos módulos
+**200 descrições bagunçadas, arrumadas de uma vez.** Os erros aparecem marcados de um lado e o texto pronto do outro.
 
-| Módulo | Situação |
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes"><img src="docs/imagens/exemplo-descricoes.webp" alt="Exemplo de Concat de Descrições: texto original com erros marcados, texto corrigido e lista do que mudou"></a>
+
+**Fotos com fundo branco, produto no centro e cor conferida.** Quando a cor da foto não bate com a planilha, ela avisa.
+
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos"><img src="docs/imagens/exemplo-fotos.webp" alt="Exemplo de Fotos e Vistas: fotos com fundo colorido ao lado das fotos prontas com fundo branco"></a>
+
+| Tarefa do exemplo | Na mão (estimativa) | Com o WESTSUP |
+|---|---:|---:|
+| Arrumar 200 descrições | 1 h 30 min | menos de 0,1 s |
+| Achar as fotos de 38 códigos entre 1.045 arquivos | 8 min | menos de 0,1 s |
+| Ajustar 8 fotos: fundo, centro, tamanho e cor | 16 min | 24 s |
+
+O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as imagens desta página e muda conforme o computador; o site mede de novo no seu.
+
+## As ferramentas
+
+### Textos e planilhas
+
+| | O que faz | |
+|:---:|---|---|
+| <img src="midia/pecas/estante.webp" width="72" alt=""> | **Concat de Tamanhos**<br>Transforma colunas de medidas no texto pronto para o site. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#tamanhos) |
+| <img src="midia/pecas/sofa.webp" width="72" alt=""> | **Concat de Descrições**<br>Arruma a descrição que veio de qualquer jeito. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes) |
+| <img src="midia/pecas/vaso.webp" width="72" alt=""> | **Limpar Espaços**<br>Tira espaços e caracteres invisíveis das células. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#espacos) |
+| <img src="midia/pecas/luminaria.webp" width="72" alt=""> | **Configurador de Descrição**<br>Monta títulos curtos a partir de descrições longas. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#titulos) |
+
+### Fotos
+
+| | O que faz | |
+|:---:|---|---|
+| <img src="midia/pecas/poltrona.webp" width="72" alt=""> | **Fotos e Vistas**<br>Confere, organiza e ajusta as fotos dos produtos. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos) |
+| <img src="midia/pecas/cadeira.webp" width="72" alt=""> | **Renomear Imagens**<br>Troca o nome de centenas de fotos usando duas colunas. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#renomear) |
+| <img src="midia/pecas/cogumelo.webp" width="72" alt=""> | **Renomear para Subir**<br>Troca a referência do fornecedor pelo ID do site. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#subir) |
+| <img src="midia/pecas/pufe.webp" width="72" alt=""> | **Engordando Imagens**<br>Deixa cada imagem com o tamanho mínimo exigido. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#engordar) |
+| <img src="midia/pecas/mesa.webp" width="72" alt=""> | **Extraindo Fotos**<br>Separa só as fotos dos códigos que você colar. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#extrair) |
+| <img src="midia/pecas/espelho.webp" width="72" alt=""> | **Separando por Final**<br>Pega todas as fotos que terminam com _01, _02… | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#final) |
+
+### Acompanhamento
+
+| | O que faz | |
+|:---:|---|---|
+| <img src="midia/pecas/comoda.webp" width="72" alt=""> | **Contabilizador**<br>Soma fichas e SKUs por dia, semana e categoria. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#contas) |
+
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html"><img src="docs/imagens/programa.webp" alt="Tela inicial do programa, com o menu das onze ferramentas"></a>
+
+## Como foi feito
+
+- **Seus arquivos ficam com você.** Textos, planilhas e fotos são processados no próprio navegador. Nada é enviado para um servidor.
+- **Mesmo resultado do programa original.** As regras foram reescritas de Python para JavaScript e comparadas com a versão original em testes automáticos.
+- **JavaScript puro.** Sem framework e sem etapa de build. Leitura e gravação de Excel, ZIP e JPG e o tratamento das fotos foram escritos no próprio projeto.
+- **3D feito em código.** Os móveis da apresentação são modelados em JavaScript com [three.js](https://threejs.org/) e animados com [GSAP](https://gsap.com/).
+
+Funciona melhor no Chrome e no Edge do computador, que conseguem gravar direto na pasta escolhida. Nos outros
+navegadores, quase todas as ferramentas de fotos entregam um ZIP; só a Renomear para Subir precisa de um dos dois.
+
+## Por dentro do repositório
+
+| Onde | O que tem |
 |---|---|
-| 01 Concat de Tamanhos | pronto |
-| 02 Concat de Descrições | pronto |
-| 03 Limpar Espaços | pronto |
-| 04 Renomear Imagens | pronto (Chrome/Edge gravam direto na pasta; outros navegadores baixam ZIP) |
-| 05 Configurador de Descrição | pronto (base guardada no navegador; importa/exporta o base_informacoes.json do programa) |
-| 08 Contabilizador + Diário de bordo | pronto (lançamentos e diário guardados no navegador; importa/exporta contabilizador.json e diario_de_bordo.json; exporta Excel) |
-| 09 Engordando Imagens | pronto (enchimento idêntico byte a byte ao programa; conversões de formato com pixels iguais aos do Pillow; grava na pasta ou baixa ZIP) |
-| 07 Renomear para Subir | pronto (motor de ligação de nomes idêntico ao programa; renomeia no lugar ou copia para "Salvar em", com desfazer) |
-| 06 Fotos e Vistas | pronta: Conferência automática, Vitrine (miniaturas e análise de cores idênticas ao programa, Excel com fotos) e Renomeando vistas (regras idênticas; renomeia na pasta ou copia para 1 ou 2 destinos, com desfazer e relatório) e Separando vistas (copia ou move para os destinos A/B com o mesmo nome, com desfazer), Ajustando Stills e Ajustando vistas (JPG prontos idênticos byte a byte ao programa; pasta ou ZIP; ajuste fino), com a opção "Deixar o fundo da foto branco" do Stills (motor preciso: as funções do OpenCV e as contas do numpy refeitas em JS, seleção e foto pronta idênticas ao programa). e o editor "Conferir fundo branco" (varinha, pincel, laço e contornar o produto idênticos ao programa; zoom, vistas Original/Seleção/Resultado, desfazer, refazer a seleção automática, aprovar e navegar entre as fotos) |
-| 10 Extraindo Fotos | pronto (acha as fotos dos SKUs/IDs nas pastas e entrega num ZIP; sem limite de 4 GB) |
-| 11 Separando por Final | pronto (todas as fotos com os finais _01, _02…: copia para uma pasta e/ou baixa ZIP) |
-| 06 · Bússola de SKUs (1.21) | pronta: organiza as linhas do Renomeando vistas pela lista de SKUs colada |
+| [`index.html`](index.html) e [`js/apresentacao/`](js/apresentacao) | A apresentação, com a cena 3D |
+| [`programa.html`](programa.html) e [`js/abas/`](js/abas) | O programa, uma pasta por ferramenta |
+| [`js/nucleo/`](js/nucleo) | O motor: Excel, ZIP, JPG, cores e fundo branco |
+| [`js/exemplos/`](js/exemplos) | Os exemplos prontos, com dados fictícios |
+| [`testes/`](testes) | Comparação com o Python e testes de tela |
+| [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIMENTO.md) | Estrutura completa, como testar e como publicar |
 
-## Teste no navegador
+---
 
-`testes/navegador/*.mjs` abrem o site num Chrome automático (Playwright) e conferem as telas:
-
-```
-PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
-```
-
-### Apresentação e exemplos
-
-```
-PW=... node testes/navegador/apresentacao.mjs [pasta]     # vários tamanhos de tela, passagem, voltar, sem animação, sem WebGL
-PW=... node testes/navegador/exemplos.mjs [pasta] [cel]   # roda o exemplo pronto das 11 ferramentas (SO=fotos,contas limita)
-```
-
-### Aba 06 (Fotos e Vistas)
-
-```
-python3 testes/paridade/aba06_jpeg_python.py /tmp/jt && node testes/paridade/aba06_jpeg.mjs /tmp/jt
-python3 testes/paridade/aba06_cores_python.py "<WESTSUP.py>" /tmp/jc && node testes/paridade/aba06_cores.mjs /tmp/jc
-python3 -I testes/paridade/aba06_vistas_python.py "<WESTSUP.py>" /tmp/jv && node testes/paridade/aba06_vistas.mjs /tmp/jv
-PW=... node testes/navegador/aba06_renomeando.mjs
-PW=... node testes/navegador/aba06_separando.mjs
-python3 -I testes/paridade/jpeg_encoder_python.py /tmp/je && node testes/paridade/jpeg_encoder.mjs /tmp/je   (gravador de JPG)
-python3 -I testes/paridade/aba06_enquadrar_python.py "<WESTSUP.py>" /tmp/enq && node testes/paridade/aba06_enquadrar.mjs /tmp/enq && python3 -I testes/paridade/aba06_enquadrar_python.py --conferir /tmp/enq
-python3 -I testes/paridade/aba06_ajustar_vistas_python.py "<WESTSUP.py>" /tmp/av && node testes/paridade/aba06_ajustar_vistas.mjs /tmp/av
-PW=... node testes/navegador/aba06_ajustando.mjs "<WESTSUP.py>"   (Ajustando Stills e vistas na tela, com fundo branco e o editor: o Python refaz as correções e as fotos prontas são comparadas)
-python3 testes/paridade/cv_python.py /tmp/cvp && node testes/paridade/cv.mjs /tmp/cvp   (funções do OpenCV: js/nucleo/cv.js)
-python3 -I testes/paridade/aba06_fundo_python.py "<WESTSUP.py>" /tmp/fb 12 && node testes/paridade/aba06_fundo.mjs /tmp/fb   (motor preciso)
-python3 -I testes/paridade/aba06_fundo_quadro_python.py "<WESTSUP.py>" /tmp/fq 8 && node testes/paridade/aba06_fundo_quadro.mjs /tmp/fq   (do arquivo à foto pronta)
-python3 -I testes/paridade/aba06_editor_python.py "<WESTSUP.py>" /tmp/ped 8 && node testes/paridade/aba06_editor.mjs /tmp/ped   (desenho do Pillow, varinha e contornar do editor)
-PW=... node testes/navegador/modulos.mjs   (todos os .js abrem no Chrome)
-python3 testes/navegador/aba06_gerar.py "<WESTSUP.py>" /tmp/t06 && PW=... node testes/navegador/aba06.mjs /tmp/t06
-```
-
-### Paridade da aba 07
-
-```
-node testes/paridade/aba07.mjs "<WESTSUP.py>" 2000      # SEMENTE=n muda os casos
-PW="$(npm root -g)/playwright" node testes/navegador/aba07.mjs
-```
-
-### Abas 10, 11, Bússola de SKUs e ZIP grande
-
-```
-node testes/paridade/aba10_11.mjs "<WESTSUP.py>" 1500   # SEMENTE=n muda os casos
-node testes/paridade/zip.mjs /tmp                         # ZIP com 70 mil arquivos e com mais de 4 GB
-PW=... node testes/navegador/aba10_11.mjs
-```
-
-### Aba 08 (Contabilizador e diário de bordo)
-
-```
-PW=... node testes/navegador/aba08.mjs
-PW=... node testes/navegador/aba08_diario.mjs             # estilo ao digitar, desfazer/refazer, Tab, selo do menu
-```
-
-### Paridade da aba 09 (imagens)
-
-```
-node testes/paridade/aba09.mjs "<WESTSUP.py>"            # cabeçalhos, enchimento, textos (gera o acervo com o Pillow)
-PW="$(npm root -g)/playwright" node testes/navegador/aba09_conversao.mjs <acervo> /tmp/saida09
-python3 -I testes/paridade/aba09_pixels.py "<WESTSUP.py>" <acervo> /tmp/saida09   # pixels das conversões
-PW="$(npm root -g)/playwright" node testes/navegador/aba09.mjs <acervo>       # tela
-```
-
-## Segurança
-
-- CSP rígida na meta tag do `index.html` e do `programa.html`: só arquivos do próprio site, sem estilo nem script embutido. Os testes
-  de tela rodam com essa regra e falham se o navegador bloquear algo.
-- Nada vem de outro endereço (nenhum CDN). As únicas bibliotecas são three.js e GSAP, só na apresentação, em `js/vendor/`.
+<p align="center">Criado por <b>Luiz Guimarães</b> · <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/">guimaraesfilholuizeduardo-sudo.github.io/Westsup-web</a></p>
