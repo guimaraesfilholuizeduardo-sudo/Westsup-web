@@ -7,33 +7,18 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const raiz = new URL("../..", import.meta.url).pathname;
-// cabeçalhos de segurança do _headers ("/*"), para os testes rodarem com as mesmas regras do site
-import { readFileSync } from "node:fs";
-const cabecalhos = {};
-{
-  let bloco = null;
-  for (const l of readFileSync(join(new URL("../..", import.meta.url).pathname, "_headers"), "utf8").split("\n")) {
-    if (/^\S/.test(l)) bloco = l.trim();
-    else if (bloco === "/*" && l.includes(":")) { const k = l.indexOf(":"); cabecalhos[l.slice(0, k).trim()] = l.slice(k + 1).trim(); }
-  }
-  delete cabecalhos["Strict-Transport-Security"];
-  if (cabecalhos["Content-Security-Policy"]) cabecalhos["Content-Security-Policy"] = cabecalhos["Content-Security-Policy"].replace(/; upgrade-insecure-requests/, "");
-}
-const tipos = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
+// a regra de conteúdo (CSP) vem da meta tag de cada página, como no GitHub Pages
+const tipos = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm",
+  ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 
 export async function abrirSite({ largura = 1500, altura = 900 } = {}) {
   const { chromium } = require(process.env.PW || "playwright");
   const srv = http.createServer(async (q, r) => {
     const url = decodeURIComponent(q.url.split("?")[0]);
-    if (url === "/api/eu") {      // o porteiro (functions/_middleware.js) responde isto no site de verdade
-      r.writeHead(200, { "content-type": "application/json" });
-      r.end(JSON.stringify({ protecao: true, email: "teste@exemplo.com", admin: true }));
-      return;
-    }
     try {
       const p = join(raiz, url === "/" ? "index.html" : url);
       const dados = await readFile(p);
-      r.writeHead(200, { ...cabecalhos, "content-type": tipos[extname(p)] || "application/octet-stream" });
+      r.writeHead(200, { "content-type": tipos[extname(p)] || "application/octet-stream" });
       r.end(dados);
     } catch { r.writeHead(404); r.end(); }
   });
