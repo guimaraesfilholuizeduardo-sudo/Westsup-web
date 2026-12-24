@@ -1,7 +1,7 @@
 // Aba 08 - Contabilizador: a tela (equivalente a abas/aba_08_contabilizador/interface.py e calendario.py).
 // Os lançamentos ficam guardados neste navegador, no mesmo formato do contabilizador.json do programa
 // (dá para importar e exportar). O Diário de bordo abre por cima da tela (diario.js).
-import { el, botao, grupo } from "../../ui/dom.js";
+import { el, botao, grupo, avisarSubaba } from "../../ui/dom.js";
 import { info, aviso, perguntar, mostrarAviso } from "../../ui/dialogos.js";
 import { limpar_celula } from "../../nucleo/texto.js";
 import { strip, isdigitTexto, int, comparar } from "../../nucleo/py.js";
@@ -182,6 +182,7 @@ export function montar({ nome, fechar }) {
   function mostrarAba(i) {
     abaAtual = i;
     TABS.forEach((t, k) => { t.botao.classList.toggle("ativa", k === i); t.quadro.style.display = k === i ? "flex" : "none"; });
+    avisarSubaba(barraAbas, i);
   }
 
   // linhas da tabela: [valores...] e marca de total
