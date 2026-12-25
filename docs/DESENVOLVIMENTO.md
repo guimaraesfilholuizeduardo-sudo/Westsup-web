@@ -8,10 +8,10 @@ em Python (`TESTE WESTSUP ALPHA_1.21.py`, que não está neste repositório), e 
 ## Estrutura
 
 ```
-index.html                   apresentação: a história do programa, móveis em 3D e a lista das ferramentas
+index.html                   página inicial: antes e depois das descrições, três destaques, lista das outras ferramentas, como foi feito e contato
 css/base.css                 cores, letra (Host Grotesk) e cortina comuns às duas páginas
 css/apresentacao.css         visual da apresentação
-js/apresentacao/             cena 3D (móveis feitos em código), rolagem e passagem animada para o programa
+js/apresentacao/             antes e depois do começo, cena 3D (móveis feitos em código), rolagem e passagem animada para o programa
 js/guia.js                   o que cada ferramenta faz, como usar e o TEMPO NA MÃO estimado (campo "seg")
 programa.html, css/tema.css  o programa (menu lateral, Início, guias)
 js/app.js, js/registro.js    janela principal e lista de módulos
