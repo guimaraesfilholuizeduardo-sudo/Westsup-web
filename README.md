@@ -1,7 +1,7 @@
 <h1 align="center">WESTSUP</h1>
 
-<p align="center"><b>O programa que criei para destravar a minha rotina de cadastro de móveis e decoração.</b><br>
-Um portfólio: o problema, o que eu fiz e como funciona.</p>
+<p align="center"><b>Onze ferramentas para o dia a dia do cadastro de móveis e decoração.</b><br>
+Medidas, descrições, planilhas e fotos, no navegador.</p>
 
 <p align="center">
   <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/botao-site.png" height="46" alt="Ver o site"></a>
@@ -15,20 +15,19 @@ Um portfólio: o problema, o que eu fiz e como funciona.</p>
 
 ## O que é
 
-Eu trabalhava no cadastro da Westwing. Para um produto entrar no site, era preciso juntar medidas, arrumar a descrição,
+O WESTSUP nasceu na rotina de cadastro da Westwing. Para um produto entrar no site, era preciso juntar medidas, arrumar a descrição,
 dar nome a cada foto, conferir a cor e deixar o fundo branco. Feito à mão, item por item, isso atrasava tudo o que vinha depois.
 
-Em vez de aceitar a fila, fui me virando: cada atraso virou uma ferramenta, uma de cada vez, até virar um programa só.
+Fui resolvendo um ponto de cada vez, no meio do próprio trabalho: cada atraso virou uma ferramenta, até virar um programa só.
 Ele começou em Python, para computador, e depois foi reescrito em JavaScript para rodar no navegador.
 
-**Este repositório é um portfólio, não a divulgação de um produto.** O WESTSUP é um trabalho próprio, não é um projeto
-oficial da Westwing. As ferramentas seguem as regras e os formatos do ambiente em que eu trabalhava: funcionam bem ali,
-mas não servem para toda área de cadastro de toda empresa.
+É um projeto independente. As ferramentas seguem as regras e os formatos usados ali; em outra empresa, o processo de
+cadastro pode ser bem diferente.
 
 O código está aberto para leitura e tudo pode ser visto funcionando no
 [site](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/). Todos os produtos, códigos e fotos que aparecem nos exemplos são fictícios.
 
-## Como funcionou
+## Veja funcionando
 
 Cada ferramenta tem um exemplo que roda de verdade no site e mostra o que mudou.
 
@@ -52,7 +51,7 @@ O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as ima
 
 ### Textos e planilhas
 
-| | O que resolveu | |
+| | O que faz | |
 |:---:|---|---|
 | <img src="midia/pecas/estante.webp" width="72" alt=""> | **Concat de Tamanhos**<br>Transforma colunas de medidas no texto pronto para o site. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#tamanhos) |
 | <img src="midia/pecas/sofa.webp" width="72" alt=""> | **Concat de Descrições**<br>Arruma a descrição que veio de qualquer jeito. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes) |
@@ -61,7 +60,7 @@ O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as ima
 
 ### Fotos
 
-| | O que resolveu | |
+| | O que faz | |
 |:---:|---|---|
 | <img src="midia/pecas/poltrona.webp" width="72" alt=""> | **Fotos e Vistas**<br>Confere, organiza e ajusta as fotos dos produtos. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos) |
 | <img src="midia/pecas/cadeira.webp" width="72" alt=""> | **Renomear Imagens**<br>Troca o nome de centenas de fotos usando duas colunas. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#renomear) |
@@ -72,7 +71,7 @@ O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as ima
 
 ### Acompanhamento
 
-| | O que resolveu | |
+| | O que faz | |
 |:---:|---|---|
 | <img src="midia/pecas/comoda.webp" width="72" alt=""> | **Contabilizador**<br>Soma fichas e SKUs por dia, semana e categoria. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#contas) |
 

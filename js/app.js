@@ -73,8 +73,8 @@ APLICACOES.forEach((app) => {
 const inicio = {
   guia: el("button.guia", { type: "button" }, "Início"),
   painel: el("div.painel", {}, el("div.inicio", {},
-    el("h1", {}, "O que eu construí"),
-    el("p.sub", {}, "Uma ferramenta para cada atraso da minha rotina de cadastro na Westwing. Cada uma tem um exemplo fictício que roda de verdade."),
+    el("h1", {}, "Ferramentas"),
+    el("p.sub", {}, "Cada uma cuida de uma parte do cadastro e tem uma explicação curta e um exemplo para ver funcionando."),
     el("div.cartoes", {}, APLICACOES.map((app) => el("button.cartao", { type: "button", onclick: () => abrirApp(app) },
       el("span.foto", {}, retrato(app)),
       el("span.nome", {}, app.nome),
