@@ -88,10 +88,10 @@ function curtas() {
 function descricoes() {
   const textos = textosDeDescricao();
   return {
-    manchete: "200 descrições que teriam de ser arrumadas uma a uma",
-    historia: "Chegaram com bolinhas, espaços sobrando, aspas diferentes e linhas quebradas. Todas têm até 200 caracteres e precisam sair no formato de tópicos do site.",
-    acao: "Ajustar as 200", titulos: ["Como chegou", "Como saiu"],
-    nota: "Textos fictícios. Na aba, a correção é feita em uma descrição principal por vez; aqui a mesma regra passa pelas 200.",
+    manchete: "150 descrições que teriam de ser arrumadas uma a uma",
+    historia: "Chegaram com bolinhas, espaços sobrando, aspas diferentes e linhas quebradas. Cada uma tem até 300 caracteres e precisa sair no padrão do site: tópicos com traço na frente, ponto e vírgula e <br> no fim de cada um e ponto final no último.",
+    acao: "Ajustar as 150", titulos: ["Como chegou", "Como saiu"],
+    nota: "Textos fictícios. Na aba, a correção é feita em uma descrição principal por vez; aqui a mesma regra passa pelas 150.",
     linhas: textos.map((t) => ({ antes: pintarDescricao(t) })),
     rodar: () => textos.map(arrumarDescricao),
     resumo: (r) => `${r.length} descrições ajustadas, com ${r.reduce((n, x) => n + x.notas.length, 0)} tipos de correção marcados ao lado.`,

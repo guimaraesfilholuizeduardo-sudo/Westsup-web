@@ -9,13 +9,13 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const cria = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; };
 const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DESTAQUES = ["Fotos e Vistas", "Concat de Descrições", "Renomear para Subir"];
-const ferramentas = Object.entries(GUIA), QTD = 200;
+const ferramentas = Object.entries(GUIA), quantos = (g) => g.qtd ?? 200;
 const junto = (t) => t.replace(/ /g, "\u00a0");          // o tempo não se parte no fim da linha
-const contaDe = (g) => `${QTD} ${g.item[1]} à mão: cerca de ${junto(porExtenso(QTD * g.seg))} (estimativa).`;
+const contaDe = (g) => `${quantos(g)} ${g.item[1]} à mão: cerca de ${junto(porExtenso(quantos(g) * g.seg))} (estimativa).`;
 
-// ---------------- antes e depois: a regra de verdade da aba, rodando em 200 textos fictícios ----------------
+// ---------------- antes e depois: a regra de verdade da aba, rodando em 150 textos fictícios ----------------
 {
-  const g = GUIA["Concat de Descrições"], textos = textosDeDescricao(), MOSTRA = [34, 44, 85, 161];
+  const g = GUIA["Concat de Descrições"], textos = textosDeDescricao(), MOSTRA = [2, 7, 61, 12];
   const suja = $(".suja pre"), limpa = $(".limpa pre"); let atual = 0;
   const mostrar = (animar) => {
     const t = textos[MOSTRA[atual]], linhas = arrumarDescricao(t).depois.split(/(?<=<br>)/).map((l) => cria("span", "linha", l));
@@ -24,7 +24,7 @@ const contaDe = (g) => `${QTD} ${g.item[1]} à mão: cerca de ${junto(porExtenso
   };
   mostrar(true);
   $(".outra").addEventListener("click", () => { atual = (atual + 1) % MOSTRA.length; mostrar(true); });
-  $(".mao").textContent = porExtenso(QTD * g.seg); $(".nota-mao").textContent = `Estimativa: ${g.seg} s por descrição`;
+  $(".mao").textContent = porExtenso(quantos(g) * g.seg); $(".nota-mao").textContent = `Estimativa: ${g.seg} s por descrição`;
   const t0 = performance.now(); for (const t of textos) arrumarDescricao(t);
   $(".regra").textContent = porExtenso((performance.now() - t0) / 1000);
 }
