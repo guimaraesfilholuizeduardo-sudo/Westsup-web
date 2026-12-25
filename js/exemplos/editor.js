@@ -44,12 +44,27 @@ export function faixaDoEditor(ex) {
   return el("div.ex-editor", {}, el("div", {}, el("b", {}, "Também tem um editor manual"), frase), bt);
 }
 
-/** Mostra o editor apagando a sobra com o pincel, nos mesmos comandos de quem usa o mouse. Um clique na foto interrompe. */
+/** Mostra o editor apagando a sobra com o pincel, nos mesmos comandos de quem usa o mouse. Mexer o mouse não muda nada; um clique ou uma tecla interrompe. */
 async function demonstrar(ed) {
   const passo = el("p", { "aria-live": "polite" });
   ed.raiz.prepend(el("div.demo-editor", {}, passo));
   let parou = false;
-  ed.area.addEventListener("mousedown", () => { parou = true; }, { capture: true });
+  const tamanho = ed.tamPincel;
+  /** Solta o pincel da demonstração, guarda o que ela já pintou e devolve o editor para a pessoa. */
+  const soltar = () => {
+    if (!ed.demonstrando) return;
+    ed.demonstrando = false;
+    const noMeio = ed._pintando !== null;
+    ed._pintando = null; ed._tracos = []; ed._mouse = null;
+    ed.tamPincel = tamanho; ed.inPincel.value = String(tamanho);
+    if (!ed.vivo()) return;
+    if (noMeio) ed._mudou();
+    ed._desenharCima();
+  };
+  const interromper = () => { parou = true; soltar(); };   // roda antes do clique ou da tecla chegar ao editor
+  ed.raiz.addEventListener("mousedown", interromper, { capture: true });
+  ed.raiz.addEventListener("wheel", interromper, { capture: true, passive: true });
+  window.addEventListener("keydown", interromper, { capture: true });
   const vivo = () => ed.vivo() && !parou;
   const espera = (ms) => new Promise((ok) => setTimeout(ok, menosMovimento.matches ? Math.min(ms, 900) : ms));
   const quadro = () => new Promise((ok) => requestAnimationFrame(ok));
@@ -62,7 +77,7 @@ async function demonstrar(ed) {
     passo.textContent = "Com o pincel, a sobra é apagada à mão.";
     ed._escolher("modo", "fundo"); ed._escolher("ferramenta", "pincel");
     ed._guardarDesfazer();
-    const antes = ed.tamPincel;
+    ed.demonstrando = true;
     for (const { raio, pontos } of tracos(ed)) {
       if (!vivo()) break;
       ed.tamPincel = raio * 2 * ed.escala;     // máscara e foto mostrada têm o mesmo tamanho
@@ -79,14 +94,17 @@ async function demonstrar(ed) {
           if (!menosMovimento.matches) await quadro();
         }
       }
+      if (!vivo()) break;      // interrompida: o pincel já foi solto
       ed._pintando = null; ed._tracos = [];
-      if (ed.vivo()) ed._mudou();
+      ed._mudou();
     }
-    ed.tamPincel = antes; ed.inPincel.value = String(antes); ed._mouse = null;
-    if (ed.vivo()) ed._desenharCima();
+    soltar();
     await espera(900);
     if (vivo()) { ed._escolher("ver", "resultado"); passo.textContent = "A sobra saiu e o fundo ficou branco."; await espera(3200); }
   }
+  ed.raiz.removeEventListener("mousedown", interromper, { capture: true });
+  ed.raiz.removeEventListener("wheel", interromper, { capture: true });
+  window.removeEventListener("keydown", interromper, { capture: true });
   if (ed.vivo()) { passo.textContent = livre; if (!parou) ed._escolher("ver", "selecao"); }
 }
 
