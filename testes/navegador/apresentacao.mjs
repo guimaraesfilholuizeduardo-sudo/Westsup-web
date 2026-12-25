@@ -46,7 +46,7 @@ async function caso(nome, ctx, args = GL) {
     if (ok) certas++; else erradas += paradas[i] + " ";
     if (pasta) { await pg.waitForTimeout(1600); await reta(); await pg.screenshot({ path: `${pasta}/ap-${nome}-parada${i}.png` }); }
   }
-  conferir(`${nome}: as ${paradas.length} paradas da trena levam ao lugar`, certas === 6, erradas);
+  conferir(`${nome}: as ${paradas.length} paradas da trena levam ao lugar`, certas === paradas.length, erradas);
   conferir(`${nome}: nada passa da largura da tela`, pior <= 0, String(pior));
   // o antes e depois do começo roda a regra de verdade e troca de texto
   await pg.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await pg.waitForTimeout(900);
