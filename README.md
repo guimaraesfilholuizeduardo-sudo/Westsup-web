@@ -24,55 +24,58 @@ Ele foi criado em Python, com apoio de inteligência artificial no desenvolvimen
 É um projeto independente. As ferramentas seguem as regras e os formatos usados ali; em outra empresa, o processo de
 cadastro pode ser bem diferente.
 
-O código está aberto para leitura e tudo pode ser visto funcionando no
+O código está aberto para leitura, e cada ferramenta tem um exemplo pronto no
 [site](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/). Todos os produtos, códigos e fotos que aparecem nos exemplos são fictícios.
 
-## Veja funcionando
+## Três ferramentas em destaque
 
-Cada ferramenta tem um exemplo que roda de verdade no site e mostra o que mudou.
+### Fotos e Vistas
 
-**150 descrições arrumadas com a mesma regra.** Cada texto, de até 300 caracteres, precisava sair no padrão do site: uma informação por tópico, com traço na frente, `;<br>` no fim de cada um e ponto final no último. Os erros aparecem marcados de um lado e o texto pronto do outro.
-
-<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes"><img src="docs/imagens/exemplo-descricoes.webp" alt="Exemplo de Concat de Descrições: texto original com erros marcados, texto corrigido e lista do que mudou"></a>
-
-**Fotos com fundo branco, produto no centro e cor conferida.** Quando a cor da foto não bate com a planilha, ela avisa.
+As fotos chegavam com fundo colorido, em tamanhos diferentes e com o produto fora do centro. A ferramenta recorta o produto, deixa o fundo
+branco, centraliza, põe todas em 928 × 1152 px e confere a cor com a da planilha. Quando a cor não bate, ela avisa.
 
 <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos"><img src="docs/imagens/exemplo-fotos.webp" alt="Exemplo de Fotos e Vistas: fotos com fundo colorido ao lado das fotos prontas com fundo branco"></a>
 
-| Tarefa do exemplo | Na mão (estimativa) | Com o WESTSUP |
+### Concat de Descrições
+
+Toda descrição precisava sair no mesmo formato. Eram textos de até 300 caracteres, e cada um chegava de um jeito. O padrão do site:
+
+- Uma informação por tópico, com traço na frente e letra maiúscula.
+- Cada tópico termina com ponto e vírgula e `<br>`, o código que pula a linha.
+- O último tópico termina com ponto final.
+- Nada de emojis, marcadores diferentes ou espaços sobrando.
+
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes"><img src="docs/imagens/exemplo-descricoes.webp" alt="Exemplo de Concat de Descrições: texto original com erros marcados, texto corrigido e lista do que mudou"></a>
+
+### Renomear para Subir
+
+Para subir as fotos, o nome precisava ter o ID do produto. A ferramenta acha a referência dentro do nome que o fornecedor deu e faz a troca.
+O que gera dúvida espera aprovação, e dá para desfazer.
+
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#subir"><img src="docs/imagens/exemplo-subir.webp" alt="Exemplo de Renomear para Subir: nome do fornecedor ao lado do nome com o ID do produto"></a>
+
+### Quanto tempo cada tarefa leva
+
+| Tarefa do exemplo | À mão (estimativa) | Com a ferramenta |
 |---|---:|---:|
-| Arrumar 150 descrições de até 300 caracteres | 1 h 40 min | menos de 0,1 s |
-| Achar as fotos de 38 códigos entre 1.045 arquivos | 8 min | menos de 0,1 s |
-| Ajustar 8 fotos: fundo, centro, tamanho e cor | 16 min | 24 s |
+| Ajustar 8 fotos: fundo, centro, tamanho e cor | 16 min | 22 s |
+| Corrigir 150 descrições de até 300 caracteres | 1 h 40 min | menos de 0,1 s |
+| Trocar o nome de 178 fotos pelo ID do produto | 24 min | menos de 0,1 s |
 
-O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as imagens desta página e muda conforme o computador; o site mede de novo a cada vez.
+O tempo à mão é uma estimativa. O da ferramenta foi medido ao gerar as imagens desta página e muda conforme o computador. No programa,
+a correção de descrições é feita em uma por vez; o exemplo aplica a mesma regra nas 150.
 
-## As ferramentas
-
-### Textos e planilhas
+## As outras oito
 
 | | O que faz | |
 |:---:|---|---|
 | <img src="midia/pecas/estante.webp" width="72" alt=""> | **Concat de Tamanhos**<br>Transforma colunas de medidas no texto pronto para o site. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#tamanhos) |
-| <img src="midia/pecas/sofa.webp" width="72" alt=""> | **Concat de Descrições**<br>Arruma a descrição que veio de qualquer jeito. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes) |
 | <img src="midia/pecas/vaso.webp" width="72" alt=""> | **Limpar Espaços**<br>Tira espaços e caracteres invisíveis das células. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#espacos) |
 | <img src="midia/pecas/luminaria.webp" width="72" alt=""> | **Configurador de Descrição**<br>Monta títulos curtos a partir de descrições longas. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#titulos) |
-
-### Fotos
-
-| | O que faz | |
-|:---:|---|---|
-| <img src="midia/pecas/poltrona.webp" width="72" alt=""> | **Fotos e Vistas**<br>Confere, organiza e ajusta as fotos dos produtos. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos) |
 | <img src="midia/pecas/cadeira.webp" width="72" alt=""> | **Renomear Imagens**<br>Troca o nome de centenas de fotos usando duas colunas. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#renomear) |
-| <img src="midia/pecas/cogumelo.webp" width="72" alt=""> | **Renomear para Subir**<br>Troca a referência do fornecedor pelo ID do site. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#subir) |
 | <img src="midia/pecas/pufe.webp" width="72" alt=""> | **Engordando Imagens**<br>Deixa cada imagem com o tamanho mínimo exigido. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#engordar) |
 | <img src="midia/pecas/mesa.webp" width="72" alt=""> | **Extraindo Fotos**<br>Separa só as fotos dos códigos de uma lista. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#extrair) |
 | <img src="midia/pecas/espelho.webp" width="72" alt=""> | **Separando por Final**<br>Pega todas as fotos que terminam com _01, _02… | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#final) |
-
-### Acompanhamento
-
-| | O que faz | |
-|:---:|---|---|
 | <img src="midia/pecas/comoda.webp" width="72" alt=""> | **Contabilizador**<br>Soma fichas e SKUs por dia, semana e categoria. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#contas) |
 
 <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html"><img src="docs/imagens/programa.webp" alt="Tela inicial do programa, com o menu das onze ferramentas"></a>
@@ -82,7 +85,7 @@ O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as ima
 - **Tudo roda no navegador.** Textos, planilhas e fotos são processados no próprio computador. Nada é enviado para um servidor.
 - **Mesmo resultado do programa original.** As regras foram reescritas de Python para JavaScript e comparadas com a versão original em testes automáticos.
 - **JavaScript puro.** Sem framework e sem etapa de build. Leitura e gravação de Excel, ZIP e JPG e o tratamento das fotos foram escritos no próprio projeto.
-- **3D feito em código.** Os móveis da apresentação são modelados em JavaScript com [three.js](https://threejs.org/) e animados com [GSAP](https://gsap.com/).
+- **3D feito em código.** Os móveis que aparecem no site são modelados em JavaScript com [three.js](https://threejs.org/) e animados com [GSAP](https://gsap.com/).
 
 A demonstração funciona melhor no Chrome e no Edge do computador, que conseguem gravar direto na pasta escolhida. Nos outros
 navegadores, quase todas as ferramentas de fotos entregam um ZIP; só a Renomear para Subir precisa de um dos dois.
@@ -100,4 +103,5 @@ navegadores, quase todas as ferramentas de fotos entregam um ZIP; só a Renomear
 
 ---
 
-<p align="center">Criado por <b>Luiz Guimarães</b> · <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/">guimaraesfilholuizeduardo-sudo.github.io/Westsup-web</a></p>
+<p align="center">Criado por <b>Luiz Eduardo Guimarães Filho</b><br>
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/">Site</a> · <a href="https://www.linkedin.com/in/luiz-eduardo-guimaraes-filho-a8502330a">LinkedIn</a> · <a href="mailto:guimaraesfilholuizeduardo@gmail.com">guimaraesfilholuizeduardo@gmail.com</a></p>
