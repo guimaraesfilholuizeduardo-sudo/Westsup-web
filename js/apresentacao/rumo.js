@@ -10,7 +10,7 @@ export function criarTrena(paradas, reduzido) {
   nav.setAttribute("aria-label", "Partes da página");
   const links = paradas.map((p, i) => {
     const li = cria("li"), b = cria("button"); b.type = "button"; b.append(cria("span", "", p.nome)); li.style.top = (i / (paradas.length - 1)) * 100 + "%";
-    b.addEventListener("click", () => scrollTo({ top: p.y(), behavior: reduzido ? "auto" : "smooth" }));
+    b.addEventListener("click", () => scrollTo({ top: ys[i], behavior: reduzido ? "auto" : "smooth" }));
     li.append(b); ol.append(li); return b;
   });
   aviso.setAttribute("aria-hidden", "true");
@@ -24,7 +24,10 @@ export function criarTrena(paradas, reduzido) {
     const novo = Math.min(n - 1, Math.floor(pos * (n - 1) + 0.65));
     if (novo !== atual) { links[atual]?.removeAttribute("aria-current"); links[novo].setAttribute("aria-current", "true"); aviso.textContent = paradas[novo].nome; atual = novo; }
   }
-  const medir = () => { const fim = document.documentElement.scrollHeight - innerHeight; ys = paradas.map((p) => Math.min(fim, Math.max(0, p.y()))); ys[ys.length - 1] = fim; mover(); };
+  const medir = () => { const fim = document.documentElement.scrollHeight - innerHeight; ys = paradas.map((p) => Math.min(fim, Math.max(0, p.y()))); ys[ys.length - 1] = fim;
+    // em tela alta, as últimas partes cabem juntas: cada parada fica um pouco antes da seguinte para não coincidirem
+    for (let i = ys.length - 2; i > 0; i--) ys[i] = Math.min(ys[i], Math.max(0, ys[i + 1] - 80));
+    mover(); };
   addEventListener("scroll", () => { mover(); nav.classList.add("andando"); clearTimeout(some); some = setTimeout(() => nav.classList.remove("andando"), 1500); }, { passive: true });
   medir();
   return { medir };

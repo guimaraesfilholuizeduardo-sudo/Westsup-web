@@ -1,7 +1,7 @@
 <h1 align="center">WESTSUP: Plataforma de Automação</h1>
 
-<p align="center"><b>Onze ferramentas para o dia a dia do cadastro de móveis e decoração.</b><br>
-Medidas, descrições, planilhas e fotos, no navegador.</p>
+<p align="center"><b>Ferramentas criadas para agilizar o cadastro de produtos.</b><br>
+Medidas, descrições, planilhas e fotos que antes eram tratadas à mão, item por item.</p>
 
 <p align="center">
   <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/botao-site.png" height="46" alt="Ver o site"></a>
@@ -10,7 +10,7 @@ Medidas, descrições, planilhas e fotos, no navegador.</p>
 </p>
 
 <p align="center">
-  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/passeio.gif" width="960" alt="Passeio pelo site: móveis em 3D se juntam numa pilha e cada um vira uma ferramenta do programa"></a>
+  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/inicio.webp" width="960" alt="Começo do site: uma descrição com os erros marcados em amarelo, ao lado da versão corrigida, e o tempo de fazer 200 à mão"></a>
 </p>
 
 ## O que é
@@ -19,7 +19,7 @@ O WESTSUP nasceu na rotina de cadastro da Westwing. Para um produto entrar no si
 dar nome a cada foto, conferir a cor e deixar o fundo branco. Feito à mão, item por item, isso atrasava tudo o que vinha depois.
 
 Fui resolvendo um ponto de cada vez, no meio do próprio trabalho: cada atraso virou uma ferramenta, até virar um programa só.
-Ele começou em Python, para computador, e depois foi reescrito em JavaScript para rodar no navegador.
+Ele foi criado em Python, com apoio de inteligência artificial no desenvolvimento, e depois foi reescrito em JavaScript para rodar no navegador.
 
 É um projeto independente. As ferramentas seguem as regras e os formatos usados ali; em outra empresa, o processo de
 cadastro pode ser bem diferente.
@@ -91,7 +91,7 @@ navegadores, quase todas as ferramentas de fotos entregam um ZIP; só a Renomear
 
 | Onde | O que tem |
 |---|---|
-| [`index.html`](index.html) e [`js/apresentacao/`](js/apresentacao) | A apresentação, com a cena 3D |
+| [`index.html`](index.html) e [`js/apresentacao/`](js/apresentacao) | A página inicial |
 | [`programa.html`](programa.html) e [`js/abas/`](js/abas) | O programa, uma pasta por ferramenta |
 | [`js/nucleo/`](js/nucleo) | O motor: Excel, ZIP, JPG, cores e fundo branco |
 | [`js/exemplos/`](js/exemplos) | Os exemplos prontos, com dados fictícios |

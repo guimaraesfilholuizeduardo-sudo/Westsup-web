@@ -37,7 +37,7 @@ async function caso(nome, ctx, args = GL) {
     if (pasta) await pg.screenshot({ path: `${pasta}/ap-${nome}-${p * 100}.png` });
   }
   // norte da rolagem: a tela volta a ficar reta quando para, e cada parada da trena leva ao lugar certo
-  const reta = () => pg.waitForFunction(() => { const v = document.querySelector(".palco").style.getPropertyValue("--arco"); return !v || parseFloat(v) === 0; }, null, { timeout: 12000 }).then(() => true, () => false);
+  const reta = () => pg.waitForFunction(() => { return !document.querySelector(".folha-escura").style.clipPath; }, null, { timeout: 12000 }).then(() => true, () => false);
   conferir(`${nome}: a tela fica reta quando a rolagem para`, await reta());
   const paradas = await pg.$$eval(".trena button", (l) => l.map((b) => b.textContent)); let certas = 0, erradas = "";
   for (let i = 0; i < paradas.length; i++) {
@@ -46,9 +46,16 @@ async function caso(nome, ctx, args = GL) {
     if (ok) certas++; else erradas += paradas[i] + " ";
     if (pasta) { await pg.waitForTimeout(1600); await reta(); await pg.screenshot({ path: `${pasta}/ap-${nome}-parada${i}.png` }); }
   }
-  conferir(`${nome}: as ${paradas.length} paradas da trena levam ao lugar`, certas === 7, erradas);
+  conferir(`${nome}: as ${paradas.length} paradas da trena levam ao lugar`, certas === 6, erradas);
   conferir(`${nome}: nada passa da largura da tela`, pior <= 0, String(pior));
-  await pg.locator(".saida [data-entrar]").click();
+  // o antes e depois do começo roda a regra de verdade e troca de texto
+  await pg.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await pg.waitForTimeout(900);
+  const ver = () => pg.evaluate(() => [document.querySelector(".suja pre").textContent, document.querySelector(".limpa pre").textContent, document.querySelector(".regra").textContent]);
+  const um = await ver(); await pg.locator(".outra").click(); const dois = await ver();
+  conferir(`${nome}: antes e depois funciona`, /<br>/.test(um[1]) && !/[•●✓►“]| {2,}/.test(um[1]) && / s$/.test(um[2]) && um[0] !== dois[0] && um[1] !== dois[1], um[2]);
+  conferir(`${nome}: 3 destaques e 8 na lista`, await pg.evaluate(() => document.querySelectorAll(".destaque").length === 3 && document.querySelectorAll(".item").length === 8));
+  await pg.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await pg.waitForTimeout(700);
+  await pg.locator(".topo [data-entrar]").click();
   if (pasta) { await pg.waitForTimeout(450); await pg.screenshot({ path: `${pasta}/ap-${nome}-passagem.png` }).catch(() => {}); }
   await pg.waitForURL(/programa\.html/, { timeout: 15000 });
   await pg.waitForSelector(".cartao"); await pg.waitForTimeout(1800);

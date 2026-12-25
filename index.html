@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; child-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f6f5fb">
-  <meta name="description" content="WESTSUP: onze ferramentas que nasceram na rotina de cadastro de móveis e decoração, para medidas, descrições, planilhas e fotos.">
+  <meta name="description" content="WESTSUP: onze ferramentas criadas para agilizar o cadastro de produtos. Medidas, descrições, planilhas e fotos, com exemplos que rodam no navegador.">
   <title>WESTSUP: Plataforma de Automação</title>
   <link rel="preload" href="css/fontes/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
@@ -15,75 +15,139 @@
   <script type="module" src="js/apresentacao/pagina.js"></script>
 </head>
 <body>
-  <a class="pular" href="#historia">Pular para o texto</a>
+  <a class="pular" href="#conteudo">Pular para o texto</a>
   <header class="topo">
     <a class="marca" href="#inicio" aria-label="WESTSUP, início">WESTSUP</a>
     <nav aria-label="Seções">
       <a href="#ferramentas">Ferramentas</a>
-      <a href="#por-dentro">Por dentro</a>
+      <a href="#como-foi-feito">Como foi feito</a>
+      <a href="#contato">Contato</a>
     </nav>
     <a class="botao" href="programa.html" data-entrar><span>Ver a demonstração</span></a>
   </header>
 
-  <main>
-    <section class="jornada" id="inicio">
-      <div class="palco">
-        <div class="quadro"><img class="cartaz" src="midia/cartaz.webp" width="1527" height="585" alt="Móveis e objetos de decoração em 3D"><canvas aria-hidden="true"></canvas></div>
+  <main id="conteudo">
+    <section class="abertura" id="inicio">
+      <h1>WESTSUP: Plataforma de Automação</h1>
+      <p class="resumo">Ferramentas criadas para agilizar o cadastro de produtos: medidas, descrições, planilhas e fotos que antes eram tratadas à mão, item por item.</p>
 
-        <div class="abertura">
-          <h1>WESTSUP: Plataforma de Automação</h1>
-          <div class="ao-lado">
-            <p>O WESTSUP reúne num lugar só as tarefas que mais tomavam tempo na rotina de cadastro da Westwing: medidas, descrições, planilhas e fotos.</p>
-          </div>
-          <div class="vao" aria-hidden="true"></div>
+      <div class="demo" aria-label="Antes e depois de uma descrição">
+        <figure class="folha suja">
+          <figcaption>Como a descrição chegava</figcaption>
+          <pre></pre>
+          <p class="legenda"><span class="sujo">Em amarelo</span> o que precisava ser corrigido à mão</p>
+        </figure>
+        <figure class="folha limpa">
+          <figcaption>Como ela sai da ferramenta</figcaption>
+          <pre aria-live="polite"></pre>
+          <p class="legenda">Tópicos no formato do site, em que &lt;br&gt; é a quebra de linha</p>
+        </figure>
+        <dl class="placar">
+          <div><dt>200 descrições à mão</dt><dd class="mao"></dd><dd class="nota-mao"></dd></div>
+          <div><dt>A mesma regra nas 200</dt><dd class="regra">–</dd><dd>Medido agora, neste navegador</dd></div>
+        </dl>
+        <div class="acoes">
+          <button class="botao claro outra" type="button">Outra descrição</button>
+          <a class="botao" href="programa.html#descricoes" data-entrar><span>Ver as 200</span></a>
         </div>
-
-        <div class="historia" id="historia">
-          <div class="fala">
-            <h2>Começou com um problema de operação.</h2>
-            <p>Para um produto entrar no site, era preciso juntar medidas, arrumar a descrição, dar nome a cada foto, conferir a cor e deixar o fundo branco.</p>
-            <p>Feito à mão, item por item, isso atrasava o processo. E o atraso de uma etapa segurava todas as outras.</p>
-          </div>
-          <div class="fala">
-            <h2>Cada atraso virou uma ferramenta.</h2>
-            <p>Fui resolvendo um ponto de cada vez, no meio do próprio trabalho.</p>
-            <p>Uma ferramenta para as medidas. Outra para as descrições. Outra para as fotos. Quando uma parte destravava, vinha a próxima.</p>
-          </div>
-          <div class="fala">
-            <h2>Tudo reunido em um só programa.</h2>
-            <p>São onze ferramentas, cada uma com uma explicação curta e um exemplo para ver como funciona.</p>
-            <a class="botao grande" href="programa.html" data-entrar><span>Ver a demonstração</span></a>
-          </div>
-        </div>
-        <div class="bolo" aria-hidden="true"></div>
-        <ol class="catalogo" aria-label="As ferramentas do WESTSUP"></ol>
-        <p class="dica" aria-hidden="true">Role para ver a história</p>
       </div>
+      <p class="aviso">Textos fictícios. No programa, a correção é feita em uma descrição por vez.</p>
     </section>
 
-    <section class="ferramentas" id="ferramentas">
+    <section class="origem" id="origem">
+      <div class="texto">
+        <h2>Começou com um problema de operação.</h2>
+        <p>Na rotina de cadastro da Westwing, para um produto entrar no site era preciso juntar medidas, arrumar a descrição, dar nome a cada foto, conferir a cor e deixar o fundo branco.</p>
+        <p>Feito à mão, item por item, isso atrasava o processo, e o atraso de uma etapa segurava todas as outras.</p>
+        <p>Fui resolvendo um ponto de cada vez, no meio do próprio trabalho. Cada atraso virou uma ferramenta, e hoje são onze num programa só.</p>
+      </div>
+      <div class="quadro"><img src="midia/cartaz.webp" width="1527" height="585" alt="Móveis e objetos de decoração em 3D" loading="lazy"><canvas aria-hidden="true"></canvas></div>
+    </section>
+
+    <section class="destaques" id="ferramentas">
+      <h2>Três ferramentas em destaque</h2>
+      <article class="destaque fotos">
+        <div class="texto">
+          <h3>Fotos e Vistas</h3>
+          <p>As fotos chegavam com fundo colorido, em tamanhos diferentes e com o produto fora do centro. Na mesma ferramenta, elas passam por quatro ajustes:</p>
+          <ul class="etapas">
+            <li>O produto é recortado e o fundo fica branco</li>
+            <li>O produto vai para o centro do quadro</li>
+            <li>Todas saem no mesmo tamanho, 928&nbsp;×&nbsp;1152&nbsp;px</li>
+            <li>A cor é conferida com a que está na planilha</li>
+          </ul>
+          <p class="conta" data-conta="Fotos e Vistas"></p>
+          <a class="botao" href="programa.html#fotos" data-entrar><span>Ver o exemplo rodando</span></a>
+        </div>
+        <div class="provas">
+          <b>Antes</b>
+          <img src="midia/destaques/sofa-antes.webp" width="600" height="480" alt="Sofá verde fora do centro, em fundo rosado" loading="lazy">
+          <img src="midia/destaques/luminaria-antes.webp" width="600" height="480" alt="Luminária lilás fora do centro, em fundo amarelo" loading="lazy">
+          <img src="midia/destaques/poltrona-antes.webp" width="600" height="480" alt="Poltrona clara fora do centro, em fundo azul" loading="lazy">
+          <b>Depois</b>
+          <img src="midia/destaques/sofa-depois.webp" width="520" height="645" alt="O mesmo sofá, centralizado em fundo branco" loading="lazy">
+          <img src="midia/destaques/luminaria-depois.webp" width="520" height="645" alt="A mesma luminária, centralizada em fundo branco" loading="lazy">
+          <img src="midia/destaques/poltrona-depois.webp" width="520" height="645" alt="A mesma poltrona, centralizada em fundo branco" loading="lazy">
+        </div>
+      </article>
+      <article class="destaque">
+        <h3>Concat de Descrições</h3>
+        <p>É a ferramenta do exemplo no começo da página. Ela encontra e corrige o que vinha fora do padrão:</p>
+        <ul class="correcoes">
+          <li><span>•&nbsp; ✓&nbsp; ►</span> marcadores diferentes em cada texto</li>
+          <li><span>madeira␣␣maciça</span> espaços sobrando e caracteres invisíveis</li>
+          <li><span>“Lina” ;</span> aspas e pontuação fora do lugar</li>
+          <li><span>↵</span> linhas quebradas no meio da célula</li>
+        </ul>
+        <p class="conta" data-conta="Concat de Descrições"></p>
+        <a class="botao" href="programa.html#descricoes" data-entrar><span>Ver o exemplo rodando</span></a>
+      </article>
+      <article class="destaque">
+        <h3>Renomear para Subir</h3>
+        <p>Para subir as fotos, o nome precisava ter o ID do produto. A ferramenta acha a referência dentro do nome e faz a troca. O que gera dúvida espera aprovação, e dá para desfazer.</p>
+        <table class="nomes">
+          <thead><tr><th scope="col">Nome do fornecedor</th><th scope="col">Nome para o site</th></tr></thead>
+          <tbody>
+            <tr><td><mark>28116</mark> HNV.PR (1).jpg</td><td><mark>540021</mark>_01.jpg</td></tr>
+            <tr><td><mark>28116</mark> HNV.PR (2).jpg</td><td><mark>540021</mark>_02.jpg</td></tr>
+          </tbody>
+        </table>
+        <p class="conta" data-conta="Renomear para Subir"></p>
+        <a class="botao" href="programa.html#subir" data-entrar><span>Ver o exemplo rodando</span></a>
+      </article>
+    </section>
+
+    <section class="ferramentas" id="outras">
       <div class="cabeca">
-        <h2>O que cada ferramenta resolve</h2>
-        <p>O antes e o depois de cada tarefa. Os exemplos são fictícios e os tempos na mão são estimativas.</p>
+        <h2>As outras oito</h2>
+        <p>Cada uma com o antes e o depois. Os exemplos são fictícios e os tempos à mão são estimativas.</p>
       </div>
       <div class="lista"></div>
     </section>
 
-    <section class="por-dentro" id="por-dentro">
+    <section class="por-dentro" id="como-foi-feito">
       <div class="folha-escura">
-        <h2>Como funciona por dentro.</h2>
+        <h2>Como foi feito</h2>
         <dl>
-          <div><dt>Feito para aquela rotina</dt><dd>As ferramentas nasceram para ajudar no dia a dia e seguem as regras e os formatos usados ali. Em outra empresa, o processo de cadastro pode ser bem diferente.</dd></div>
-          <div><dt>Mesmo resultado do original</dt><dd>O WESTSUP nasceu em Python. Para rodar aqui, cada regra foi reescrita em JavaScript e comparada com a original em testes automáticos.</dd></div>
-          <div><dt>Tudo roda no navegador</dt><dd>Textos, planilhas e fotos dos testes são processados no próprio computador. Nada é enviado para um servidor.</dd></div>
+          <div><dt>Da rotina para o código</dt><dd>As ideias e as regras vieram do dia a dia do cadastro. O programa foi criado em Python, com apoio de inteligência artificial no desenvolvimento.</dd></div>
+          <div><dt>Do computador para o navegador</dt><dd>Depois, cada regra foi reescrita em JavaScript e comparada com a original em testes automáticos, para dar o mesmo resultado.</dd></div>
+          <div><dt>Arquivos no próprio computador</dt><dd>Textos, planilhas e fotos são processados no navegador. Nada é enviado para um servidor.</dd></div>
+          <div><dt>Feito para aquele contexto</dt><dd>As ferramentas seguem as regras e os formatos usados ali. Em outra empresa, o processo de cadastro pode ser bem diferente.</dd></div>
         </dl>
+        <a class="botao claro" href="https://github.com/guimaraesfilholuizeduardo-sudo/Westsup-web">Ver o código no GitHub</a>
       </div>
     </section>
 
-    <section class="saida">
-      <h2>Conheça as ferramentas em detalhe.</h2>
-      <a class="botao grande" href="programa.html" data-entrar><span>Ver a demonstração</span></a>
-      <img src="midia/poltrona.webp" width="900" height="900" alt="" loading="lazy">
+    <section class="contato" id="contato">
+      <div>
+        <h2>Luiz Eduardo Guimarães Filho</h2>
+        <p>Cadastro e análise de dados, operações e automação de processos.</p>
+      </div>
+      <ul>
+        <li><a href="https://www.linkedin.com/in/luiz-eduardo-guimaraes-filho-a8502330a"><b>LinkedIn</b><span>luiz-eduardo-guimaraes-filho</span></a></li>
+        <li><a href="https://github.com/guimaraesfilholuizeduardo-sudo"><b>GitHub</b><span>guimaraesfilholuizeduardo-sudo</span></a></li>
+        <li><a href="mailto:guimaraesfilholuizeduardo@gmail.com"><b>E-mail</b><span>guimaraesfilholuizeduardo@gmail.com</span></a></li>
+      </ul>
     </section>
   </main>
 
