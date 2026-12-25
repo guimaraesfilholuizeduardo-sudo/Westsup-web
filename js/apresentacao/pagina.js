@@ -67,7 +67,7 @@ let cena = null;
 const secao = (s, folga = 0) => () => $(s).getBoundingClientRect().top + scrollY + folga;
 const trena = criarTrena([
   { nome: "Início", y: () => 0 }, { nome: "A origem", y: secao(".origem") }, { nome: "Destaques", y: secao(".destaques") },
-  { nome: "As outras oito", y: secao(".ferramentas") }, { nome: "Como foi feito", y: secao(".por-dentro", -70) }, { nome: "Contato", y: () => document.documentElement.scrollHeight },
+  { nome: "As outras oito", y: secao(".ferramentas") }, { nome: "Como foi feito", y: secao(".por-dentro", -70) },
 ], reduzido);
 const itens = $$(".item", lista), folha = $(".folha-escura");
 let tops = [];
