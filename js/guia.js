@@ -64,7 +64,7 @@ export const GUIA = {
   "Fotos e Vistas": {
     id: "fotos", peca: "poltrona", frase: "Confere, organiza e ajusta as fotos dos produtos.",
     resolve: "Reúne o trabalho com fotos: conferir se a cor bate com a planilha, pôr as vistas em ordem, enquadrar o produto e deixar o fundo branco.",
-    passos: ["Conferência automática: compara a cor de cada foto com a planilha e mostra o que não bate.", "Vitrine: põe todas as fotos lado a lado e exporta um Excel com as imagens.", "Renomeando e Separando vistas: ordena as fotos de cada código ou divide entre duas pastas.", "Ajustando Stills e Ajustando vistas: deixa tamanho e enquadramento iguais, com fundo branco nos Stills."],
+    passos: ["Conferência automática: compara a cor de cada foto com a planilha e mostra o que não bate.", "Vitrine: põe todas as fotos lado a lado e exporta um Excel com as imagens.", "Renomeando e Separando vistas: ordena as fotos de cada código ou divide entre duas pastas.", "Ajustando Stills e Ajustando vistas: deixa tamanho e enquadramento iguais, com fundo branco nos Stills. Um editor manual apaga o que sobrar do fundo."],
     antes: ["Foto torta no quadro, com fundo colorido"], depois: ["Produto no centro, fundo branco, 928 x 1152 px"],
     item: ["foto", "fotos"], seg: 120,                    // recorte, centralização e exportação num editor de imagem: cerca de 2 min
     subs: [
@@ -81,8 +81,8 @@ export const GUIA = {
         resolve: "Quando uma parte das fotos ia para um lugar e o resto para outro, a separação era uma por uma. Aqui cada foto é marcada com A ou B, e tudo vai de uma vez. Os nomes não mudam.",
         passos: ["Escolher as pastas das fotos e as duas pastas de destino, A e B.", "Carregar as fotos e marcar A, B ou desconsiderar em cada uma.", "Restantes → A e Restantes → B marcam de uma vez o que sobrou.", "O botão Enviar fotos copia para as pastas. Também dá para mover e para desfazer."] },
       { frase: "Ajustando Stills: centraliza o produto e deixa o fundo branco.", ex: "stills",
-        resolve: "Still é a foto do produto sozinho. A ferramenta acha o produto, troca o fundo por branco e coloca todos no mesmo tamanho e na mesma posição do quadro.",
-        passos: ["As fotos entram arrastadas, coladas com Ctrl+V ou pela pasta.", "Definir o tamanho final e marcar Deixar o fundo da foto branco, quando ele é colorido.", "Um clique na foto mostra o antes e depois e permite corrigir o recorte.", "O botão Gerar fotos prontas salva tudo. As originais não mudam."] },
+        resolve: "Still é a foto do produto sozinho. A ferramenta acha o produto, troca o fundo por branco e coloca todos no mesmo tamanho e na mesma posição do quadro. O que o recorte automático não pegar é corrigido à mão, num editor próprio.",
+        passos: ["As fotos entram arrastadas, coladas com Ctrl+V ou pela pasta.", "Definir o tamanho final e marcar Deixar o fundo da foto branco, quando ele é colorido.", "Se sobrar um pedaço do fundo, dois cliques na foto abrem um editor manual. Nele, dá para apagar com pincel, varinha ou laço, ou trazer de volta o que foi apagado demais.", "O botão Gerar fotos prontas salva tudo. As originais não mudam."] },
       { frase: "Ajustando vistas: tira as bordas e faz a foto ocupar o quadro inteiro.", ex: "vistas_ajustar", seg: 60,   // cortar, enquadrar e exportar num editor de imagem, sem recorte de fundo: cerca de 1 min
         resolve: "Vista é a foto de detalhe ou de ambiente. Muitas vinham com faixas lisas em volta e em tamanhos diferentes. A ferramenta tira as faixas e enquadra todas em 1080 x 1350.",
         passos: ["As fotos entram arrastadas, coladas com Ctrl+V ou pela pasta.", "Definir o tamanho final, quanto aproximar e a posição do corte.", "Um clique na foto mostra o resultado e permite mover o corte ou girar só aquela.", "O botão Gerar fotos prontas salva tudo. As originais não mudam."] },

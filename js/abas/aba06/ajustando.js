@@ -16,7 +16,7 @@ import { identificar, float_py } from "../aba09/logica.js";
 import { ENQUADRAR_PADRAO, FORMATOS, cor_rgb } from "./logica_enquadrar.js";
 import { VISTAS_PADRAO } from "./logica_ajustar_vistas.js";
 import { FUNDO_SENS_PADRAO } from "./logica_fundo_branco.js";
-import { EditorFundo } from "./editor_fundo.js";
+import { EditorFundo, textoFundoLongo } from "./editor_fundo.js";
 
 const msgErro = (e) => e?.message || String(e);
 const splitBase = (nome) => { const k = nome.lastIndexOf("."); return k > 0 ? nome.slice(0, k) : nome; };
@@ -660,19 +660,6 @@ export function montarAjustando(f, modo) {
     if (est.status === "erro") return ["✕ Erro", "var(--erro)"];
     if (est.revisada) return ["✓ Conferida", "var(--destaque)"];
     return { ok: ["✓ OK", "var(--ok)"], verificar: ["⚠ Conferir", "var(--alerta)"], falhou: ["✕ Não separou", "var(--erro)"] }[est.status] || ["", ""];
-  }
-
-  /** Frase que explica a situação da foto (embaixo da prévia). */
-  function textoFundoLongo(est, editor = false) {
-    const dica = editor ? "" : "  Clique duas vezes na foto da lista para conferir e corrigir.";
-    if (!est) return ["Analisando a foto…", "var(--suave)"];
-    const motivo = est.motivo || "";
-    if (est.pular) return ["— Esta foto fica com o fundo original (você escolheu)." + dica, "var(--suave)"];
-    if (est.status === "erro") return [`✕ ${motivo.slice(0, 1).toUpperCase()}${motivo.slice(1)}.`, "var(--erro)"];
-    if (est.revisada) return ["✓ Conferida por você: o fundo vai ser trocado com esta seleção." + (editor ? "" : "  Clique duas vezes para mexer de novo."), "var(--destaque)"];
-    if (est.status === "ok") return ["✓ Produto e fundo separados sem problemas.", "var(--ok)"];
-    if (est.status === "verificar") return [`⚠ Confira: ${motivo}.` + dica, "var(--alerta)"];
-    return [`✕ Não consegui separar (${motivo}). Fica com o fundo original, a não ser que você corrija a seleção.` + dica, "var(--erro)"];
   }
 
   function atualizarLinhaFundo(it) {

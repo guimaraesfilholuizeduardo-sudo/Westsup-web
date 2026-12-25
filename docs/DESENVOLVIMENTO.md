@@ -17,7 +17,7 @@ programa.html, css/tema.css  o programa (menu lateral, Início, guias)
 js/app.js, js/registro.js    janela principal e lista de módulos
 js/exemplos/                 exemplos prontos de cada aba: dados fictícios, ferramenta de verdade, tempo medido
 js/vendor/                   three.js e GSAP guardados no próprio site (licenças no começo dos arquivos)
-midia/                       retratos dos móveis e fotos fictícias dos exemplos (feitos por testes/navegador/catalogo.html)
+midia/                       retratos dos móveis (feitos por testes/navegador/catalogo.html) e, em exemplos/, fotos reais em domínio público (origem em FONTES.md; lista em js/exemplos/acervo.js)
 js/nucleo/                   regras compartilhadas (Excel, texto, compatibilidade com o Python)
 js/ui/                       componentes de tela (caixa estilo Excel, diálogos, sub-abas)
 js/abas/abaNN/logica.js      regras da aba (tradução fiel do logica.py)

@@ -25,7 +25,8 @@ Ele foi criado em Python, com apoio de inteligência artificial no desenvolvimen
 cadastro pode ser bem diferente.
 
 O código está aberto para leitura, e cada ferramenta tem um exemplo pronto no
-[site](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/). Todos os produtos, códigos e fotos que aparecem nos exemplos são fictícios.
+[site](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/). Os produtos, códigos e textos dos exemplos são fictícios.
+As fotos são reais, do acervo em domínio público do Cooper Hewitt, Smithsonian Design Museum ([origem de cada uma](midia/exemplos/FONTES.md)).
 
 ## Três ferramentas em destaque
 
@@ -34,7 +35,12 @@ O código está aberto para leitura, e cada ferramenta tem um exemplo pronto no
 As fotos chegavam com fundo colorido, em tamanhos diferentes e com o produto fora do centro. A ferramenta recorta o produto, deixa o fundo
 branco, centraliza, põe todas em 928 × 1152 px e confere a cor com a da planilha. Quando a cor não bate, ela avisa.
 
-<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos"><img src="docs/imagens/exemplo-fotos.webp" alt="Exemplo de Fotos e Vistas: fotos com fundo colorido ao lado das fotos prontas com fundo branco"></a>
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos"><img src="docs/imagens/exemplo-fotos.webp" alt="Exemplo de Fotos e Vistas: fotos com fundo cinza ao lado das fotos prontas com fundo branco"></a>
+
+Quando o recorte automático deixa um pedaço do fundo, um editor manual resolve: dá para apagar com pincel, varinha ou laço e trazer de volta
+o que foi apagado demais.
+
+<a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos"><img src="docs/imagens/editor-manual.webp" alt="Editor manual de fundo: o pincel apaga o pedaço que o recorte automático deixou ao lado de uma cômoda"></a>
 
 ### Concat de Descrições
 
@@ -58,9 +64,9 @@ O que gera dúvida espera aprovação, e dá para desfazer.
 
 | Tarefa do exemplo | À mão (estimativa) | Com a ferramenta |
 |---|---:|---:|
-| Ajustar 8 fotos: fundo, centro, tamanho e cor | 16 min | 22 s |
+| Ajustar 12 fotos: fundo, centro, tamanho e cor | 24 min | 16 s |
 | Corrigir 150 descrições de até 300 caracteres | 1 h 40 min | menos de 0,1 s |
-| Trocar o nome de 178 fotos pelo ID do produto | 24 min | menos de 0,1 s |
+| Trocar o nome de 92 fotos pelo ID do produto | 12 min | menos de 0,1 s |
 
 O tempo à mão é uma estimativa. O da ferramenta foi medido ao gerar as imagens desta página e muda conforme o computador. No programa,
 a correção de descrições é feita em uma por vez; o exemplo aplica a mesma regra nas 150.
