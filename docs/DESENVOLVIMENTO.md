@@ -73,9 +73,14 @@ PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
 PW=... node testes/navegador/apresentacao.mjs [pasta]     # vários tamanhos de tela, passagem, voltar, sem animação, sem WebGL
 PW=... node testes/navegador/exemplos.mjs [pasta] [cel]   # roda o exemplo pronto das 11 ferramentas (SO=fotos,contas limita)
 PW=... node testes/navegador/editor_demo.mjs             # a demonstração do editor manual, com o mouse mexendo, clicando e saindo da janela
+PW=... node testes/navegador/recorte_fotos.mjs           # o recorte em fotos reais: fundo por dentro do móvel sai, produto fica
 ```
 
 ### Aba 06 (Fotos e Vistas)
+
+Com "Limpar vãos" ligado, o site recorta mais do que o programa em Python: tira também o fundo que aparece por dentro do
+móvel (`_vaos_lisos` e `_aparar_fundo` em `fundo_preciso.js`). Os testes de paridade desligam essa parte com
+`ALEM_DO_PYTHON.vaos = false`. Limites: sombra forte no chão, entre as pernas, e foto sem fundo em volta do produto.
 
 ```
 python3 testes/paridade/aba06_jpeg_python.py /tmp/jt && node testes/paridade/aba06_jpeg.mjs /tmp/jt

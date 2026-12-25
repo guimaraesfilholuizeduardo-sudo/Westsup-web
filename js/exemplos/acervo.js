@@ -28,7 +28,7 @@ export const CONFERIR = [
 
 /** Ajustando Stills: [foto, cor na planilha]. O Verde está errado de propósito. */
 export const STILLS = [
-  ["POL-0909_1.jpg", "Azul"], ["CAD-1020_1.jpg", "Madeira"], ["CAD-1034_1.jpg", "Verde"], ["CAD-1047_1.jpg", "Branco"], ["CAD-1105_1.jpg", "Grafite"], ["POL-0921_1.jpg", "Grafite"],
+  ["POL-0909_1.jpg", "Azul"], ["CAD-1236_1.jpg", "Marrom"], ["CAD-1220_1.jpg", "Verde"], ["CAD-1047_1.jpg", "Branco"], ["CAD-1105_1.jpg", "Grafite"], ["ESC-2216_1.jpg", "Marrom"],
   ["CAD-1118_1.jpg", "Marrom"], ["COM-1801_1.jpg", "Marrom"], ["COM-1815_1.jpg", "Caramelo"], ["VAS-0415_1.jpg", "Azul"], ["POL-0936_1.jpg", "Madeira"], ["VAS-0422_1.jpg", "Azul-marinho"],
 ];
 
