@@ -1,4 +1,4 @@
-<h1 align="center">WESTSUP</h1>
+<h1 align="center">WESTSUP: Plataforma de Automação</h1>
 
 <p align="center"><b>Onze ferramentas para o dia a dia do cadastro de móveis e decoração.</b><br>
 Medidas, descrições, planilhas e fotos, no navegador.</p>
