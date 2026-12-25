@@ -1,12 +1,12 @@
 <h1 align="center">WESTSUP</h1>
 
-<p align="center"><b>Onze ferramentas que tiram do caminho o que atrasa o cadastro de móveis e decoração.</b><br>
-Descrições, medidas, planilhas e fotos, direto no navegador.</p>
+<p align="center"><b>O programa que criei para destravar a minha rotina de cadastro de móveis e decoração.</b><br>
+Um portfólio: o problema, o que eu fiz e como funciona.</p>
 
 <p align="center">
-  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/botao-site.png" height="46" alt="Abrir o site"></a>
+  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/botao-site.png" height="46" alt="Ver o site"></a>
   &nbsp;
-  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html"><img src="docs/imagens/botao-programa.png" height="46" alt="Ir direto para o programa"></a>
+  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html"><img src="docs/imagens/botao-programa.png" height="46" alt="Ver a demonstração"></a>
 </p>
 
 <p align="center">
@@ -15,19 +15,22 @@ Descrições, medidas, planilhas e fotos, direto no navegador.</p>
 
 ## O que é
 
-Para um produto entrar num site de móveis, alguém precisa juntar medidas, arrumar a descrição, dar nome a cada foto,
-conferir a cor e deixar o fundo branco. Feito à mão, item por item, isso atrasa tudo o que vem depois.
+Eu trabalhava no cadastro da Westwing. Para um produto entrar no site, era preciso juntar medidas, arrumar a descrição,
+dar nome a cada foto, conferir a cor e deixar o fundo branco. Feito à mão, item por item, isso atrasava tudo o que vinha depois.
 
-O WESTSUP nasceu dentro dessa rotina, para resolver problemas reais da operação. Cada atraso virou uma ferramenta, uma
-de cada vez, até tudo ficar no mesmo lugar. Começou como um programa em Python para computador e hoje é este site, que
-abre sem instalar nada.
+Em vez de aceitar a fila, fui me virando: cada atraso virou uma ferramenta, uma de cada vez, até virar um programa só.
+Ele começou em Python, para computador, e depois foi reescrito em JavaScript para rodar no navegador.
 
-**Este repositório é a vitrine do projeto:** dá para ler o código, ver como foi feito e testar tudo no
+**Este repositório é um portfólio, não a divulgação de um produto.** O WESTSUP é um trabalho próprio, não é um projeto
+oficial da Westwing. As ferramentas seguem as regras e os formatos do ambiente em que eu trabalhava: funcionam bem ali,
+mas não servem para toda área de cadastro de toda empresa.
+
+O código está aberto para leitura e tudo pode ser visto funcionando no
 [site](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/). Todos os produtos, códigos e fotos que aparecem nos exemplos são fictícios.
 
-## Veja funcionando
+## Como funcionou
 
-Cada ferramenta tem um exemplo pronto: você clica, ela roda de verdade na sua frente e mostra o que mudou.
+Cada ferramenta tem um exemplo que roda de verdade no site e mostra o que mudou.
 
 **200 descrições bagunçadas, arrumadas de uma vez.** Os erros aparecem marcados de um lado e o texto pronto do outro.
 
@@ -43,13 +46,13 @@ Cada ferramenta tem um exemplo pronto: você clica, ela roda de verdade na sua f
 | Achar as fotos de 38 códigos entre 1.045 arquivos | 8 min | menos de 0,1 s |
 | Ajustar 8 fotos: fundo, centro, tamanho e cor | 16 min | 24 s |
 
-O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as imagens desta página e muda conforme o computador; o site mede de novo no seu.
+O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as imagens desta página e muda conforme o computador; o site mede de novo a cada vez.
 
 ## As ferramentas
 
 ### Textos e planilhas
 
-| | O que faz | |
+| | O que resolveu | |
 |:---:|---|---|
 | <img src="midia/pecas/estante.webp" width="72" alt=""> | **Concat de Tamanhos**<br>Transforma colunas de medidas no texto pronto para o site. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#tamanhos) |
 | <img src="midia/pecas/sofa.webp" width="72" alt=""> | **Concat de Descrições**<br>Arruma a descrição que veio de qualquer jeito. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes) |
@@ -58,18 +61,18 @@ O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as ima
 
 ### Fotos
 
-| | O que faz | |
+| | O que resolveu | |
 |:---:|---|---|
 | <img src="midia/pecas/poltrona.webp" width="72" alt=""> | **Fotos e Vistas**<br>Confere, organiza e ajusta as fotos dos produtos. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#fotos) |
 | <img src="midia/pecas/cadeira.webp" width="72" alt=""> | **Renomear Imagens**<br>Troca o nome de centenas de fotos usando duas colunas. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#renomear) |
 | <img src="midia/pecas/cogumelo.webp" width="72" alt=""> | **Renomear para Subir**<br>Troca a referência do fornecedor pelo ID do site. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#subir) |
 | <img src="midia/pecas/pufe.webp" width="72" alt=""> | **Engordando Imagens**<br>Deixa cada imagem com o tamanho mínimo exigido. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#engordar) |
-| <img src="midia/pecas/mesa.webp" width="72" alt=""> | **Extraindo Fotos**<br>Separa só as fotos dos códigos que você colar. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#extrair) |
+| <img src="midia/pecas/mesa.webp" width="72" alt=""> | **Extraindo Fotos**<br>Separa só as fotos dos códigos de uma lista. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#extrair) |
 | <img src="midia/pecas/espelho.webp" width="72" alt=""> | **Separando por Final**<br>Pega todas as fotos que terminam com _01, _02… | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#final) |
 
 ### Acompanhamento
 
-| | O que faz | |
+| | O que resolveu | |
 |:---:|---|---|
 | <img src="midia/pecas/comoda.webp" width="72" alt=""> | **Contabilizador**<br>Soma fichas e SKUs por dia, semana e categoria. | [ver exemplo](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#contas) |
 
@@ -77,12 +80,12 @@ O tempo na mão é uma estimativa. O tempo do WESTSUP foi medido ao gerar as ima
 
 ## Como foi feito
 
-- **Seus arquivos ficam com você.** Textos, planilhas e fotos são processados no próprio navegador. Nada é enviado para um servidor.
+- **Tudo roda no navegador.** Textos, planilhas e fotos são processados no próprio computador. Nada é enviado para um servidor.
 - **Mesmo resultado do programa original.** As regras foram reescritas de Python para JavaScript e comparadas com a versão original em testes automáticos.
 - **JavaScript puro.** Sem framework e sem etapa de build. Leitura e gravação de Excel, ZIP e JPG e o tratamento das fotos foram escritos no próprio projeto.
 - **3D feito em código.** Os móveis da apresentação são modelados em JavaScript com [three.js](https://threejs.org/) e animados com [GSAP](https://gsap.com/).
 
-Funciona melhor no Chrome e no Edge do computador, que conseguem gravar direto na pasta escolhida. Nos outros
+A demonstração funciona melhor no Chrome e no Edge do computador, que conseguem gravar direto na pasta escolhida. Nos outros
 navegadores, quase todas as ferramentas de fotos entregam um ZIP; só a Renomear para Subir precisa de um dos dois.
 
 ## Por dentro do repositório

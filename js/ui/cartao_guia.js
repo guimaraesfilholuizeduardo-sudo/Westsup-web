@@ -1,4 +1,4 @@
-// Faixa no alto de cada aba: o que ela faz, como usar e o exemplo pronto. O texto vem de guia.js.
+// Faixa no alto de cada aba: o que ela resolveu, como funciona e o exemplo pronto. O texto vem de guia.js.
 // Quando a ferramenta tem subabas, texto, passos e exemplo mudam junto com elas. As versões ficam uma em cima da outra e só
 // uma aparece: assim o quadro tem sempre a altura da maior, e os botões das subabas não saem do lugar na troca.
 import { el, botao } from "./dom.js";
@@ -21,14 +21,14 @@ export function cartaoDoGuia(nome, tela, verExemplo = false) {
   trocar(0);
   tela.addEventListener("subaba", (e) => trocar(e.detail));
 
-  const btComo = botao("Como usar", () => {
+  const btComo = botao("Como funciona", () => {
     passos.hidden = !passos.hidden;
     btComo.setAttribute("aria-expanded", String(!passos.hidden));
-    btComo.textContent = passos.hidden ? "Como usar" : "Esconder os passos";
+    btComo.textContent = passos.hidden ? "Como funciona" : "Esconder os passos";
   });
   btComo.setAttribute("aria-expanded", "false");
   btComo.setAttribute("aria-controls", idPassos);
-  const btExemplo = botao("Ver com um exemplo", () => abrir(g.subs?.[atual]), "exemplo-pronto");
+  const btExemplo = botao("Ver o exemplo rodando", () => abrir(g.subs?.[atual]), "exemplo-pronto");
   async function abrir(sub) {
     btExemplo.disabled = true;
     try { (await import("../exemplos/janela.js")).abrirExemplo(nome, tela, sub); }
