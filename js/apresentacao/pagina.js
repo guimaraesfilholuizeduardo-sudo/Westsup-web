@@ -63,7 +63,7 @@ const jornadaEm = (p, semCena) => { const j = $(".jornada"); return cena ? j.off
 const secao = (s) => () => $(s).offsetTop;
 const [f1, f2, f3] = $$(".fala");
 const trena = criarTrena([
-  { nome: "Início", y: () => 0 }, { nome: "O problema", y: () => jornadaEm(0.24, f1) }, { nome: "O que eu fiz", y: () => jornadaEm(0.62, f2) }, { nome: "O programa", y: () => jornadaEm(0.95, f3) },
+  { nome: "Início", y: () => 0 }, { nome: "O problema", y: () => jornadaEm(0.24, f1) }, { nome: "A solução", y: () => jornadaEm(0.62, f2) }, { nome: "O programa", y: () => jornadaEm(0.95, f3) },
   { nome: "Cada ferramenta", y: secao(".ferramentas") }, { nome: "Por dentro", y: () => $(".por-dentro").offsetTop - 40 }, { nome: "Demonstração", y: () => document.documentElement.scrollHeight },
 ], reduzido);
 let curvarPalco = () => {};
