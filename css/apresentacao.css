@@ -30,6 +30,12 @@ a { color: inherit; }
 .abertura h1 { font-size: clamp(2.3rem, min(5vw, 9vh), 5.6rem); }
 .resumo { max-width: 74ch; margin-top: .9em; font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.42; color: var(--tinta-suave); }
 .demo { margin-top: clamp(20px, 3.4vh, 36px); background: var(--lilas); border-radius: 28px; padding: clamp(12px, 1.4vw, 22px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.1vw, 18px); }
+.formato { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px clamp(20px, 3vw, 52px); padding: 4px clamp(4px, .8vw, 12px) 6px; }
+.formato strong { display: block; font-weight: 500; font-size: 1.15rem; letter-spacing: -.01em; color: var(--tinta); margin-bottom: .25em; }
+.formato p, .formato li { font-size: 1rem; line-height: 1.42; color: #35465a; }
+.formato ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px clamp(16px, 2vw, 32px); }
+.formato li { padding-left: 1.1em; position: relative; }
+.formato li::before { content: "-"; position: absolute; left: .2em; color: var(--garrafa); font-weight: 600; }
 .folha { margin: 0; border-radius: 16px; padding: clamp(16px, 1.7vw, 26px); display: flex; flex-direction: column; min-width: 0; background: #fff; }
 .folha.suja { background: rgb(255 255 255 / .55); }
 .folha figcaption { font-weight: 500; font-size: 1.15rem; letter-spacing: -.01em; margin-bottom: .8em; }
@@ -37,12 +43,12 @@ a { color: inherit; }
 .folha .linha { display: block; }
 .folha .legenda { margin-top: 1em; font-size: .95rem; color: var(--tinta-suave); }
 .sujo, .nomes mark { background: var(--manteiga); color: inherit; border-radius: 4px; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.placar { grid-column: 1 / -1; display: flex; gap: clamp(28px, 5vw, 90px); padding: 8px clamp(4px, .8vw, 12px) 4px; grid-row: 2; }
+.placar { grid-column: 1 / -1; display: flex; gap: clamp(28px, 5vw, 90px); padding: 8px clamp(4px, .8vw, 12px) 4px; grid-row: 3; }
 .placar dt { font-weight: 500; }
 .placar dd { font-size: .95rem; color: #3d4f63; }
 .placar dt + dd { font-size: clamp(1.7rem, 2.7vw, 2.7rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.12; color: var(--tinta); white-space: nowrap; }
 .placar .regra { color: var(--garrafa); }
-.acoes { grid-column: 1 / -1; grid-row: 2; justify-self: end; align-self: center; display: flex; gap: 10px; }
+.acoes { grid-column: 1 / -1; grid-row: 3; justify-self: end; align-self: center; display: flex; gap: 10px; }
 .botao.claro { background: #fff; color: var(--tinta); }
 .botao.claro:hover { background: var(--lilas-claro); }
 .aviso { margin-top: 14px; font-size: .95rem; color: var(--tinta-suave); }
@@ -160,6 +166,7 @@ a { color: inherit; }
   .abertura h1 { font-size: clamp(2.1rem, 9.4vw, 4.6rem); }
   .origem, .destaque.fotos, .contato { grid-template-columns: minmax(0, 1fr); }
   .quadro { height: clamp(260px, 62vw, 520px); }
+  .formato { grid-template-columns: minmax(0, 1fr); }
   .cabeca, .miolo { grid-template-columns: minmax(0, 1fr); }
   .placar, .acoes { grid-row: auto; } .acoes { justify-self: start; padding: 0 4px 4px; }
   .item .abrir { grid-template-columns: 56px minmax(0, 1fr) 44px; }
@@ -171,6 +178,7 @@ a { color: inherit; }
   .demo, .destaques, .folha-escura dl { grid-template-columns: minmax(0, 1fr); }
   .demo { margin-top: 18px; padding: 10px; gap: 8px; } .folha { padding: 14px 16px; } .folha figcaption { margin-bottom: .4em; font-size: 1.05rem; } .folha pre { min-height: 0; line-height: 1.5; } .folha .legenda { margin-top: .5em; font-size: .85rem; line-height: 1.35; }
   .resumo { font-size: 1rem; margin-top: .7em; }
+  .formato { padding: 6px 6px 8px; } .formato p, .formato li { font-size: .95rem; } .formato ul { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .placar { gap: 18px; justify-content: space-between; } .placar dd { font-size: .85rem; } .placar dt { font-size: .95rem; line-height: 1.25; }
   .placar dt + dd { font-size: 1.6rem; }
 }

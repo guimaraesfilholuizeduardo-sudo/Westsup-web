@@ -3,6 +3,7 @@
 //
 // TEMPO NA MÃO (estimativa, em segundos por item). Para mudar, troque só o número em "seg".
 // Referência dada por quem fazia o trabalho: 200 descrições de até 200 caracteres levam cerca de 1h30, ou 27 s cada.
+// As descrições do cadastro tinham até 300 caracteres: na mesma proporção, 40 s cada, ou 1h40 em uma série de 150.
 // As outras seguem o Keystroke-Level Model (Card, Moran e Newell): tecla 0,28 s, apontar 1,1 s, clique 0,1 s,
 // mão entre mouse e teclado 0,4 s, decisão 1,35 s. A conta de cada uma está ao lado do número.
 //
@@ -26,10 +27,10 @@ export const GUIA = {
   },
   "Concat de Descrições": {
     id: "descricoes", peca: "sofa", frase: "Arruma a descrição que veio de qualquer jeito.",
-    resolve: "Descrição de fornecedor vinha com bolinhas, espaços sobrando, aspas diferentes e linhas quebradas. A ferramenta corrige e deixa tudo no formato de tópicos do site.",
+    resolve: "Descrição de fornecedor, de até 300 caracteres, vinha com bolinhas, espaços sobrando, aspas diferentes e linhas quebradas. A ferramenta deixa tudo no padrão do site: uma informação por tópico, com traço na frente, ponto e vírgula e <br> no fim de cada um e ponto final no último.",
     passos: ["Colar a descrição principal do jeito que ela veio.", "Outras colunas podem ir nos campos 1 a 7: elas entram antes da descrição, na ordem.", "O botão Gerar separa os itens para conferência.", "A saída vai direto para o Excel."],
     antes: ["•  Estrutura em madeira  maciça.\n•\tNão molhar. Limpar com pano seco"], depois: [" - Estrutura em madeira maciça;<br> - Não molhar;<br> - Limpar com pano seco."],
-    item: ["descrição", "descrições"], seg: 27,           // referência: 200 em 1h30
+    item: ["descrição", "descrições"], seg: 40, qtd: 150,  // ver a referência no começo do arquivo
   },
   "Limpar Espaços": {
     id: "espacos", peca: "vaso", frase: "Tira espaços e caracteres invisíveis das células.",

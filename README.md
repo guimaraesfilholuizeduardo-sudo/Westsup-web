@@ -10,7 +10,7 @@ Medidas, descrições, planilhas e fotos que antes eram tratadas à mão, item p
 </p>
 
 <p align="center">
-  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/inicio.webp" width="960" alt="Começo do site: uma descrição com os erros marcados em amarelo, ao lado da versão corrigida, e o tempo de fazer 200 à mão"></a>
+  <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/"><img src="docs/imagens/inicio.webp" width="960" alt="Começo do site: uma descrição com os erros marcados em amarelo, ao lado da versão corrigida, e o tempo de fazer 150 à mão"></a>
 </p>
 
 ## O que é
@@ -31,7 +31,7 @@ O código está aberto para leitura e tudo pode ser visto funcionando no
 
 Cada ferramenta tem um exemplo que roda de verdade no site e mostra o que mudou.
 
-**200 descrições bagunçadas, arrumadas de uma vez.** Os erros aparecem marcados de um lado e o texto pronto do outro.
+**150 descrições arrumadas com a mesma regra.** Cada texto, de até 300 caracteres, precisava sair no padrão do site: uma informação por tópico, com traço na frente, `;<br>` no fim de cada um e ponto final no último. Os erros aparecem marcados de um lado e o texto pronto do outro.
 
 <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes"><img src="docs/imagens/exemplo-descricoes.webp" alt="Exemplo de Concat de Descrições: texto original com erros marcados, texto corrigido e lista do que mudou"></a>
 
@@ -41,7 +41,7 @@ Cada ferramenta tem um exemplo que roda de verdade no site e mostra o que mudou.
 
 | Tarefa do exemplo | Na mão (estimativa) | Com o WESTSUP |
 |---|---:|---:|
-| Arrumar 200 descrições | 1 h 30 min | menos de 0,1 s |
+| Arrumar 150 descrições de até 300 caracteres | 1 h 40 min | menos de 0,1 s |
 | Achar as fotos de 38 códigos entre 1.045 arquivos | 8 min | menos de 0,1 s |
 | Ajustar 8 fotos: fundo, centro, tamanho e cor | 16 min | 24 s |
 
