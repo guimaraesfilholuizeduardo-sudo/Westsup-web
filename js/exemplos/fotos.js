@@ -86,7 +86,7 @@ export function exemploVistas() {
   return {
     aosPoucos: true,
     manchete: "4 vistas com faixas em volta e em tamanhos diferentes",
-    historia: `Foto de detalhe tem de preencher o quadro. Na mão, é cortar as faixas, enquadrar e exportar em ${cfg.largura} × ${cfg.altura}, uma por uma.`,
+    historia: `Foto de detalhe tem de preencher o quadro. Na mão, era cortar as faixas, enquadrar e exportar em ${cfg.largura} × ${cfg.altura}, uma por uma.`,
     acao: "Ajustar as vistas", titulos: ["Vista original", "Vista pronta"],
     nota: "Produtos fictícios, feitos em 3D para este exemplo. Na ferramenta, dá para mover o corte e girar cada foto.",
     linhas: VISTAS.map((n) => ({ antes: foto(n, n) })),
@@ -117,7 +117,7 @@ export function exemploConferencia() {
   return {
     aosPoucos: true,
     manchete: "8 cores da planilha para conferir com as fotos",
-    historia: "Uma delas está errada. Na mão, é abrir foto por foto e comparar com a linha da planilha; quando a lista é grande, o erro passa.",
+    historia: "Uma delas está errada. Na mão, era abrir foto por foto e comparar com a linha da planilha; quando a lista é grande, o erro passa.",
     acao: "Conferir as cores", titulos: ["Código e cor na planilha", "Cor que a foto mostra"],
     nota: "Produtos fictícios, feitos em 3D para este exemplo.",
     linhas: FOTOS.map(([n, cor]) => ({ antes: foto(n, `${n.slice(0, -6)}\nCor na planilha: ${cor}`) })),
@@ -168,7 +168,7 @@ export function exemploEngordar() {
   return {
     aosPoucos: true,
     manchete: "8 imagens leves demais para o site aceitar",
-    historia: `O mínimo é ${MINIMO_PADRAO_KB} KB e nenhuma chega lá. Na mão, é abrir cada uma, exportar de novo e torcer para passar do limite sem mudar a foto.`,
+    historia: `O mínimo é ${MINIMO_PADRAO_KB} KB e nenhuma chega lá. Na mão, era abrir cada uma, exportar de novo e torcer para passar do limite sem mudar a foto.`,
     acao: "Engordar as imagens", titulos: ["Imagem original", "Imagem pronta"],
     nota: "Fotos fictícias. Depois de engordar, a ferramenta compara os pixels: se um só mudar, ela não salva.",
     linhas: FOTOS.map(([n]) => ({ antes: foto(n, n) })),

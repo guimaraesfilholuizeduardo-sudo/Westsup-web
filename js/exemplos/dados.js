@@ -62,7 +62,7 @@ function tamanhos() {
   }
   return {
     manchete: "200 produtos com as medidas soltas em 3 colunas",
-    historia: "Cada produto precisa de um texto com largura, altura e profundidade no padrão do site. Na mão, é digitar tudo isso 200 vezes.",
+    historia: "Cada produto precisava de um texto com largura, altura e profundidade no padrão do site. Na mão, era digitar tudo isso 200 vezes.",
     acao: "Juntar as medidas", titulos: ["Produto e colunas L, A, P", "Pronto para o site"],
     nota: "Produtos fictícios.",
     linhas: nomes.map((n, i) => ({ antes: [el("b", {}, n), `\n${colunas.map((c) => c[i]).join("   |   ")}`] })),
@@ -88,7 +88,7 @@ function curtas() {
   const longas = modo1_concat(colunas, ["Largura", "Altura", "Profundidade"], "cm");
   return {
     manchete: "200 textos de medidas longos demais para o filtro",
-    historia: "O campo do filtro só aceita a versão curta. Na mão, é ler cada texto, achar os três números e digitar tudo de novo.",
+    historia: "O campo do filtro só aceita a versão curta. Na mão, era ler cada texto, achar os três números e digitar tudo de novo.",
     acao: "Encurtar os 200", titulos: ["Texto do Modo 1", "Versão curta"],
     nota: "Medidas fictícias.",
     linhas: longas.map((t) => ({ antes: t })),
@@ -157,7 +157,7 @@ function espacos() {
   }
   return {
     manchete: "300 células com espaços que ninguém vê",
-    historia: "Um espaço no fim já faz o Excel dizer que o código não existe. Aqui eles aparecem pintados: na planilha, você só descobriria clicando célula por célula.",
+    historia: "Um espaço no fim já faz o Excel dizer que o código não existe. Aqui eles aparecem pintados: na planilha, só dava para descobrir clicando célula por célula.",
     acao: "Limpar as 300", titulos: ["Célula original", "Célula limpa"],
     nota: "Símbolos usados aqui: ␣ espaço, ° espaço que não quebra, ¦ caractere invisível.",
     linhas: celulas.map((t) => ({ antes: pintar(t, /^[ \u00a0\u200b]+|[ \u00a0\u200b]+$| {2,}/gu) })),
@@ -197,7 +197,7 @@ function renomear() {
     manchete: `${arquivos.length} fotos com a referência do fornecedor`,
     historia: "São 50 produtos, com 3 a 5 fotos cada. Cada arquivo precisa do nome novo do produto sem perder o número da foto.",
     acao: "Renomear todas", titulos: ["Nome atual", "Nome novo"],
-    nota: "Nomes fictícios. Na ferramenta, você escolhe a pasta e as fotos originais continuam lá.",
+    nota: "Nomes fictícios. Na ferramenta, as fotos saem de uma pasta de verdade e as originais continuam lá.",
     linhas: [...arquivos].map((a) => ({ antes: a })),
     rodar() {
       const plano = new Map(montar_plano(arquivos, lista.map((p) => p.codigo), novos)[0]);
@@ -219,7 +219,7 @@ function titulos() {
   const tipos = MOVEIS.map((m) => m[0].toUpperCase());
   return {
     manchete: "200 descrições em maiúsculas, com o título perdido no meio",
-    historia: "O título certo é o tipo do móvel mais as três palavras seguintes. Na mão, é ler cada linha, achar o começo, copiar e trocar as maiúsculas.",
+    historia: "O título certo é o tipo do móvel mais as três palavras seguintes. Na mão, era ler cada linha, achar o começo, copiar e trocar as maiúsculas.",
     acao: "Montar os títulos", titulos: ["Descrição longa", "Título"],
     nota: "Produtos fictícios. Palavras marcadas: os 10 tipos de móvel. Palavras depois delas: 3.",
     linhas: textos.map((t) => ({ antes: t })),
@@ -250,9 +250,9 @@ function base() {
   lista.splice(12, 0, "Mesa Que Ainda Não Está Na Base");
   return {
     manchete: "Uma lista nova com 151 produtos, sem a cor de nenhum",
-    historia: "A base já aprendeu a cor de 120 produtos. A lista nova vem em outra ordem, com repetidos, maiúsculas e espaços sobrando. Na mão, é procurar um por um na planilha antiga.",
+    historia: "A base já aprendeu a cor de 120 produtos. A lista nova vem em outra ordem, com repetidos, maiúsculas e espaços sobrando. Na mão, era procurar um por um na planilha antiga.",
     acao: "Trazer as cores", titulos: ["Descrição na lista nova", "Cor que a base devolveu"],
-    nota: "Produtos fictícios. O exemplo usa uma base separada: a sua não é alterada.",
+    nota: "Produtos fictícios. O exemplo usa uma base separada, só dele.",
     linhas: lista.map((t) => ({ antes: t })),
     rodar() {
       const itens = new Map();
@@ -283,7 +283,7 @@ function vistas_nomes() {
     manchete: `${arquivos.length} vistas com números pulados e nomes de todo jeito`,
     historia: "São 40 produtos. Uns vêm com _1, _3, _5, outros com (1), com 01 ou com a palavra Detalhe no fim. O site espera código_1, código_2, código_3.",
     acao: "Pôr em ordem", titulos: ["Como as fotos chegaram", "Como ficam"],
-    nota: "Nomes fictícios. Aqui vale a ordem do número; na ferramenta, você vê as miniaturas e muda a ordem que quiser.",
+    nota: "Nomes fictícios. Aqui vale a ordem do número; na ferramenta, as miniaturas aparecem e a ordem pode ser mudada.",
     linhas: lista.map((p) => ({ antes: arquivos.filter((a) => a.startsWith(p.codigo)).join("\n") })),
     rodar() {
       const grupos = agrupar_vistas_pastas([{ caminho: "fotos", arquivos }]);
@@ -303,9 +303,9 @@ function vistas_separar() {
   return {
     quantidade: arquivos.length,
     manchete: `${arquivos.length} fotos para dividir em duas pastas`,
-    historia: "A primeira foto de cada produto vai para a pasta Principal e o resto vai para a pasta Detalhes. Na mão, é selecionar com Ctrl, recortar, colar e torcer para não errar.",
+    historia: "A primeira foto de cada produto vai para a pasta Principal e o resto vai para a pasta Detalhes. Na mão, era selecionar com Ctrl, recortar, colar e torcer para não errar.",
     acao: "Dividir as fotos", titulos: ["Fotos do produto", "Para onde vão"],
-    nota: "Nomes fictícios. Na ferramenta, quem escolhe A ou B em cada foto é você, vendo a miniatura. Aqui a escolha já vem feita.",
+    nota: "Nomes fictícios. Na ferramenta, a escolha entre A e B é feita foto por foto, vendo a miniatura. Aqui a escolha já vem feita.",
     linhas: lista.map((p) => ({ antes: arquivos.filter((a) => a.startsWith(p.codigo)).join("\n") })),
     rodar() {
       const por = new Map(agrupar_vistas_pastas([{ caminho: "fotos", arquivos }]).map((g) => [g.ref, g.fotos.map(basename)]));
@@ -331,7 +331,7 @@ function subir() {
     manchete: `${fotos.length} fotos com a referência, e o site só aceita o ID`,
     historia: "Cada fornecedor escreve o nome de um jeito: com (1), com _1 ou com texto antes. A ferramenta acha a referência no meio do nome e põe o ID do produto.",
     acao: "Trocar pelos IDs", titulos: ["Nome do fornecedor", "Nome com o ID"],
-    nota: "Referências e IDs fictícios. Casos em dúvida nunca passam sozinhos: na ferramenta, eles esperam a sua aprovação.",
+    nota: "Referências e IDs fictícios. Casos em dúvida nunca passam sozinhos: na ferramenta, eles esperam aprovação.",
     linhas: fotos.map(([c]) => ({ antes: c.slice(6) })),
     async rodar() {
       const { linhas } = await planejar_ids(fotos, lista.map((p) => p.codigo), ids, new Set(), semConteudoIgual);
@@ -339,8 +339,8 @@ function subir() {
       for (const l of linhas) for (const [c, n] of l.fotos) novo.set(c, { n, ok: l.ok, ref: l.ref });
       return fotos.map(([c]) => {
         const a = novo.get(c);
-        if (!a) return { depois: "Sem ligação segura", notas: ["ficou de fora para você conferir"], tipo: "duvida" };
-        return { depois: a.n, notas: a.ok ? [`${a.ref} virou ID`, "numeração em ordem"] : ["em dúvida: pede a sua aprovação"], tipo: a.ok ? "feita" : "duvida" };
+        if (!a) return { depois: "Sem ligação segura", notas: ["ficou de fora, para conferir"], tipo: "duvida" };
+        return { depois: a.n, notas: a.ok ? [`${a.ref} virou ID`, "numeração em ordem"] : ["em dúvida: pede aprovação"], tipo: a.ok ? "feita" : "duvida" };
       });
     },
     resumo: (r) => { const d = r.filter((x) => x.tipo === "duvida").length; return `${r.length - d} fotos prontas para subir${d ? ` e ${d} separadas para você conferir` : ""}.`; },
@@ -357,7 +357,7 @@ function lancamentosDeExemplo() {
   return { lanc, inicio, cats, semanas: Array.from({ length: 12 }, (_, i) => somarDias(inicio, i * 7)) };
 }
 const umaCasa = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
-const NOTA_CONTAS = "Fichas e números fictícios. Eles não entram no seu Contabilizador.";
+const NOTA_CONTAS = "Fichas e números fictícios. Eles não entram nos lançamentos salvos.";
 const escrito = (l) => `${ddmm(l.data)}  ${l.ficha}  ${l.categoria}: ${l.skus}`;
 
 function contas_dias() {
@@ -366,7 +366,7 @@ function contas_dias() {
   return {
     quantidade: semana.length,
     manchete: `Uma semana com ${semana.length} lançamentos misturados`,
-    historia: "Quanto saiu de cada categoria em cada dia? Na mão, é filtrar a planilha categoria por categoria e somar.",
+    historia: "Quanto saiu de cada categoria em cada dia? Na mão, era filtrar a planilha categoria por categoria e somar.",
     acao: "Montar a semana", titulos: ["Lançamentos da categoria", "De segunda a sexta"], nota: NOTA_CONTAS,
     linhas: linhas.map((c) => ({ antes: [el("b", {}, c), `\n${semana.filter((l) => l.categoria === c).map(escrito).join("\n")}`] })),
     rodar() {
@@ -381,7 +381,7 @@ function contas_semanas() {
   return {
     quantidade: lanc.length,
     manchete: `12 semanas para comparar, com ${lanc.length} lançamentos`,
-    historia: "Qual semana rendeu mais? Na mão, é somar cada uma, contar os dias trabalhados e dividir.",
+    historia: "Qual semana rendeu mais? Na mão, era somar cada uma, contar os dias trabalhados e dividir.",
     acao: "Comparar as semanas", titulos: ["Semana", "Total e média"], nota: NOTA_CONTAS,
     linhas: semanas.map((seg) => ({ antes: [el("b", {}, texto_semana(seg)), `\n${lanc.filter((l) => l.data >= seg && l.data < somarDias(seg, 7)).map((l) => l.skus).join(" + ")}`] })),
     rodar() {
@@ -396,7 +396,7 @@ function contas_categorias() {
   return {
     quantidade: lanc.length,
     manchete: `${lanc.length} lançamentos, e a pergunta é onde o trabalho está`,
-    historia: "Sofás ou decoração: o que ocupou mais tempo? Na mão, é separar por categoria, somar e calcular a porcentagem.",
+    historia: "Sofás ou decoração: o que ocupou mais tempo? Na mão, era separar por categoria, somar e calcular a porcentagem.",
     acao: "Somar por categoria", titulos: ["SKUs lançados na categoria", "Peso no total"], nota: NOTA_CONTAS,
     linhas: cats.map((c) => ({ antes: [el("b", {}, c), `\n${lanc.filter((l) => l.categoria === c).map((l) => l.skus).join(" + ")}`] })),
     rodar() {
@@ -413,7 +413,7 @@ function contas() {
   return {
     quantidade: lanc.length,
     manchete: `${lanc.length} lançamentos soltos em 12 semanas de trabalho`,
-    historia: "Quantos SKUs saíram em cada semana, em cada dia e em cada categoria? Na mão, é somar tudo de novo a cada pergunta.",
+    historia: "Quantos SKUs saíram em cada semana, em cada dia e em cada categoria? Na mão, era somar tudo de novo a cada pergunta.",
     acao: "Somar tudo", titulos: ["Lançamentos da semana", "Total pronto", "Detalhe"],
     nota: NOTA_CONTAS,
     linhas: semanas.map((seg) => ({ antes: daSemana(seg).map((l) => `${ddmm(l.data)}  ${l.ficha}  ${l.categoria}: ${l.skus}`).join("\n") })),
@@ -440,7 +440,7 @@ function extrair() {
   pedidos.splice(9, 0, "ZZZ-0000");   // um código que não existe, para mostrar o aviso
   return {
     manchete: `${pedidos.length} códigos para achar no meio de ${fotos.length.toLocaleString("pt-BR")} fotos`,
-    historia: "As fotos estão espalhadas em 4 pastas. Na mão, é pesquisar um código de cada vez, copiar e voltar.",
+    historia: "As fotos estão espalhadas em 4 pastas. Na mão, era pesquisar um código de cada vez, copiar e voltar.",
     acao: "Achar as fotos", titulos: ["Código pedido", "Fotos achadas", "Situação"],
     nota: "Códigos fictícios. Na ferramenta, as fotos achadas saem juntas num ZIP.",
     linhas: pedidos.map((p) => ({ antes: p })),
@@ -461,7 +461,7 @@ function final() {
   fotos.forEach((f, i) => { f[2] = 1000 + i; });
   return {
     manchete: `${fotos.length} fotos, e só a principal de cada produto interessa`,
-    historia: "A foto principal é a que termina com _01. Na mão, é olhar nome por nome e ir marcando com Ctrl.",
+    historia: "A foto principal é a que termina com _01. Na mão, era olhar nome por nome e ir marcando com Ctrl.",
     acao: "Separar as _01", titulos: ["Foto na pasta", "Vai para a pasta nova"],
     nota: "Nomes fictícios. As fotos originais não saem do lugar.",
     linhas: fotos.map(([c]) => ({ antes: c.slice(6) })),

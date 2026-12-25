@@ -30,7 +30,7 @@ for (const [nome, g] of ferramentas) {
   const dentro = cria("div", "dentro"), casca = cria("div"), miolo = cria("div", "miolo"), texto = cria("div"), par = cria("div", "par");
   dentro.id = "d-" + g.id;
   const n = 200, conta = cria("p", "conta", `${n} ${g.item[1]} na mão: cerca de ${porExtenso(n * g.seg)}.`);
-  const ir = cria("a", "botao"); ir.href = `programa.html#${g.id}`; ir.dataset.entrar = ""; ir.append(cria("span", "", "Ver com um exemplo pronto"));
+  const ir = cria("a", "botao"); ir.href = `programa.html#${g.id}`; ir.dataset.entrar = ""; ir.append(cria("span", "", "Ver o exemplo rodando"));
   texto.append(cria("p", "", g.resolve), conta, ir);
   for (const [t, linhas] of [["Antes", g.antes], ["Depois", g.depois]]) {
     const d = cria("div"), ul = cria("ul"); d.append(cria("b", "", t), ul); for (const l of linhas) ul.append(cria("li", "", l)); par.append(d);
@@ -63,8 +63,8 @@ const jornadaEm = (p, semCena) => { const j = $(".jornada"); return cena ? j.off
 const secao = (s) => () => $(s).offsetTop;
 const [f1, f2, f3] = $$(".fala");
 const trena = criarTrena([
-  { nome: "Início", y: () => 0 }, { nome: "O problema", y: () => jornadaEm(0.24, f1) }, { nome: "A solução", y: () => jornadaEm(0.62, f2) }, { nome: "O programa", y: () => jornadaEm(0.95, f3) },
-  { nome: "Cada ferramenta", y: secao(".ferramentas") }, { nome: "Por dentro", y: () => $(".por-dentro").offsetTop - 40 }, { nome: "Entrar", y: () => document.documentElement.scrollHeight },
+  { nome: "Início", y: () => 0 }, { nome: "O problema", y: () => jornadaEm(0.24, f1) }, { nome: "O que eu fiz", y: () => jornadaEm(0.62, f2) }, { nome: "O programa", y: () => jornadaEm(0.95, f3) },
+  { nome: "Cada ferramenta", y: secao(".ferramentas") }, { nome: "Por dentro", y: () => $(".por-dentro").offsetTop - 40 }, { nome: "Demonstração", y: () => document.documentElement.scrollHeight },
 ], reduzido);
 let curvarPalco = () => {};
 const itens = $$(".item", lista), folha = $(".folha-escura");
