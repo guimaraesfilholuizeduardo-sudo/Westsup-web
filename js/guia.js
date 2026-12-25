@@ -28,9 +28,17 @@ export const GUIA = {
   "Concat de Descrições": {
     id: "descricoes", peca: "sofa", frase: "Arruma a descrição que veio de qualquer jeito.",
     resolve: "Descrição de fornecedor, de até 300 caracteres, vinha com bolinhas, espaços sobrando, aspas diferentes e linhas quebradas. A ferramenta deixa tudo no padrão do site: uma informação por tópico, com traço na frente, ponto e vírgula e <br> no fim de cada um e ponto final no último.",
-    passos: ["Colar a descrição principal do jeito que ela veio.", "Outras colunas podem ir nos campos 1 a 7: elas entram antes da descrição, na ordem.", "O botão Gerar separa os itens para conferência.", "A saída vai direto para o Excel."],
+    passos: ["Anexar o Excel com as descrições, uma por linha.", "A ferramenta acha a coluna da descrição e ajusta todas na hora.", "O mesmo Excel volta com a coluna Descrição pronta no fim.", "Para uma descrição só, dá para colar na tela."],
     antes: ["•  Estrutura em madeira  maciça.\n•\tNão molhar. Limpar com pano seco"], depois: [" - Estrutura em madeira maciça;<br> - Não molhar;<br> - Limpar com pano seco."],
     item: ["descrição", "descrições"], seg: 40, qtd: 150,  // ver a referência no começo do arquivo
+    subs: [
+      { frase: "Colar na tela: uma descrição para uma ou várias linhas.", ex: "descricoes_tela", item: ["variação", "variações"], seg: 12,   // 3 vezes copiar e colar (3 × 2,2) + 4 decisões (5,4)
+        resolve: "Quando vários produtos usam o mesmo texto e só mudam na cor ou no tamanho, a descrição é colada uma vez e cada linha sai completa, já no padrão do site.",
+        passos: ["Colar a descrição principal do jeito que ela veio.", "Outras colunas podem ir nos campos 1 a 7: elas entram antes da descrição, na ordem.", "O botão Ver descrição corrigida mostra os itens separados, para conferência.", "O botão Gerar monta as linhas, e a saída vai para o Excel."] },
+      { frase: "Planilha do Excel: ajusta todas as descrições de um arquivo de uma vez.", ex: "descricoes",
+        resolve: "Quando cada produto tem a sua descrição, colar uma por uma demora. Aqui entra o Excel inteiro, e ele volta com a descrição pronta de cada linha numa coluna nova.",
+        passos: ["Anexar o Excel, pelo botão ou arrastando o arquivo.", "A coluna da descrição é achada sozinha. Se não for ela, dá para trocar.", "Outras colunas, como cor ou medida, podem entrar antes da descrição.", "O botão Baixar Excel pronto entrega o mesmo arquivo com uma coluna a mais. O resto não muda."] },
+    ],
   },
   "Limpar Espaços": {
     id: "espacos", peca: "vaso", frase: "Tira espaços e caracteres invisíveis das células.",

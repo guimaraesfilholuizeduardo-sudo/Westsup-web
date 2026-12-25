@@ -3,6 +3,9 @@
 import { el, botao } from "../ui/dom.js";
 import { GUIA, porExtenso } from "../guia.js";
 import { EXEMPLOS } from "./dados.js";
+import { abrirPlanilha } from "../ui/planilha.js";
+import { criarXlsx } from "../nucleo/xlsx.js";
+import { baixar } from "../nucleo/zip.js";
 
 const numero = (n) => n.toLocaleString("pt-BR");
 const menosMovimento = matchMedia("(prefers-reduced-motion: reduce)");
@@ -23,6 +26,27 @@ export function abrirExemplo(nome, tela, sub) {
   const resumo = el("p", {}, ex.nota);
   const pe = el("div.ex-pe", {}, resumo);
 
+  // as planilhas do exemplo: abrir aqui mesmo ou baixar. A pronta só existe depois que a ferramenta roda
+  const daSaida = [];
+  const faixaExcel = ex.planilhas ? el("div.ex-excel", {}, cartaoExcel("Excel de entrada", ex.planilhas.entrada), cartaoExcel("Excel pronto", ex.planilhas.saida, true)) : null;
+  function cartaoExcel(rotulo, planilha, saida = false) {
+    if (!planilha) return null;
+    const nota = el("small", {}, saida ? "Aparece depois de rodar o exemplo" : planilha.arquivo);
+    let abas = null;
+    const usar = (fazer) => async (e) => {
+      const bt = e.currentTarget;
+      bt.disabled = true;
+      try { abas ||= typeof planilha.abas === "function" ? await planilha.abas() : planilha.abas; await fazer(); }
+      catch (erro) { console.error(erro); nota.textContent = "Não consegui montar a planilha. Tente de novo."; }
+      bt.disabled = false;
+    };
+    const salvar = async () => baixar(await criarXlsx(abas), planilha.arquivo);
+    const botoes = [botao("Abrir aqui", usar(() => abrirPlanilha({ arquivo: planilha.arquivo, abas, legenda: `${rotulo} do exemplo. ${ex.nota}`, baixar: salvar }))), botao("Baixar", usar(salvar))];
+    botoes.forEach((b) => { b.disabled = saida; b.setAttribute("aria-label", `${b.textContent}: ${rotulo}`); });
+    if (saida) daSaida.push((pronto) => { abas = null; botoes.forEach((b) => { b.disabled = !pronto; }); if (pronto) nota.textContent = planilha.arquivo; });
+    return el("div", {}, el("span.pl-icone", { "aria-hidden": "true" }), el("p", {}, el("b", {}, rotulo), nota), ...botoes);
+  }
+
   const linhas = ex.linhas.map((l, i) => {
     const depois = el("td.depois", {}, el("span.espera", {}, "…")), nota = el("td.nota", {});
     const tr = el("tr", {}, el("td.n", {}, String(i + 1)), el("td.antes", {}, l.antes), depois, nota);
@@ -39,7 +63,7 @@ export function abrirExemplo(nome, tela, sub) {
     el("div.ex-placar", {},
       el("div", {}, el("span", {}, "Na mão"), el("strong", {}, `cerca de ${porExtenso(segMao)}`), el("span", {}, conta)),
       caixaAqui, btRodar),
-    ex.faixa ? ex.faixa() : null, tabela, pe);
+    faixaExcel, ex.faixa ? ex.faixa() : null, tabela, pe);
   dlg.addEventListener("close", () => { if (pausada) return; vivo = false; urls.forEach((u) => URL.revokeObjectURL(u)); ex.encerrar?.(); dlg.remove(); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
@@ -68,6 +92,7 @@ export function abrirExemplo(nome, tela, sub) {
   async function rodar() {
     btRodar.disabled = true;
     btRodar.textContent = "Rodando…";
+    daSaida.forEach((f) => f(false));
     let gasto = 0;
     try {
       await ex.preparar?.();
@@ -91,6 +116,7 @@ export function abrirExemplo(nome, tela, sub) {
       }
       aqui.textContent = porExtenso(gasto);
       caixaAqui.classList.add("pronto");
+      daSaida.forEach((f) => f(true));
       aquiNota.textContent = "Medido agora, no seu navegador";
       resumo.replaceChildren(el("b", {}, ex.resumo(res)), " ", ex.nota);
       btRodar.textContent = "Rodar de novo";

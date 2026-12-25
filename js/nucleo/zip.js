@@ -134,3 +134,27 @@ export function nomesUnicos(nomes) {
     return nome;
   });
 }
+
+/** Abre um ZIP pequeno (é o formato do .xlsx). Devolve [{nome, dados(): Promise<Uint8Array>}]. */
+export function lerZip(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let fim = bytes.length - 22;
+  while (fim >= 0 && v.getUint32(fim, true) !== 0x06054b50) fim--;
+  if (fim < 0) throw new Error("o arquivo está incompleto ou não é um .xlsx");
+  const total = v.getUint16(fim + 10, true), dec = new TextDecoder();
+  let p = v.getUint32(fim + 16, true);
+  const itens = [];
+  for (let i = 0; i < total; i++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("o arquivo está danificado");
+    const metodo = v.getUint16(p + 10, true), tam = v.getUint32(p + 20, true), nNome = v.getUint16(p + 28, true), local = v.getUint32(p + 42, true);
+    const nome = dec.decode(bytes.subarray(p + 46, p + 46 + nNome));
+    p += 46 + nNome + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    itens.push({ nome, async dados() {
+      const ini = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true), cru = bytes.subarray(ini, ini + tam);
+      if (metodo === 0) return cru;
+      if (metodo !== 8) throw new Error("o arquivo usa uma compactação que o navegador não abre");
+      return new Uint8Array(await new Response(new Blob([cru]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    } });
+  }
+  return itens;
+}

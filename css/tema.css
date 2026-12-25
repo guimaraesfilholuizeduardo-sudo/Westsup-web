@@ -149,6 +149,47 @@ dialog.exemplo[open] { display: flex; flex-direction: column; animation: sobe .4
 .ex-pe p { margin: 0; flex: 1 1 340px; max-width: 95ch; }
 .ex-pe .btn { min-height: 44px; border-radius: 99px; padding: 0 22px; }
 
+/* ---------- planilha dentro do site ---------- */
+.pl-icone { flex: none; width: 34px; height: 34px; border-radius: 8px; border: 8px solid var(--primario); background: linear-gradient(var(--primario) 0 0) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--primario) 0 0) 0 50% / 100% 2px no-repeat, #fff; }
+.ex-excel { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 18px 12px; }
+.ex-excel > div { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 16px; padding: 8px 10px 8px 14px; min-width: 0; }
+.ex-excel p { flex: 1; min-width: 0; margin: 0 6px; } .ex-excel b { display: block; font-weight: 600; color: var(--titulo); } .ex-excel small { display: block; font-size: 13px; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-excel .btn { flex: none; min-height: 40px; border-radius: 99px; padding: 0 16px; } .btn:disabled { opacity: .5; cursor: default; }
+dialog.janela-planilha { width: min(1320px, calc(100vw - 32px)); max-width: none; height: min(880px, calc(100dvh - 32px)); max-height: none; padding: 0; border: 0; border-radius: 22px; background: var(--fundo); color: var(--texto); overflow: hidden; }
+dialog.janela-planilha::backdrop { background: rgb(10 53 41 / .55); }
+dialog.janela-planilha[open] { display: flex; flex-direction: column; animation: sobe .35s var(--curva); }
+.pl-topo { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; } .pl-topo > div { flex: 1; min-width: 0; } .pl-topo h2 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.02em; color: var(--titulo); overflow-wrap: anywhere; } .pl-topo p { margin: 2px 0 0; font-size: 13.5px; color: var(--suave); }
+.pl-topo .btn { min-height: 44px; border-radius: 99px; } .pl-topo .ex-fechar { align-self: center; }
+.pl-lugar { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.planilha { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--borda-forte); }
+.janela-planilha .planilha { border-width: 1px 0; }
+.pl-barra { flex: none; display: flex; border-bottom: 1px solid var(--borda-forte); font-size: 13px; } .pl-barra b { flex: none; width: 58px; padding: 7px 0; text-align: center; border-right: 1px solid var(--borda-forte); color: var(--destaque); min-height: 32px; }
+.pl-conteudo { flex: 1; min-width: 0; padding: 7px 12px; height: 62px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.pl-rolagem { flex: 1; min-height: 0; overflow: auto; outline-offset: -2px; }
+.planilha table { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; }
+.planilha th, .planilha td { border-right: 1px solid var(--borda); border-bottom: 1px solid var(--borda); padding: 3px 6px; }
+.planilha thead th { position: sticky; top: 0; z-index: 3; background: var(--cabecalho); color: var(--rotulo); font-weight: 500; text-align: center; }
+.planilha .pl-n { position: sticky; left: 0; z-index: 2; background: var(--cabecalho); color: var(--suave); font-weight: 400; text-align: center; padding-inline: 2px; } .planilha thead .pl-n { z-index: 5; }
+.planilha td { vertical-align: bottom; background: #fff; cursor: cell; } .planilha td > div { white-space: pre; overflow: hidden; text-overflow: ellipsis; min-height: 18px; }
+.planilha td.pl-quebra { vertical-align: top; } .planilha td.pl-quebra > div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.planilha td.pl-num { text-align: right; } .planilha td.pl-nova { background: var(--ok-fundo); } .planilha td.pl-marcada { outline: 2px solid var(--primario); outline-offset: -2px; }
+.planilha .pl-fixa > * { position: sticky; z-index: 2; } .planilha .pl-fixa > .pl-n { z-index: 4; }
+.planilha td.pl-passa { position: relative; z-index: 1; } .planilha td.pl-passa > div { overflow: visible; } .planilha .pl-fixa > td.pl-passa { position: sticky; z-index: 3; }
+.planilha td img { display: block; margin: auto; }
+.pl-resto { flex: none; margin: 0; padding: 7px 14px; border-top: 1px solid var(--borda-forte); font-size: 13px; color: var(--suave); }
+.pl-folhas { flex: none; display: flex; gap: 4px; padding: 0 14px 10px; overflow-x: auto; } .pl-folhas button { flex: none; min-height: 36px; padding: 0 16px; border: 1px solid var(--borda-forte); border-top: 0; border-radius: 0 0 9px 9px; background: var(--cabecalho); color: var(--suave); cursor: pointer; } .pl-folhas button[aria-pressed="true"] { background: #fff; color: var(--titulo); font-weight: 600; }
+
+/* ---------- descrições pelo Excel (aba 02) ---------- */
+.excel-desc { flex: 1; min-height: 0; display: flex; flex-direction: column; } .excel-desc [hidden] { display: none !important; }
+.solta-excel { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 34px 28px; border: 2px dashed var(--hover-borda); border-radius: 18px; background: #fff; transition: background-color .2s; }
+.solta-excel > div:nth-child(2) { flex: 1 1 340px; } .solta-excel b { font-size: 19px; font-weight: 500; color: var(--titulo); } .solta-excel p { margin: 4px 0 0; max-width: 70ch; color: var(--suave); }
+.solta-excel .btn, .excel-topo .btn { min-height: 42px; border-radius: 99px; padding: 0 20px; }
+.soltando .solta-excel, .soltando .planilha { background: var(--lilas-claro); border-color: var(--primario); }
+.excel-aberto { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; } .excel-aberto .pl-lugar { flex: 1 0 440px; height: 440px; }
+.excel-topo { display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; } .excel-topo > div:nth-child(2) { flex: 1 1 280px; min-width: 0; } .excel-topo b { font-size: 16px; font-weight: 600; color: var(--titulo); overflow-wrap: anywhere; } .excel-topo p { margin: 2px 0 0; }
+.excel-opcoes { gap: 8px 18px; } .excel-opcoes select { max-width: 260px; min-height: 32px; margin-left: 4px; }
+.excel-antes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .chips-colunas { gap: 6px; } .chips-colunas .chip { min-height: 28px; border-radius: 99px; padding: 3px 12px; }
+
 /* ---------- peças das abas ---------- */
 .aba { padding: 12px 14px; display: flex; flex-direction: column; min-height: 100%; }
 .topo-aba { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -296,6 +337,9 @@ table.tabela td { padding: 4px 6px; border-bottom: 1px solid var(--grade); }
   .ex-placar { grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; } .ex-placar .btn { grid-column: 1 / -1; min-height: 52px; } .ex-placar > div { padding: 8px 12px; }
   .ex-tabela { margin: 0 10px; } .ex-tabela thead { display: none; } .ex-tabela tr { display: block; padding: 8px 0; border-top: 6px solid var(--fundo); } .ex-tabela td, .ex-tabela .n, .ex-tabela .nota { display: block; width: auto; text-align: left; border: 0; padding: 5px 12px; }
   .demo-editor { position: sticky; top: 0; z-index: 2; } .editor-fundo { overflow-y: auto; padding-top: 0; } .editor-fundo > .linha { flex-wrap: wrap !important; } .editor-fundo > div[tabindex="0"] { min-height: 46dvh !important; }
+  .ex-excel { grid-template-columns: 1fr; margin: 0 10px 10px; gap: 6px; } .ex-excel .btn { padding: 0 13px; }
+  dialog.janela-planilha { width: 100vw; height: 100dvh; border-radius: 0; margin: 0; } .pl-topo { flex-wrap: wrap; padding: 10px; } .pl-topo .btn { order: 3; flex: 1 0 100%; } .pl-topo .pl-icone { display: none; }
+  .excel-topo .linha, .excel-topo .btn { width: 100%; } .excel-opcoes label:not(.check) { width: 100%; display: flex; align-items: center; justify-content: space-between; } .solta-excel { padding: 20px 16px; } .solta-excel .linha, .solta-excel .btn { width: 100%; }
   .ex-pe { padding: 10px; } .ex-editor { margin: 0 10px 10px; flex-wrap: wrap; } .ex-editor .btn { width: 100%; }
 
   /* as telas das ferramentas montam colunas lado a lado (estilo no elemento): no celular, uma embaixo da outra */

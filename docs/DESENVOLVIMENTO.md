@@ -19,7 +19,7 @@ js/exemplos/                 exemplos prontos de cada aba: dados fictícios, fer
 js/vendor/                   three.js e GSAP guardados no próprio site (licenças no começo dos arquivos)
 midia/                       retratos dos móveis (feitos por testes/navegador/catalogo.html) e, em exemplos/, fotos reais em domínio público (origem em FONTES.md; lista em js/exemplos/acervo.js)
 js/nucleo/                   regras compartilhadas (Excel, texto, compatibilidade com o Python)
-js/ui/                       componentes de tela (caixa estilo Excel, diálogos, sub-abas)
+js/ui/                       componentes de tela (caixa estilo Excel, planilha na tela, diálogos, sub-abas)
 js/abas/abaNN/logica.js      regras da aba (tradução fiel do logica.py)
 js/abas/abaNN/tela.js        tela da aba (equivalente ao interface.py)
 docs/                        esta página e as imagens do README (não vão para o site)
@@ -47,7 +47,7 @@ navegador dela.
 | Módulo | Situação |
 |---|---|
 | 01 Concat de Tamanhos | pronto |
-| 02 Concat de Descrições | pronto |
+| 02 Concat de Descrições | pronto; a subaba "Planilha do Excel" só existe no site: lê .xlsx, .xlsm e .csv e devolve o mesmo arquivo com a coluna "Descrição pronta" (`js/nucleo/ler_xlsx.js`) |
 | 03 Limpar Espaços | pronto |
 | 04 Renomear Imagens | pronto (Chrome/Edge gravam direto na pasta; outros navegadores baixam ZIP) |
 | 05 Configurador de Descrição | pronto (base guardada no navegador; importa/exporta o base_informacoes.json do programa) |
@@ -74,6 +74,13 @@ PW=... node testes/navegador/apresentacao.mjs [pasta]     # vários tamanhos de 
 PW=... node testes/navegador/exemplos.mjs [pasta] [cel]   # roda o exemplo pronto das 11 ferramentas (SO=fotos,contas limita)
 PW=... node testes/navegador/editor_demo.mjs             # a demonstração do editor manual, com o mouse mexendo, clicando e saindo da janela
 PW=... node testes/navegador/recorte_fotos.mjs           # o recorte em fotos reais: fundo por dentro do móvel sai, produto fica
+```
+
+### Excel
+
+```
+python3 testes/navegador/aba02_excel_gerar.py /tmp/x2 && PW=... node testes/navegador/aba02_excel.mjs /tmp/x2 && python3 testes/navegador/aba02_excel_gerar.py --conferir /tmp/x2   # descrições pelo Excel (precisa do LibreOffice)
+PW=... node testes/navegador/exemplos_excel.mjs /tmp/ee && python3 testes/navegador/exemplos_excel_conferir.py /tmp/ee   # planilhas dos exemplos (SO=contas,fotos limita)
 ```
 
 ### Aba 06 (Fotos e Vistas)

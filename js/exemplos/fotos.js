@@ -3,7 +3,8 @@ import { el } from "../ui/dom.js";
 import { porExtenso } from "../guia.js";
 import { abrirComoPillow } from "../nucleo/miniatura.js";
 import { VISTAS_PADRAO } from "../abas/aba06/logica_ajustar_vistas.js";
-import { texto_detectado, canvasDaFoto } from "../abas/aba06/comum.js";
+import { folha } from "./planilhas.js";
+import { texto_detectado, canvasDaFoto, abasConferencia, abasVitrine } from "../abas/aba06/comum.js";
 import { indexar_entradas, fotos_do_codigo } from "../nucleo/fotos.js";
 import { analisar_cores, avaliar_cor, SITUACAO_OK } from "../abas/aba06/logica_cores.js";
 import { ENQUADRAR_PADRAO } from "../abas/aba06/logica_enquadrar.js";
@@ -20,6 +21,13 @@ const baixar = async (nome) => {
 const foto = (nome, legenda) => [el("img", { src: `midia/exemplos/${nome}`, alt: "", loading: "lazy" }), legenda];
 
 const CREDITO = "Fotos do acervo do Cooper Hewitt, Smithsonian Design Museum (CC0). Códigos e cores fictícios.";
+const codigoDe = (arquivo) => arquivo.slice(0, -6);
+/** A planilha de códigos e cores (entrada) e o Excel com fotos da Conferência automática (saída). feitas: [{analise, avaliacao, mini}] */
+const planilhasDeCor = (lista, feitas) => ({
+  entrada: { arquivo: "codigos_e_cores.xlsx", abas: [folha("Cores", ["Código", "Cor"], lista.map(([n, cor]) => [codigoDe(n), cor]), [18, 20])] },
+  saida: { arquivo: "conferencia_de_cores.xlsx", abas: () => abasConferencia(lista.map(([n, cor], i) => ({ codigo: codigoDe(n), cor, situacao: feitas[i].avaliacao[0], explicacao: feitas[i].avaliacao[1], analise: feitas[i].analise, fotos: [n] })),
+    { miniaturas: new Map(lista.map(([n], i) => [n, feitas[i].mini])) }) },
+});
 const SENS = 95;   // tolerância do fundo: com 50, o padrão da aba, sobra sombra nestas fotos de estúdio
 const abrirMini = async (arquivo) => abrirComoPillow(new Uint8Array(await arquivo.arrayBuffer()), [220, 220]);
 const criarTimes = () => Array.from({ length: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) }, () => new Trabalhador());
@@ -39,7 +47,7 @@ class Trabalhador {
 export function exemploFotos(g, comCor) {
   let blobs = null, times = [];
   const cfg = { ...ENQUADRAR_PADRAO, fundo: [255, 255, 255], cortar_bordas: true, formato: "JPG", qualidade: 95 };
-  const estados = [], cores = [];
+  const estados = [], cores = [], conferidas = [];
   const ex = {
     aosPoucos: true,
     manchete: `${STILLS.length} fotos com fundo cinza e o produto fora do centro`,
@@ -47,6 +55,7 @@ export function exemploFotos(g, comCor) {
     acao: "Ajustar as fotos", titulos: ["Foto original", "Foto pronta"],
     nota: `${comCor ? "Uma cor da planilha está errada de propósito. " : ""}${CREDITO}`,
     faixa: () => faixaDoEditor(ex),
+    planilhas: comCor ? planilhasDeCor(STILLS, conferidas) : null,
     linhas: STILLS.map(([n, cor]) => ({ antes: foto(n, comCor ? `${n}\nCor na planilha: ${cor}` : n) })),
     async preparar() {
       blobs ||= await Promise.all(STILLS.map(([n]) => baixar(n)));
@@ -60,7 +69,11 @@ export function exemploFotos(g, comCor) {
           const i = proxima++, arquivo = blobs[i];
           const r = await t.pedir({ tipo: "analisar", arquivo, sens: SENS, vaos: true });
           estados[i] = { auto: r.mascara, mascara: r.mascara, status: r.status, motivo: r.motivo, sens: SENS, sens_usada: r.sens_usada ?? SENS, vaos: true };
-          if (comCor) cores[i] = avaliar_cor(STILLS[i][1], analisar_cores(await abrirMini(arquivo)));
+          if (comCor) {
+            const mini = await abrirMini(arquivo), analise = analisar_cores(mini);
+            cores[i] = avaliar_cor(STILLS[i][1], analise);
+            conferidas[i] = { mini, analise, avaliacao: cores[i] };
+          }
           res[i] = await montar(i, t);
           aoFicarPronta(i, res[i]);
         }
@@ -126,7 +139,9 @@ export function exemploVistas() {
 
 export function exemploConferencia() {
   let blobs = null;
+  const conferidas = [];
   return {
+    planilhas: planilhasDeCor(CONFERIR, conferidas),
     aosPoucos: true,
     manchete: `${CONFERIR.length} cores da planilha para conferir com as fotos`,
     historia: "Uma delas está errada. Na mão, era abrir foto por foto e comparar com a linha da planilha; quando a lista é grande, o erro passa.",
@@ -137,7 +152,8 @@ export function exemploConferencia() {
     async rodar(aoFicarPronta) {
       const res = [];
       for (let i = 0; i < CONFERIR.length; i++) {
-        const analise = analisar_cores(await abrirMini(blobs[i])), [situacao, detalhe] = avaliar_cor(CONFERIR[i][1], analise), bate = situacao === SITUACAO_OK;
+        const mini = await abrirMini(blobs[i]), analise = analisar_cores(mini), avaliacao = avaliar_cor(CONFERIR[i][1], analise), [situacao, detalhe] = avaliacao, bate = situacao === SITUACAO_OK;
+        conferidas[i] = { mini, analise, avaliacao };
         res[i] = { depois: [el("b", {}, situacao), `\n${texto_detectado({ analise })}${bate ? "" : `\n${detalhe}`}`], notas: [bate ? "cor confere" : "cor não bate com a planilha"], tipo: bate ? "feita" : "duvida" };
         aoFicarPronta(i, res[i]);
         await new Promise((ok) => setTimeout(ok));
@@ -152,7 +168,12 @@ export function exemploVitrine() {
   const nomes = VITRINE, codigos = [...new Set(VITRINE.map((n) => n.slice(0, -6)))];
   codigos.splice(4, 0, "MES-0345");   // um código sem foto, para mostrar o aviso
   let blobs = null;
+  const miniaturas = new Map(), achadas = [];
   return {
+    planilhas: {
+      entrada: { arquivo: "codigos_da_vitrine.xlsx", abas: [folha("Códigos", ["Código"], codigos.map((c) => [c]), [18])] },
+      saida: { arquivo: "vitrine.xlsx", abas: () => abasVitrine(codigos.map((codigo, i) => ({ codigo, linha: i + 1, fotos: achadas[i] })), [], { miniaturas }) },
+    },
     aosPoucos: true,
     manchete: `${codigos.length} produtos, com as fotos misturadas numa pasta`,
     historia: "Para mostrar os produtos a alguém, é achar as fotos de cada código e colar uma a uma na planilha. A vitrine junta tudo e avisa quem está sem foto.",
@@ -164,7 +185,9 @@ export function exemploVitrine() {
       const res = [], indice = indexar_entradas(nomes.map((n) => ({ n_pasta: 0, nome: n, caminho: n })));
       for (let i = 0; i < codigos.length; i++) {
         const fotos = fotos_do_codigo(indice, codigos[i]);
-        const telas = await Promise.all(fotos.map(async (n) => canvasDaFoto(await abrirMini(blobs.get(n)), 168)));
+        achadas[i] = fotos;
+        for (const n of fotos) if (!miniaturas.has(n)) miniaturas.set(n, await abrirMini(blobs.get(n)));
+        const telas = fotos.map((n) => canvasDaFoto(miniaturas.get(n), 168));
         res[i] = fotos.length ? { depois: [el("div.ex-fotos", {}, telas)], notas: [fotos.length === 1 ? "1 foto" : `${fotos.length} fotos, na ordem`] }
           : { depois: "Nenhuma foto com esse código na pasta", notas: ["sem foto: avisado"], tipo: "duvida" };
         aoFicarPronta(i, res[i]);

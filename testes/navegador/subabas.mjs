@@ -32,7 +32,7 @@ for (const [nome, g] of Object.entries(GUIA).filter(([n, x]) => x.subs && (!proc
     console.log("ok ", g.subs[i].ex, JSON.stringify(r));
     if (pasta) await pg.screenshot({ path: `${pasta}/subex-${g.id}-${i}.png` });
     const usar = pg.locator(".ex-pe .btn");
-    if (await usar.count()) { await usar.click(); await pg.waitForTimeout(900); if (await p.locator("textarea:visible").evaluateAll((l) => l.filter((t) => t.value).length) < 2) ruim(`${g.subs[i].ex} não encheu a ferramenta`); }
+    if (await usar.count()) { await usar.click(); await pg.waitForTimeout(900); if (!await p.locator(".excel-aberto:visible").count() && await p.locator("textarea:visible").evaluateAll((l) => l.filter((t) => t.value).length) < 2) ruim(`${g.subs[i].ex} não encheu a ferramenta`); }
     else await pg.locator(".ex-fechar").click();
   }
   await pg.locator(".guias .guia").first().click();

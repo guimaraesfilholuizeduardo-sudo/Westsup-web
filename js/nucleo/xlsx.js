@@ -18,6 +18,9 @@ const NOMEADOS = {
   total: { negrito: true, fundo: "DDEBF7" },
 };
 
+/** Estilo de uma célula de "linhas" (serve também para mostrar a planilha na tela, em ui/planilha.js). */
+export const estiloDe = (valor) => (valor && typeof valor === "object" && "v" in valor ? valor.e || NOMEADOS[valor.estilo] || {} : {});
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
   // caracteres de controle não são aceitos no XML
   .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "");

@@ -24,6 +24,8 @@ Ele foi criado em Python, com apoio de inteligência artificial no desenvolvimen
 É um projeto independente. As ferramentas seguem as regras e os formatos usados ali; em outra empresa, o processo de
 cadastro pode ser bem diferente.
 
+Nas ferramentas que recebem colunas do Excel ou geram uma planilha, o exemplo traz os arquivos, que abrem no próprio site ou podem ser baixados.
+
 O código está aberto para leitura, e cada ferramenta tem um exemplo pronto no
 [site](https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/). Os produtos, códigos e textos dos exemplos são fictícios.
 As fotos são reais, do acervo em domínio público do Cooper Hewitt, Smithsonian Design Museum ([origem de cada uma](midia/exemplos/FONTES.md)).
@@ -51,6 +53,9 @@ Toda descrição precisava sair no mesmo formato. Eram textos de até 300 caract
 - O último tópico termina com ponto final.
 - Nada de emojis, marcadores diferentes ou espaços sobrando.
 
+As descrições entram pelo Excel: a planilha é anexada, a ferramenta acha a coluna e ajusta todas, e o mesmo arquivo volta com a coluna
+**Descrição pronta** no fim. O resto da planilha não muda.
+
 <a href="https://guimaraesfilholuizeduardo-sudo.github.io/Westsup-web/programa.html#descricoes"><img src="docs/imagens/exemplo-descricoes.webp" alt="Exemplo de Concat de Descrições: texto original com erros marcados, texto corrigido e lista do que mudou"></a>
 
 ### Renomear para Subir
@@ -68,8 +73,7 @@ O que gera dúvida espera aprovação, e dá para desfazer.
 | Corrigir 150 descrições de até 300 caracteres | 1 h 40 min | menos de 0,1 s |
 | Trocar o nome de 92 fotos pelo ID do produto | 12 min | menos de 0,1 s |
 
-O tempo à mão é uma estimativa. O da ferramenta foi medido ao gerar as imagens desta página e muda conforme o computador. No programa,
-a correção de descrições é feita em uma por vez; o exemplo aplica a mesma regra nas 150.
+O tempo à mão é uma estimativa. O da ferramenta foi medido ao gerar as imagens desta página e muda conforme o computador.
 
 ## As outras oito
 

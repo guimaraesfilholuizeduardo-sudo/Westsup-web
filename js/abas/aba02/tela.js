@@ -1,9 +1,10 @@
 // Aba 02 - Concat de Descrições: a tela (equivalente a abas/aba_02_concat_descricoes/interface.py).
-import { el, botao } from "../../ui/dom.js";
+import { el, botao, subabas } from "../../ui/dom.js";
 import { CaixaTexto, GrupoRolagem, copiarParaExcel } from "../../ui/caixa_texto.js";
 import { info, aviso, perguntar } from "../../ui/dialogos.js";
 import { limpar_linhas, MAX_LINHAS } from "../../nucleo/texto.js";
 import { strip } from "../../nucleo/py.js";
+import { montarExcel } from "./tela_excel.js";
 import { itens_descricao, formatar_descricao, concat_descricoes } from "./logica.js";
 
 const QTD_CAMPOS = 7;
@@ -53,8 +54,8 @@ export function montar({ nome, fechar }) {
   function limpar() { desc.limpar(); campos.forEach((c) => c.limpar()); saida.limpar(); }
 
   campos.forEach((c) => { c.raiz.style.flex = "1"; });
-  return el("div.aba", {},
-    el("div.topo-aba", {}, el("h2", {}, nome), botao("✕  Fechar aba", fechar)),
+  const abas = subabas(), tela = abas.adicionar("Colar na tela");
+  tela.append(
     desc.raiz,
     el("div.linha", { style: { marginTop: "6px", justifyContent: "space-between" } },
       el("label.check", {}, traco, 'Começar cada linha com  " - "'), botao("Ver descrição corrigida", mostrarCorrigida)),
@@ -68,4 +69,7 @@ export function montar({ nome, fechar }) {
     el("div", { style: { display: "flex", flex: "1", minHeight: "150px" } }, Object.assign(saida.raiz, { style: "flex:1" })),
     el("div.barra", {}, botao("Gerar", gerar, "primario"), botao("Copiar resultado", () => copiarParaExcel(saida)),
       botao("Limpar", limpar), el("span.sub.dir", {}, "Ctrl+Enter também gera")));
+  montarExcel(abas.adicionar("Planilha do Excel"));
+  return el("div.aba", {},
+    el("div.topo-aba", {}, el("h2", {}, nome), botao("✕  Fechar aba", fechar)), abas.raiz);
 }

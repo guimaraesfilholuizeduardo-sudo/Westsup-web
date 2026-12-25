@@ -264,7 +264,12 @@ async function miniDe(caminho, miniaturas, arquivos) {
 }
 
 /** Excel da Conferência automática (_gerar_excel). */
-export async function excelConferencia(itens, { miniaturas, arquivos, progresso }) {
+export async function excelConferencia(itens, opcoes) {
+  baixar(await criarXlsx(await abasConferencia(itens, opcoes)), "conferencia_de_cores.xlsx");
+}
+
+/** O conteúdo desse Excel, no formato de criarXlsx (o exemplo mostra a mesma planilha na tela). */
+export async function abasConferencia(itens, { miniaturas, arquivos, progresso }) {
   const cabecalho = ["Foto", "Código", "Cor na planilha", "Cor na foto", "Situação", "Observação", "Qtd. fotos", "Arquivo da foto"];
   const linhas = [cabecalho.map((v) => ({ v, e: CAB }))];
   const alturas = { 1: 22 };
@@ -285,14 +290,17 @@ export async function excelConferencia(itens, { miniaturas, arquivos, progresso 
     linhas.push(celulas);
     if (n % 10 === 0) progresso?.(`Gerando Excel ${n + 1}/${itens.length}…`);
   }
-  const blob = await criarXlsx([{ nome: "Conferência de cores", linhas, alturas, imagens,
+  return [{ nome: "Conferência de cores", linhas, alturas, imagens,
     larguras: [19, 18, 20, 28, 16, 50, 10, 34], congelar: "B2",
-    filtro: `A1:${letraColuna(cabecalho.length)}${itens.length + 1}` }]);
-  baixar(blob, "conferencia_de_cores.xlsx");
+    filtro: `A1:${letraColuna(cabecalho.length)}${itens.length + 1}` }];
 }
 
 /** Excel da Vitrine: uma linha por código e todas as fotos, cada uma na sua coluna (_gerar_excel_vitrine). */
-export async function excelVitrine(itens, campos, { miniaturas, arquivos, progresso }) {
+export async function excelVitrine(itens, campos, opcoes) {
+  baixar(await criarXlsx(await abasVitrine(itens, campos, opcoes)), "vitrine.xlsx");
+}
+
+export async function abasVitrine(itens, campos, { miniaturas, arquivos, progresso }) {
   const nomesExtras = campos.map(([nome]) => nome);
   const comCores = itens.some((it) => it.cor || it.situacao);
   const qtdFotos = Math.min(MAX_FOTOS_EXCEL, Math.max(...itens.map((it) => it.fotos.length), 1));
@@ -329,7 +337,6 @@ export async function excelVitrine(itens, campos, { miniaturas, arquivos, progre
     linhas.push(celulas);
     if (n % 5 === 0) progresso?.(`Gerando Excel ${n + 1}/${itens.length}…`);
   }
-  const blob = await criarXlsx([{ nome: "Vitrine", linhas, alturas, imagens, larguras, congelar: "B2",
-    filtro: `A1:${letraColuna(cabecalho.length)}${itens.length + 1}` }]);
-  baixar(blob, "vitrine.xlsx");
+  return [{ nome: "Vitrine", linhas, alturas, imagens, larguras, congelar: "B2",
+    filtro: `A1:${letraColuna(cabecalho.length)}${itens.length + 1}` }];
 }

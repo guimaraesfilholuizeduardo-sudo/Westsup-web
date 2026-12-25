@@ -27,7 +27,7 @@ for (const id of ids) {
   const usar = pg.locator(".ex-pe .btn");
   if (await usar.count()) {
     await usar.click(); await pg.waitForTimeout(1200);
-    const saida = await pg.evaluate(() => [...document.querySelectorAll(".painel.ativo textarea")].filter((t) => t.offsetParent && t.value).length);
+    const saida = await pg.evaluate(() => [...document.querySelectorAll(".painel.ativo textarea")].filter((t) => t.offsetParent && t.value).length || (document.querySelector(".painel.ativo .excel-aberto")?.offsetParent ? 2 : 0));
     if (saida < 2) { falhas++; console.log("ERRO", id, "não encheu a ferramenta", saida); }
   } else await pg.locator(".ex-fechar").click();
   await pg.waitForTimeout(150);
