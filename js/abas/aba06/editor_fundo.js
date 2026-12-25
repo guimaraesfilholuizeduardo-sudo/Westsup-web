@@ -66,6 +66,19 @@ class Trabalhador {
 
 const copiaL = (m) => imagem(m.largura, m.altura, 1, m.px.slice());
 
+/** Frase que explica a situação da foto (embaixo da prévia). */
+export function textoFundoLongo(est, editor = false) {
+  const dica = editor ? "" : "  Clique duas vezes na foto da lista para conferir e corrigir.";
+  if (!est) return ["Analisando a foto…", "var(--suave)"];
+  const motivo = est.motivo || "";
+  if (est.pular) return ["— Esta foto fica com o fundo original (você escolheu)." + dica, "var(--suave)"];
+  if (est.status === "erro") return [`✕ ${motivo.slice(0, 1).toUpperCase()}${motivo.slice(1)}.`, "var(--erro)"];
+  if (est.revisada) return ["✓ Conferida por você: o fundo vai ser trocado com esta seleção." + (editor ? "" : "  Clique duas vezes para mexer de novo."), "var(--destaque)"];
+  if (est.status === "ok") return ["✓ Produto e fundo separados sem problemas.", "var(--ok)"];
+  if (est.status === "verificar") return [`⚠ Confira: ${motivo}.` + dica, "var(--alerta)"];
+  return [`✕ Não consegui separar (${motivo}). Fica com o fundo original, a não ser que você corrija a seleção.` + dica, "var(--erro)"];
+}
+
 /** RGB do Pillow -> canvas. */
 function canvasDe(img) {
   const c = document.createElement("canvas");

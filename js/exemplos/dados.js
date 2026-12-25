@@ -1,4 +1,4 @@
-// Os exemplos prontos de cada ferramenta. Tudo aqui é FICTÍCIO (códigos, nomes e fotos feitas em 3D para este site).
+// Os exemplos prontos de cada ferramenta. Códigos, nomes e textos são FICTÍCIOS; as fotos são reais, em domínio público (acervo.js).
 // O resultado nunca é escrito à mão: cada exemplo chama a mesma função que a aba usa.
 // Formato: {titulos, manchete, historia, acao, nota, linhas: [{antes}], rodar() -> [{depois, notas, tipo}], resumo(res), naFerramenta(tela)}
 import { el } from "../ui/dom.js";
@@ -12,6 +12,7 @@ import { somar, tabela_semana, resumo_semanas, resumo_categorias, ddmm, somarDia
 import { planejar_extracao } from "../abas/aba10/logica.js";
 import { ler_finais, planejar_por_final } from "../abas/aba11/logica.js";
 import { agrupar_vistas_pastas, planejar_renomeio, basename } from "../abas/aba06/logica_vistas.js";
+import { PRODUTOS, ORDENAR, SEPARAR } from "./acervo.js";
 import { exemploFotos, exemploVistas, exemploConferencia, exemploVitrine, exemploEngordar } from "./fotos.js";
 
 const MOVEIS = [
@@ -141,18 +142,24 @@ function produtos(semente, qtd) {
   }
   return { s, lista };
 }
+/** Os produtos que têm foto de verdade (acervo.js), numa ordem misturada, e cada foto com a sua miniatura. */
+const comFoto = (semente) => { const s = sorteio(semente); return PRODUTOS.map(([codigo, nome, linha, cor, fotos]) => ({ codigo, nome, linha, cor, fotos, ordem: s.int(0, 9999) })).sort((a, b) => a.ordem - b.ordem); };
+const mini = (arquivo) => el("img", { src: `midia/exemplos/mini/${arquivo.replace(".jpg", ".webp")}`, alt: "", loading: "lazy" });
+const nomeComFoto = (arquivo, ...texto) => el("div.ex-nome", {}, mini(arquivo), el("span", {}, texto));
+const fotosComNome = (lista) => el("div.ex-tira", {}, lista.map(([arquivo, nome]) => el("div", {}, mini(arquivo), el("span", {}, nome))));
+const CREDITO = "Fotos do acervo do Cooper Hewitt, Smithsonian Design Museum (CC0).";
 const semConteudoIgual = async (caminho) => caminho;   // as fotos do exemplo são só nomes: nenhuma é cópia de outra
 
 function renomear() {
-  const { lista } = produtos(41, 50);
+  const lista = comFoto(41);
   const arquivos = lista.flatMap((p) => Array.from({ length: p.fotos }, (_, k) => `${p.codigo}_${k + 1}.jpg`));
   const novos = lista.map((p, i) => `${semAcento(`${p.nome} ${p.linha} ${p.cor}`).toLowerCase().replace(/ /g, "-")}-${String(i + 1).padStart(2, "0")}`);
   return {
     manchete: `${arquivos.length} fotos com a referência do fornecedor`,
-    historia: "São 50 produtos, com 3 a 5 fotos cada. Cada arquivo precisa do nome novo do produto sem perder o número da foto.",
+    historia: `São ${lista.length} produtos, com 1 a 6 fotos cada. Cada arquivo precisa do nome novo do produto sem perder o número da foto.`,
     acao: "Renomear todas", titulos: ["Nome atual", "Nome novo"],
-    nota: "Nomes fictícios. Na ferramenta, as fotos saem de uma pasta de verdade e as originais continuam lá.",
-    linhas: [...arquivos].map((a) => ({ antes: a })),
+    nota: `Na ferramenta, as fotos saem de uma pasta de verdade e as originais continuam lá. Nomes fictícios. ${CREDITO}`,
+    linhas: arquivos.map((a) => ({ antes: nomeComFoto(a, a) })),
     rodar() {
       const plano = new Map(montar_plano(arquivos, lista.map((p) => p.codigo), novos)[0]);
       return arquivos.map((a) => ({ depois: plano.get(a), notas: ["nome trocado", `final ${a.match(/_\d+/)[0]} mantido`] }));
@@ -220,50 +227,45 @@ function base() {
 }
 
 // ---------------- 06 vistas (nomes) ----------------
-function vistasDeFornecedor(semente, qtd) {
-  const { s, lista } = produtos(semente, qtd);
-  const palavras = ["Frente", "Lado", "Detalhe", "Verso"];
-  const arquivos = lista.flatMap((p) => {
-    const jeito = s.int(0, 3);
-    return Array.from({ length: p.fotos }, (_, k) => [`${p.codigo}_${k * 2 + 1}.jpg`, `${p.codigo} (${k + 1}).jpg`, `${p.codigo}_${String(k + 1).padStart(2, "0")}.png`,
-      k < palavras.length ? `${p.codigo}_${k + 1} ${palavras[k]}.jpg` : `${p.codigo}_${k + 1}.jpg`][jeito]);
-  });
-  return { lista, arquivos };
-}
+const codigoDe = (arquivo) => arquivo.slice(0, -6);
+const porProduto = (arquivos) => [...new Set(arquivos.map(codigoDe))].map((codigo) => ({ codigo, fotos: arquivos.filter((a) => codigoDe(a) === codigo) }));
 function vistas_nomes() {
-  const { lista, arquivos } = vistasDeFornecedor(43, 40);
+  // cada fornecedor escreve de um jeito: números pulados, (1), ou a palavra do ângulo no fim
+  const jeitos = [(c, k) => `${c}_${k * 2 + 1}.jpg`, (c, k) => `${c} (${k + 1}).jpg`, (c, k) => `${c}_${k + 1} ${["Frente", "Lado", "Verso", "Detalhe"][k]}.jpg`];
+  const lista = porProduto(ORDENAR).map((p, i) => ({ ...p, chegou: p.fotos.map((f, k) => [f, jeitos[i](p.codigo, k)]) }));
+  const arquivos = lista.flatMap((p) => p.chegou.map(([, n]) => n)), fotoDe = new Map(lista.flatMap((p) => p.chegou.map(([f, n]) => [n, f])));
   return {
     quantidade: arquivos.length,
     manchete: `${arquivos.length} vistas com números pulados e nomes de todo jeito`,
-    historia: "São 40 produtos. Uns vêm com _1, _3, _5, outros com (1), com 01 ou com a palavra Detalhe no fim. O site espera código_1, código_2, código_3.",
+    historia: `São ${lista.length} produtos. Um veio com _1, _3, _5, outro com (1) e outro com a palavra do ângulo no fim. O site espera código_1, código_2, código_3.`,
     acao: "Pôr em ordem", titulos: ["Como as fotos chegaram", "Como ficam"],
-    nota: "Nomes fictícios. Aqui vale a ordem do número; na ferramenta, as miniaturas aparecem e a ordem pode ser mudada.",
-    linhas: lista.map((p) => ({ antes: arquivos.filter((a) => a.startsWith(p.codigo)).join("\n") })),
+    nota: `Aqui vale a ordem do número; na ferramenta, a ordem pode ser mudada olhando as miniaturas. Nomes fictícios. ${CREDITO}`,
+    linhas: lista.map((p) => ({ antes: fotosComNome(p.chegou) })),
     rodar() {
       const grupos = agrupar_vistas_pastas([{ caminho: "fotos", arquivos }]);
       const { plano } = planejar_renomeio(grupos.map((g) => [g.ref, g.fotos]), new Map([["fotos", new Set(arquivos.map((a) => a.toLowerCase()))]]));
       const novo = new Map(plano), por = new Map(grupos.map((g) => [g.ref, g]));
       return lista.map((p) => {
         const { fotos } = por.get(p.codigo), trocadas = fotos.filter((f) => novo.has(f)).length;
-        return { depois: fotos.map((f) => basename(novo.get(f) || f)).join("\n"), notas: [`${fotos.length} fotos na ordem`, trocadas ? `${trocadas} ${trocadas === 1 ? "nome trocado" : "nomes trocados"}` : "nomes já certos"] };
+        return { depois: fotosComNome(fotos.map((f) => [fotoDe.get(basename(f)), basename(novo.get(f) || f)])), notas: [`${fotos.length} fotos na ordem`, trocadas ? `${trocadas} ${trocadas === 1 ? "nome trocado" : "nomes trocados"}` : "nomes já certos"] };
       });
     },
     resumo: (r) => `${arquivos.length} fotos de ${r.length} produtos em sequência, sem número pulado.`,
   };
 }
 function vistas_separar() {
-  const { lista } = produtos(47, 40);
-  const arquivos = lista.flatMap((p) => Array.from({ length: p.fotos }, (_, k) => `${p.codigo}_${k + 1}.jpg`));
+  const lista = porProduto(SEPARAR).map((p) => ({ codigo: p.codigo, fotos: p.fotos.map((f, k) => [f, `${p.codigo}_${k + 1}.jpg`]) }));
+  const arquivos = lista.flatMap((p) => p.fotos.map(([, n]) => n)), fotoDe = new Map(lista.flatMap((p) => p.fotos.map(([f, n]) => [n, f])));
   return {
     quantidade: arquivos.length,
     manchete: `${arquivos.length} fotos para dividir em duas pastas`,
-    historia: "A primeira foto de cada produto vai para a pasta Principal e o resto vai para a pasta Detalhes. Na mão, era selecionar com Ctrl, recortar, colar e torcer para não errar.",
+    historia: "A foto do produto inteiro vai para a pasta Principal e a de detalhe vai para a pasta Detalhes. Na mão, era selecionar com Ctrl, recortar, colar e torcer para não errar.",
     acao: "Dividir as fotos", titulos: ["Fotos do produto", "Para onde vão"],
-    nota: "Nomes fictícios. Na ferramenta, a escolha entre A e B é feita foto por foto, vendo a miniatura. Aqui a escolha já vem feita.",
-    linhas: lista.map((p) => ({ antes: arquivos.filter((a) => a.startsWith(p.codigo)).join("\n") })),
+    nota: `Na ferramenta, a escolha entre A e B é feita foto por foto, vendo a miniatura. Aqui a escolha já vem feita. Nomes fictícios. ${CREDITO}`,
+    linhas: lista.map((p) => ({ antes: fotosComNome(p.fotos) })),
     rodar() {
       const por = new Map(agrupar_vistas_pastas([{ caminho: "fotos", arquivos }]).map((g) => [g.ref, g.fotos.map(basename)]));
-      return lista.map((p) => { const [a, ...b] = por.get(p.codigo); return { depois: [el("b", {}, "A, Principal: "), a, "\n", el("b", {}, "B, Detalhes: "), b.join(", ")], notas: ["1 para A", `${b.length} para B`, "nomes mantidos"] }; });
+      return lista.map((p) => { const [a, ...b] = por.get(p.codigo); return { depois: [nomeComFoto(fotoDe.get(a), el("b", {}, "A, Principal"), `\n${a}`), b.map((n) => nomeComFoto(fotoDe.get(n), el("b", {}, "B, Detalhes"), `\n${n}`))].flat(), notas: ["1 para A", `${b.length} para B`, "nomes mantidos"] }; });
     },
     resumo: (r) => `${r.length} fotos na pasta A e ${arquivos.length - r.length} na pasta B, com os mesmos nomes.`,
   };
@@ -271,22 +273,23 @@ function vistas_separar() {
 
 // ---------------- 07 referência -> ID ----------------
 function subir() {
-  const { s, lista } = produtos(67, 45);
-  const fotos = [], ids = [];
+  const s = sorteio(67), lista = comFoto(68);
+  const fotos = [], ids = [], fotoDe = new Map();
   lista.forEach((p, i) => {
     ids.push(String(540021 + i * 7));
     const jeito = s.int(0, 2);
     for (let k = 1; k <= p.fotos; k++) {
       const nome = jeito === 0 ? `${p.codigo} (${k}).jpg` : jeito === 1 ? `${p.codigo}_${k}.jpg` : `foto ${p.codigo} ${semAcento(p.linha)}_${k}.jpg`;
       fotos.push([`fotos/${nome}`, 0, 1000 + fotos.length]);
+      fotoDe.set(`fotos/${nome}`, `${p.codigo}_${k}.jpg`);
     }
   });
   return {
     manchete: `${fotos.length} fotos com a referência, e o site só aceita o ID`,
     historia: "Cada fornecedor escreve o nome de um jeito: com (1), com _1 ou com texto antes. A ferramenta acha a referência no meio do nome e põe o ID do produto.",
     acao: "Trocar pelos IDs", titulos: ["Nome do fornecedor", "Nome com o ID"],
-    nota: "Referências e IDs fictícios. Casos em dúvida nunca passam sozinhos: na ferramenta, eles esperam aprovação.",
-    linhas: fotos.map(([c]) => ({ antes: c.slice(6) })),
+    nota: `Casos em dúvida nunca passam sozinhos: na ferramenta, eles esperam aprovação. Referências e IDs fictícios. ${CREDITO}`,
+    linhas: fotos.map(([c]) => ({ antes: nomeComFoto(fotoDe.get(c), c.slice(6)) })),
     async rodar() {
       const { linhas } = await planejar_ids(fotos, lista.map((p) => p.codigo), ids, new Set(), semConteudoIgual);
       const novo = new Map();
@@ -387,38 +390,40 @@ function contas() {
 
 // ---------------- 10 extrair ----------------
 function extrair() {
-  const { s, lista } = produtos(83, 260);
+  const reais = comFoto(83), { s, lista: outros } = produtos(83, 212);
+  const lista = [...reais, ...outros.filter((o) => !reais.some((r) => r.codigo === o.codigo))].map((p) => ({ ...p, ordem: s.int(0, 9999) })).sort((a, b) => a.ordem - b.ordem);
   const fotos = [];
   lista.forEach((p) => { const pasta = s.int(0, 3); for (let k = 1; k <= p.fotos; k++) fotos.push([`pasta ${pasta + 1}/${p.codigo}_${String(k).padStart(2, "0")}.jpg`, pasta, 1000 + fotos.length]); });
-  const pedidos = lista.filter((_, i) => i % 7 === 3).map((p, i) => (i % 4 === 1 ? `${p.codigo}_01` : p.codigo));
+  const pedidos = reais.map((p, i) => (i % 4 === 1 ? `${p.codigo}_01` : p.codigo));
+  const fotoDe = (caminho) => basename(caminho).replace(/_0(\d)\.jpg$/, "_$1.jpg");
   pedidos.splice(9, 0, "ZZZ-0000");   // um código que não existe, para mostrar o aviso
   return {
     manchete: `${pedidos.length} códigos para achar no meio de ${fotos.length.toLocaleString("pt-BR")} fotos`,
     historia: "As fotos estão espalhadas em 4 pastas. Na mão, era pesquisar um código de cada vez, copiar e voltar.",
     acao: "Achar as fotos", titulos: ["Código pedido", "Fotos achadas", "Situação"],
-    nota: "Códigos fictícios. Na ferramenta, as fotos achadas saem juntas num ZIP.",
+    nota: `Na ferramenta, as fotos achadas saem juntas num ZIP. Códigos fictícios. ${CREDITO}`,
     linhas: pedidos.map((p) => ({ antes: p })),
     async rodar() {
       const { linhas } = await planejar_extracao(fotos, pedidos, new Set(), semConteudoIgual);
       return linhas.map((l) => (l.fotos.length
-        ? { depois: l.fotos.map(([c]) => c).join("\n"), notas: [`${l.fotos.length} ${l.fotos.length === 1 ? "foto separada" : "fotos separadas"}`, ...(/_01$/.test(l.texto) ? ["só a 01, como foi pedido"] : [])] }
+        ? { quantas: l.fotos.length, depois: fotosComNome(l.fotos.map(([c]) => [fotoDe(c), c])), notas: [`${l.fotos.length} ${l.fotos.length === 1 ? "foto separada" : "fotos separadas"}`, ...(/_01$/.test(l.texto) ? ["só a 01, como foi pedido"] : [])] }
         : { depois: "Nenhuma foto nas 4 pastas", notas: ["avisa o que faltou"], tipo: "duvida" }));
     },
-    resumo: (r) => `${r.reduce((n, x) => n + (x.tipo === "duvida" ? 0 : x.depois.split("\n").length), 0)} fotos separadas e ${r.filter((x) => x.tipo === "duvida").length} código sem foto avisado.`,
+    resumo: (r) => `${r.reduce((n, x) => n + (x.quantas || 0), 0)} fotos separadas e ${r.filter((x) => x.tipo === "duvida").length} código sem foto avisado.`,
   };
 }
 
 // ---------------- 11 por final ----------------
 function final() {
-  const { lista } = produtos(97, 60);
+  const lista = comFoto(97);
   const fotos = lista.flatMap((p) => Array.from({ length: p.fotos }, (_, k) => [`fotos/${p.codigo}_${String(k + 1).padStart(2, "0")}.jpg`, 0, 1]));
   fotos.forEach((f, i) => { f[2] = 1000 + i; });
   return {
     manchete: `${fotos.length} fotos, e só a principal de cada produto interessa`,
     historia: "A foto principal é a que termina com _01. Na mão, era olhar nome por nome e ir marcando com Ctrl.",
     acao: "Separar as _01", titulos: ["Foto na pasta", "Vai para a pasta nova"],
-    nota: "Nomes fictícios. As fotos originais não saem do lugar.",
-    linhas: fotos.map(([c]) => ({ antes: c.slice(6) })),
+    nota: `As fotos originais não saem do lugar. Nomes fictícios. ${CREDITO}`,
+    linhas: fotos.map(([c]) => ({ antes: nomeComFoto(c.slice(6).replace(/_0(\d)\.jpg$/, "_$1.jpg"), c.slice(6)) })),
     async rodar() {
       const { itens } = await planejar_por_final(fotos, ler_finais("_01").finais, false, semConteudoIgual);
       const vao = new Map(itens.filter((i) => i.vai).map((i) => [i.caminho, i.nome_saida]));

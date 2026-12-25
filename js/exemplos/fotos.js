@@ -1,4 +1,4 @@
-// Exemplos com fotos de verdade (renderizadas em 3D para este site): Fotos e Vistas e Engordando Imagens.
+// Exemplos com fotos reais de móveis (acervo.js): Fotos e Vistas e Engordando Imagens.
 import { el } from "../ui/dom.js";
 import { porExtenso } from "../guia.js";
 import { abrirComoPillow } from "../nucleo/miniatura.js";
@@ -8,20 +8,19 @@ import { indexar_entradas, fotos_do_codigo } from "../nucleo/fotos.js";
 import { analisar_cores, avaliar_cor, SITUACAO_OK } from "../abas/aba06/logica_cores.js";
 import { ENQUADRAR_PADRAO } from "../abas/aba06/logica_enquadrar.js";
 import { preparar_imagem } from "../abas/aba09/imagens.js";
+import { CONFERIR, STILLS, VISTAS, VITRINE, ENGORDAR } from "./acervo.js";
+import { abrirEditorNasFotos, faixaDoEditor } from "./editor.js";
 import { texto_kb, MINIMO_PADRAO_KB, BYTES_POR_KB } from "../abas/aba09/logica.js";
 
-const FOTOS = [   // [arquivo, cor escrita na planilha]: a do sofá está errada de propósito, para a conferência pegar
-  ["CAD-1020_1.jpg", "Vermelho"], ["SOF-2210_1.jpg", "Vermelho"], ["VAS-0415_1.jpg", "Vermelho"], ["LUM-0077_1.jpg", "Lilás"],
-  ["PUF-0530_1.jpg", "Rosa"], ["POL-0909_1.jpg", "Branco"], ["COM-1801_1.jpg", "Marrom"], ["BAN-0102_1.jpg", "Amarelo"],
-];
 const baixar = async (nome) => {
   const r = await fetch(`midia/exemplos/${nome}`);
   if (!r.ok) throw new Error(`a foto ${nome} não carregou`);
   return r.blob();
 };
-const foto = (nome, legenda) => [el("img", { src: `midia/exemplos/${nome}`, alt: "", width: "210", height: "168" }), legenda];
+const foto = (nome, legenda) => [el("img", { src: `midia/exemplos/${nome}`, alt: "", loading: "lazy" }), legenda];
 
-const VISTAS = ["CAD-1020_2.jpg", "SOF-2210_2.jpg", "POL-0909_2.jpg", "COM-1801_2.jpg"];
+const CREDITO = "Fotos do acervo do Cooper Hewitt, Smithsonian Design Museum (CC0). Códigos e cores fictícios.";
+const SENS = 95;   // tolerância do fundo: com 50, o padrão da aba, sobra sombra nestas fotos de estúdio
 const abrirMini = async (arquivo) => abrirComoPillow(new Uint8Array(await arquivo.arrayBuffer()), [220, 220]);
 const criarTimes = () => Array.from({ length: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) }, () => new Trabalhador());
 
@@ -40,36 +39,29 @@ class Trabalhador {
 export function exemploFotos(g, comCor) {
   let blobs = null, times = [];
   const cfg = { ...ENQUADRAR_PADRAO, fundo: [255, 255, 255], cortar_bordas: true, formato: "JPG", qualidade: 95 };
-  return {
+  const estados = [], cores = [];
+  const ex = {
     aosPoucos: true,
-    manchete: "8 fotos com fundo colorido e o produto fora do centro",
+    manchete: `${STILLS.length} fotos com fundo cinza e o produto fora do centro`,
     historia: `Precisam de fundo branco, produto no centro e todas do mesmo tamanho${comCor ? ", e a cor tem de bater com a planilha" : ""}. Com 200 fotos, seriam cerca de ${porExtenso(200 * g.seg)} na mão.`,
     acao: "Ajustar as fotos", titulos: ["Foto original", "Foto pronta"],
-    nota: `Produtos fictícios, feitos em 3D para este exemplo.${comCor ? " Uma cor da planilha está errada de propósito." : ""}`,
-    linhas: FOTOS.map(([n, cor]) => ({ antes: foto(n, comCor ? `${n}\nCor na planilha: ${cor}` : n) })),
+    nota: `${comCor ? "Uma cor da planilha está errada de propósito. " : ""}${CREDITO}`,
+    faixa: () => faixaDoEditor(ex),
+    linhas: STILLS.map(([n, cor]) => ({ antes: foto(n, comCor ? `${n}\nCor na planilha: ${cor}` : n) })),
     async preparar() {
-      blobs ||= await Promise.all(FOTOS.map(([n]) => baixar(n)));
+      blobs ||= await Promise.all(STILLS.map(([n]) => baixar(n)));
       if (!times.length) times = criarTimes();
     },
     async rodar(aoFicarPronta) {
       const res = [];
       let proxima = 0;
       await Promise.all(times.map(async (t) => {
-        while (proxima < FOTOS.length) {
-          const i = proxima++, [nome, cor] = FOTOS[i], arquivo = blobs[i];
-          const { mascara, status } = await t.pedir({ tipo: "analisar", arquivo, sens: 50, vaos: false });
-          const { dados } = await t.pedir({ tipo: "gerar", arquivo, nome, modo: "stills", cfg, mascara });
-          if (!comCor) {
-            res[i] = { depois: [new Blob([dados], { type: "image/jpeg" })], notas: [status === "ok" ? "fundo branco" : "fundo branco, para conferir", "produto no centro", `${cfg.largura} × ${cfg.altura} px`] };
-            aoFicarPronta(i, res[i]);
-            continue;
-          }
-          const [situacao, detalhe] = avaliar_cor(cor, analisar_cores(await abrirMini(arquivo)));
-          const bate = situacao === SITUACAO_OK;
-          res[i] = {
-            depois: [new Blob([dados], { type: "image/jpeg" }), bate ? `Cor confere: ${cor}` : `Cor: ${situacao}. ${detalhe}`],
-            notas: [status === "ok" ? "fundo branco" : "fundo branco, para conferir", "produto no centro", `${cfg.largura} × ${cfg.altura} px`, bate ? "cor conferida" : "cor não bate com a planilha"], tipo: bate ? "feita" : "duvida",
-          };
+        while (proxima < STILLS.length) {
+          const i = proxima++, arquivo = blobs[i];
+          const r = await t.pedir({ tipo: "analisar", arquivo, sens: SENS, vaos: true });
+          estados[i] = { auto: r.mascara, mascara: r.mascara, status: r.status, motivo: r.motivo, sens: SENS, sens_usada: r.sens_usada ?? SENS, vaos: true };
+          if (comCor) cores[i] = avaliar_cor(STILLS[i][1], analisar_cores(await abrirMini(arquivo)));
+          res[i] = await montar(i, t);
           aoFicarPronta(i, res[i]);
         }
       }));
@@ -78,6 +70,26 @@ export function exemploFotos(g, comCor) {
     resumo: (r) => (!comCor ? `${r.length} fotos prontas, todas com o mesmo tamanho e o fundo branco.` : `${r.length} fotos prontas e ${r.filter((x) => x.tipo === "duvida").length} com a cor da planilha para conferir.`),
     encerrar() { times.forEach((t) => t.w.terminate()); times = []; },
   };
+  return ex;
+
+  /** Gera a foto com a seleção que ela tem agora (a automática ou a corrigida à mão) e monta a linha da tabela. */
+  async function montar(i, t) {
+    const [nome, cor] = STILLS[i], est = estados[i];
+    const { dados } = await t.pedir({ tipo: "gerar", arquivo: blobs[i], nome, modo: "stills", cfg, mascara: est.pular ? null : est.mascara });
+    const [situacao, detalhe] = cores[i] || [], bate = !comCor || situacao === SITUACAO_OK;
+    const fundo = est.pular ? "fundo original mantido" : est.revisada ? "conferida à mão" : est.status === "ok" ? "fundo branco" : "fundo branco, para conferir";
+    return {
+      depois: [new Blob([dados], { type: "image/jpeg" }), comCor ? (bate ? `Cor confere: ${cor}` : `Cor: ${situacao}. ${detalhe}`) : "",
+        el("button.btn.ex-mao", { type: "button", onclick: () => corrigir(i) }, "Corrigir à mão")],
+      notas: [fundo, "produto no centro", `${cfg.largura} × ${cfg.altura} px`, ...(comCor ? [bate ? "cor conferida" : "cor não bate com a planilha"] : [])],
+      tipo: bate ? "feita" : "duvida",
+    };
+  }
+  function corrigir(i) {
+    if (estados.filter(Boolean).length < STILLS.length) return;   // ainda está rodando
+    const fotos = STILLS.map(([nome], k) => ({ nome, arquivo: blobs[k], estado: estados[k] }));
+    abrirEditorNasFotos(ex.janela, fotos, i, async (k, estado) => { estados[k] = estado; ex.janela.mostrar(k, await montar(k, times[0])); });
+  }
 }
 
 export function exemploVistas() {
@@ -85,10 +97,10 @@ export function exemploVistas() {
   const cfg = { ...VISTAS_PADRAO };
   return {
     aosPoucos: true,
-    manchete: "4 vistas com faixas em volta e em tamanhos diferentes",
-    historia: `Foto de detalhe tem de preencher o quadro. Na mão, era cortar as faixas, enquadrar e exportar em ${cfg.largura} × ${cfg.altura}, uma por uma.`,
+    manchete: `${VISTAS.length} fotos de detalhe em tamanhos diferentes`,
+    historia: `Foto de detalhe tem de preencher o quadro. Na mão, era cortar as sobras, enquadrar e exportar em ${cfg.largura} × ${cfg.altura}, uma por uma.`,
     acao: "Ajustar as vistas", titulos: ["Vista original", "Vista pronta"],
-    nota: "Produtos fictícios, feitos em 3D para este exemplo. Na ferramenta, dá para mover o corte e girar cada foto.",
+    nota: `Na ferramenta, dá para mover o corte e girar cada foto. ${CREDITO}`,
     linhas: VISTAS.map((n) => ({ antes: foto(n, n) })),
     async preparar() {
       blobs ||= await Promise.all(VISTAS.map(baixar));
@@ -101,13 +113,13 @@ export function exemploVistas() {
         while (proxima < VISTAS.length) {
           const i = proxima++;
           const { dados } = await t.pedir({ tipo: "gerar", arquivo: blobs[i], nome: VISTAS[i], modo: "vistas", cfg });
-          res[i] = { depois: [new Blob([dados], { type: "image/jpeg" })], notas: ["faixas tiradas", "ocupa o quadro inteiro", `${cfg.largura} × ${cfg.altura} px`] };
+          res[i] = { depois: [new Blob([dados], { type: "image/jpeg" })], notas: ["ocupa o quadro inteiro", `${cfg.largura} × ${cfg.altura} px`] };
           aoFicarPronta(i, res[i]);
         }
       }));
       return res;
     },
-    resumo: (r) => `${r.length} vistas sem faixas e todas no mesmo tamanho.`,
+    resumo: (r) => `${r.length} vistas ocupando o quadro inteiro, todas no mesmo tamanho.`,
     encerrar() { times.forEach((t) => t.w.terminate()); times = []; },
   };
 }
@@ -116,16 +128,16 @@ export function exemploConferencia() {
   let blobs = null;
   return {
     aosPoucos: true,
-    manchete: "8 cores da planilha para conferir com as fotos",
+    manchete: `${CONFERIR.length} cores da planilha para conferir com as fotos`,
     historia: "Uma delas está errada. Na mão, era abrir foto por foto e comparar com a linha da planilha; quando a lista é grande, o erro passa.",
     acao: "Conferir as cores", titulos: ["Código e cor na planilha", "Cor que a foto mostra"],
-    nota: "Produtos fictícios, feitos em 3D para este exemplo.",
-    linhas: FOTOS.map(([n, cor]) => ({ antes: foto(n, `${n.slice(0, -6)}\nCor na planilha: ${cor}`) })),
-    async preparar() { blobs ||= await Promise.all(FOTOS.map(([n]) => baixar(n))); },
+    nota: CREDITO,
+    linhas: CONFERIR.map(([n, cor]) => ({ antes: foto(n, `${n.slice(0, -6)}\nCor na planilha: ${cor}`) })),
+    async preparar() { blobs ||= await Promise.all(CONFERIR.map(([n]) => baixar(n))); },
     async rodar(aoFicarPronta) {
       const res = [];
-      for (let i = 0; i < FOTOS.length; i++) {
-        const analise = analisar_cores(await abrirMini(blobs[i])), [situacao, detalhe] = avaliar_cor(FOTOS[i][1], analise), bate = situacao === SITUACAO_OK;
+      for (let i = 0; i < CONFERIR.length; i++) {
+        const analise = analisar_cores(await abrirMini(blobs[i])), [situacao, detalhe] = avaliar_cor(CONFERIR[i][1], analise), bate = situacao === SITUACAO_OK;
         res[i] = { depois: [el("b", {}, situacao), `\n${texto_detectado({ analise })}${bate ? "" : `\n${detalhe}`}`], notas: [bate ? "cor confere" : "cor não bate com a planilha"], tipo: bate ? "feita" : "duvida" };
         aoFicarPronta(i, res[i]);
         await new Promise((ok) => setTimeout(ok));
@@ -137,14 +149,15 @@ export function exemploConferencia() {
 }
 
 export function exemploVitrine() {
-  const nomes = [...FOTOS.map(([n]) => n), ...VISTAS], codigos = ["SOF-2210", "CAD-1020", "POL-0909", "COM-1801", "MES-0310", "PUF-0530", "VAS-0415", "LUM-0077", "BAN-0102"];
+  const nomes = VITRINE, codigos = [...new Set(VITRINE.map((n) => n.slice(0, -6)))];
+  codigos.splice(4, 0, "MES-0345");   // um código sem foto, para mostrar o aviso
   let blobs = null;
   return {
     aosPoucos: true,
     manchete: `${codigos.length} produtos, com as fotos misturadas numa pasta`,
     historia: "Para mostrar os produtos a alguém, é achar as fotos de cada código e colar uma a uma na planilha. A vitrine junta tudo e avisa quem está sem foto.",
     acao: "Montar a vitrine", titulos: ["Código colado", "Fotos do produto"],
-    nota: "Produtos fictícios, feitos em 3D para este exemplo. Na ferramenta, a vitrine tem filtros, tela cheia e exporta para Excel com as fotos.",
+    nota: `Na ferramenta, a vitrine tem filtros, tela cheia e exporta para Excel com as fotos. ${CREDITO}`,
     linhas: codigos.map((c) => ({ antes: c })),
     async preparar() { blobs ||= new Map(await Promise.all(nomes.map(async (n) => [n, await baixar(n)]))); },
     async rodar(aoFicarPronta) {
@@ -167,15 +180,15 @@ export function exemploEngordar() {
   let blobs = null;
   return {
     aosPoucos: true,
-    manchete: "8 imagens leves demais para o site aceitar",
+    manchete: `${ENGORDAR.length} imagens leves demais para o site aceitar`,
     historia: `O mínimo é ${MINIMO_PADRAO_KB} KB e nenhuma chega lá. Na mão, era abrir cada uma, exportar de novo e torcer para passar do limite sem mudar a foto.`,
     acao: "Engordar as imagens", titulos: ["Imagem original", "Imagem pronta"],
-    nota: "Fotos fictícias. Depois de engordar, a ferramenta compara os pixels: se um só mudar, ela não salva.",
-    linhas: FOTOS.map(([n]) => ({ antes: foto(n, n) })),
-    async preparar() { blobs ||= await Promise.all(FOTOS.map(([n]) => baixar(n))); },
+    nota: `Depois de engordar, a ferramenta compara os pixels: se um só mudar, ela não salva. ${CREDITO}`,
+    linhas: ENGORDAR.map((n) => ({ antes: foto(n, n) })),
+    async preparar() { blobs ||= await Promise.all(ENGORDAR.map((n) => baixar(n))); },
     async rodar(aoFicarPronta) {
       const res = [];
-      for (let i = 0; i < FOTOS.length; i++) {
+      for (let i = 0; i < ENGORDAR.length; i++) {
         const r = await preparar_imagem(new Uint8Array(await blobs[i].arrayBuffer()), "JPG", MINIMO_PADRAO_KB * BYTES_POR_KB);
         res[i] = { depois: [new Blob([r.dados], { type: "image/jpeg" }), el("b", {}, texto_kb(r.depois))], notas: [`de ${texto_kb(r.antes)} para ${texto_kb(r.depois)}`, "mesma foto, pixel por pixel"] };
         aoFicarPronta(i, res[i]);

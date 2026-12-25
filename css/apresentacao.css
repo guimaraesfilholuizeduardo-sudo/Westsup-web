@@ -79,7 +79,7 @@ a { color: inherit; }
 .provas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px clamp(8px, .8vw, 12px); }
 .provas b { grid-column: 1 / -1; font-weight: 500; }
 .provas b + img ~ b { margin-top: 8px; }
-.provas img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.provas img { display: block; width: 100%; height: auto; border-radius: 12px; } .fotos .editor { display: block; width: 100%; height: auto; border-radius: 12px; margin-top: 1em; }
 .correcoes { list-style: none; margin: 1.2em 0 0; padding: 0; width: 100%; }
 .correcoes li { display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr); gap: 4px 18px; align-items: baseline; padding: .62em 0; border-top: 1px solid rgb(18 49 42 / .12); }
 .correcoes span { justify-self: start; background: var(--manteiga); border-radius: 5px; padding: .05em .5em; white-space: nowrap; }

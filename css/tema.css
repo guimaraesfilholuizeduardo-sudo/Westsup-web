@@ -136,6 +136,15 @@ dialog.exemplo[open] { display: flex; flex-direction: column; animation: sobe .4
 .ex-tabela .espera { color: var(--apagado); }
 .ex-tabela img, .ex-tabela canvas { display: block; height: 168px; width: auto; max-width: 100%; object-fit: contain; border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--grade); }
 .ex-fotos { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex-nome { display: flex; align-items: center; gap: 12px; } .ex-nome + .ex-nome { margin-top: 8px; } .ex-nome span { min-width: 0; }
+.ex-tabela tr:has(td.antes > .ex-nome) td { vertical-align: middle; }
+.ex-tabela .ex-nome img { flex: none; width: 60px; height: 60px; margin: 0; object-fit: cover; }
+.ex-tira { display: flex; flex-wrap: wrap; gap: 10px; } .ex-tira > div { width: 104px; font-size: 12.5px; line-height: 1.3; } .ex-tabela .ex-tira img { width: 104px; height: 104px; object-fit: contain; background: #f1f1f3; }
+.ex-tabela .btn.ex-mao { display: block; margin-top: 8px; padding: 5px 13px; font-size: 13px; }
+/* o editor manual de fundo no exemplo: a faixa que o apresenta e a legenda da demonstração */
+.ex-editor { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 0 18px 12px; padding: 10px 12px 10px 18px; background: var(--lilas-claro); border-radius: 16px; font-size: 14px; }
+.ex-editor b { display: block; color: var(--titulo); font-weight: 600; } .ex-editor .btn { flex: none; min-height: 44px; border-radius: 99px; padding: 0 20px; }
+.demo-editor { flex: none; background: var(--lilas); border-radius: 12px; padding: 10px 16px; } .demo-editor p { margin: 0; font-size: 16px; font-weight: 500; color: var(--titulo); }
 .ex-pe { flex: none; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 18px 16px; font-size: 13.5px; color: var(--suave); }
 .ex-pe p { margin: 0; flex: 1 1 340px; max-width: 95ch; }
 .ex-pe .btn { min-height: 44px; border-radius: 99px; padding: 0 22px; }
@@ -286,7 +295,8 @@ table.tabela td { padding: 4px 6px; border-bottom: 1px solid var(--grade); }
   .ex-topo { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; padding: 10px; } .ex-topo img { width: 56px; height: 56px; } .ex-topo p { font-size: 13px; }
   .ex-placar { grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; } .ex-placar .btn { grid-column: 1 / -1; min-height: 52px; } .ex-placar > div { padding: 8px 12px; }
   .ex-tabela { margin: 0 10px; } .ex-tabela thead { display: none; } .ex-tabela tr { display: block; padding: 8px 0; border-top: 6px solid var(--fundo); } .ex-tabela td, .ex-tabela .n, .ex-tabela .nota { display: block; width: auto; text-align: left; border: 0; padding: 5px 12px; }
-  .ex-pe { padding: 10px; }
+  .demo-editor { position: sticky; top: 0; z-index: 2; } .editor-fundo { overflow-y: auto; padding-top: 0; } .editor-fundo > .linha { flex-wrap: wrap !important; } .editor-fundo > div[tabindex="0"] { min-height: 46dvh !important; }
+  .ex-pe { padding: 10px; } .ex-editor { margin: 0 10px 10px; flex-wrap: wrap; } .ex-editor .btn { width: 100%; }
 
   /* as telas das ferramentas montam colunas lado a lado (estilo no elemento): no celular, uma embaixo da outra */
   .aba div:has(> .caixa + .caixa), .aba div[style*="2fr"], .aba div[style*="display: flex"][style*="gap: 12px"], .aba div[style*="display: flex"][style*="gap: 14px"]:not([style*="font-weight"]) { display: flex !important; flex-direction: column !important; align-items: stretch !important; height: auto !important; }

@@ -13,7 +13,7 @@ export function abrirExemplo(nome, tela, sub) {
   const qtd = ex.quantidade ?? ex.linhas.length;
   const segMao = qtd * g.seg;
   const urls = [];
-  let vivo = true;
+  let vivo = true, pausada = false;
 
   const conta = `Estimativa: ${numero(qtd)} ${g.item[qtd === 1 ? 0 : 1]} × ${g.seg} s cada`;
   const aqui = el("strong", {}, "ainda não rodou");
@@ -39,12 +39,20 @@ export function abrirExemplo(nome, tela, sub) {
     el("div.ex-placar", {},
       el("div", {}, el("span", {}, "Na mão"), el("strong", {}, `cerca de ${porExtenso(segMao)}`), el("span", {}, conta)),
       caixaAqui, btRodar),
-    tabela, pe);
-  dlg.addEventListener("close", () => { vivo = false; urls.forEach((u) => URL.revokeObjectURL(u)); ex.encerrar?.(); dlg.remove(); });
+    ex.faixa ? ex.faixa() : null, tabela, pe);
+  dlg.addEventListener("close", () => { if (pausada) return; vivo = false; urls.forEach((u) => URL.revokeObjectURL(u)); ex.encerrar?.(); dlg.remove(); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
   dlg.showModal();
   btRodar.focus();
+
+  // o editor manual abre em tela cheia: a janela sai da frente e volta no mesmo lugar quando ele fecha
+  let rolagem = 0;
+  ex.janela = {
+    esconder() { rolagem = tabela.scrollTop; pausada = true; dlg.close(); },
+    voltar() { dlg.showModal(); pausada = false; tabela.scrollTop = rolagem; },
+    mostrar: (i, r) => { if (vivo) mostrar(i, r); },
+  };
 
   function mostrar(i, r) {
     const l = linhas[i];
