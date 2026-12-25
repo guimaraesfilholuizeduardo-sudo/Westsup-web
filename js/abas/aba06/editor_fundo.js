@@ -113,6 +113,7 @@ export class EditorFundo {
     this.erro = null;
     this.desfazer = [];
     this.pontos = [];
+    this.demonstrando = false;   // a demonstração do exemplo está pintando: o mouse da pessoa não entra no traço
     this._pintando = null; this._ultimo = null; this._ultimoTela = [0, 0]; this._tracos = [];
     this._mouse = null;
     this._agendado = null; this._agendadoTam = null;
@@ -182,7 +183,7 @@ export class EditorFundo {
     this._mu = (e) => this._mouseUp(e);
     window.addEventListener("mousemove", this._mm);
     window.addEventListener("mouseup", this._mu);
-    a.addEventListener("mouseleave", () => { this._mouse = null; this._desenharCima(); });
+    a.addEventListener("mouseleave", () => { if (this.demonstrando) return; this._mouse = null; this._desenharCima(); });
     a.addEventListener("wheel", (e) => {
       e.preventDefault();
       const dir = e.deltaY < 0 ? 1 : -1;
@@ -520,7 +521,7 @@ export class EditorFundo {
   }
 
   _mouseMove(e) {
-    if (!this._vivo) return;
+    if (!this._vivo || this.demonstrando) return;
     const [x, y] = this._xy(e);
     if (this._arraste) { this._mover(x, y); return; }
     if (this._pintando !== null) this._pincelar(...this._paraMascara(x, y), x, y);
@@ -531,7 +532,7 @@ export class EditorFundo {
   }
 
   _mouseUp(e) {
-    if (!this._vivo) return;
+    if (!this._vivo || this.demonstrando) return;
     if (e.button === 1 && this._arraste) {
       this._arraste = null;
       this.area.style.cursor = this.ocupado ? "wait" : "crosshair";

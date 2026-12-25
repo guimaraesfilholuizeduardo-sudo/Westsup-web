@@ -72,6 +72,7 @@ PW="$(npm root -g)/playwright" node testes/navegador/aba04.mjs
 ```
 PW=... node testes/navegador/apresentacao.mjs [pasta]     # vários tamanhos de tela, passagem, voltar, sem animação, sem WebGL
 PW=... node testes/navegador/exemplos.mjs [pasta] [cel]   # roda o exemplo pronto das 11 ferramentas (SO=fotos,contas limita)
+PW=... node testes/navegador/editor_demo.mjs             # a demonstração do editor manual, com o mouse mexendo, clicando e saindo da janela
 ```
 
 ### Aba 06 (Fotos e Vistas)
