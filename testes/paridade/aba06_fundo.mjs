@@ -2,8 +2,9 @@
 // Uso: node testes/paridade/aba06_fundo.mjs <pasta> [só este caso]
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { detectar, aplicar } from "../../js/abas/aba06/fundo_preciso.js";
+import { detectar, aplicar, ALEM_DO_PYTHON } from "../../js/abas/aba06/fundo_preciso.js";
 
+ALEM_DO_PYTHON.vaos = false;   // aqui só o que o Python também faz
 const pasta = process.argv[2];
 const so = process.argv[3];
 const casos = JSON.parse(readFileSync(join(pasta, "casos.json"), "utf8"));

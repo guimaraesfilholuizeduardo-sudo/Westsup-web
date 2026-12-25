@@ -13,6 +13,8 @@ const { rint } = cv;
 
 export const LADO_ANALISE = 1600;
 export const REALCE_TOM = 3.0;
+/** O que o site faz além do programa original (os testes de paridade desligam para comparar com o Python). */
+export const ALEM_DO_PYTHON = { vaos: true };
 
 // =============================================================================================
 // numpy
@@ -676,6 +678,12 @@ export function segmentar(img_f, sens = 50, vaos = false, regiao = null, interme
     }
   }
   if (vaos && algum(vao_sem)) for (let i = 0; i < n; i++) sem_fundo[i] |= vao_sem[i];
+  if (vaos && ALEM_DO_PYTHON.vaos) {
+    // vãos que a conta acima não reconhece: pequenos, ou com luz um pouco diferente da do fundo aberto
+    const extra = _vaos_lisos({ lum, brilho, d_tom, g_lum, gc1, gc2, dentro, sem_fundo, w, h });
+    const perto = dilatar(extra, w, h, 3);
+    for (let i = 0; i < n; i++) { if (extra[i]) sem_fundo[i] = 1; if (perto[i]) sem_prod[i] = 0; }
+  }
   guardar("sem_fundo", Uint8Array.from(sem_fundo));
 
   // watershed
@@ -706,6 +714,7 @@ export function segmentar(img_f, sens = 50, vaos = false, regiao = null, interme
   guardar("produto_ws", Uint8Array.from(produto));
   const pode_sair = new Uint8Array(n);
   for (let i = 0; i < n; i++) pode_sair[i] = dentro[i] && parece_sombra[i] ? 1 : 0;
+  if (vaos && ALEM_DO_PYTHON.vaos) _aparar_fundo(produto, { lum, brilho, d_tom, w, h });
   produto = _descascar_sombra(produto, juntar(w, h, [dc1, dc2]), lum, brilho, t_tom, t_claro, pode_sair, w, h);
 
   // sujeirinhas
@@ -729,6 +738,90 @@ export function segmentar(img_f, sens = 50, vaos = false, regiao = null, interme
   const info = { cor: cor0, anel: foraNoAnel / qa, ruido, ruido_tom, vao_px, uniforme };
   return [produto, info];
 }
+
+/**
+ * Pedaços lisos com o tom do fundo cercados pelo produto (entre as varetas de um encosto, sob o braço da cadeira).
+ * Não existe no Python: lá esses vãos ficavam com o cinza do fundo ou eram limpos pela metade.
+ */
+function _vaos_lisos({ lum, brilho, d_tom, g_lum, gc1, gc2, dentro, sem_fundo, w, h }) {
+  const n = w * h, out = new Uint8Array(n), minimo = Math.max(VAO.area, n * VAO.fracao);
+  const beira = dilatar(sem_fundo, w, h, 5);
+  const pedacos = (tom, escuro, claro, serve) => {
+    const liso = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const razao = lum[i] / Math.max(brilho[i], 1);
+      liso[i] = dentro[i] && !sem_fundo[i] && g_lum[i] <= VAO.gradiente && Math.max(gc1[i], gc2[i]) <= VAO.gradiente_tom
+        && d_tom[i] <= tom && razao >= escuro && razao <= claro ? 1 : 0;
+    }
+    const r = cv.componentes(mask(w, h, liso), 4), bom = serve(r, liso);
+    for (let i = 0; i < n; i++) if (liso[i] && r.areas[r.rotulos[i]] >= minimo && bom[r.rotulos[i]]) out[i] = 1;
+  };
+  // com a mesma luz do fundo aberto, e luz parada: reflexo no produto varia de um ponto para o outro
+  pedacos(VAO.tom, VAO.escuro, VAO.claro, (r, liso) => {
+    const s = new Float64Array(r.n), s2 = new Float64Array(r.n);
+    for (let i = 0; i < n; i++) if (liso[i]) { const v = lum[i] - brilho[i], k = r.rotulos[i]; s[k] += v; s2[k] += v * v; }
+    // um brilho no verniz também tem o tom do fundo, mas é pequeno e de luz diferente: pedaço pequeno longe
+    // do fundo aberto só vale com a luz quase igual à do fundo e parada
+    const encosta = new Uint8Array(r.n);
+    for (let i = 0; i < n; i++) if (liso[i] && beira[i]) encosta[r.rotulos[i]] = 1;
+    return Uint8Array.from(s, (v, k) => {
+      const media = v / r.areas[k], variacao = Math.sqrt(Math.max(0, s2[k] / r.areas[k] - media * media));
+      if (!encosta[k] && r.areas[k] < VAO.area_fechado * n) return Math.abs(media) <= VAO.luz_fechado && variacao <= VAO.variacao_fechado ? 1 : 0;
+      return variacao <= VAO.variacao && (media >= -VAO.penumbra || r.areas[k] >= VAO.area_penumbra * n) ? 1 : 0;
+    });
+  });
+  // na sombra: só se for sombra no chão, com o fundo aberto logo abaixo (reflexo no produto não tem isso)
+  pedacos(VAO.tom_sombra, VAO.sombra, VAO.claro, (r, liso) => {
+    // faixa estreita é a beirada escura do próprio produto
+    const larga = new Uint8Array(r.n), miolo = erodir(liso, w, h, VAO.largura);
+    for (let i = 0; i < n; i++) if (miolo[i]) larga[r.rotulos[i]] = 1;
+    // de baixo para cima: a parte mais escura da sombra se apoia na mais clara, que se apoia no fundo aberto
+    const bom = new Uint8Array(r.n), descida = Math.max(6, Math.round(VAO.descida * h));
+    for (let volta = 0, mudou = true; mudou && volta < 5; volta++) {
+      mudou = false;
+      const base = new Float64Array(r.n), chao = new Float64Array(r.n);
+      const visto = new Int32Array(r.n);
+      for (let x = 0; x < w; x++) for (let y = h - 2; y >= 0; y--) {   // o ponto mais baixo de cada coluna
+        const i = y * w + x, k = r.rotulos[i];
+        if (!liso[i] || visto[k] === x + 1) continue;
+        visto[k] = x + 1; base[k]++;
+        for (let d = 1; d <= descida && y + d < h; d++) {
+          const j = i + d * w;
+          if (sem_fundo[j] || (liso[j] && bom[r.rotulos[j]])) { chao[k]++; break; }
+        }
+      }
+      for (let k = 1; k < r.n; k++) if (larga[k] && !bom[k] && base[k] && chao[k] / base[k] >= 0.6) { bom[k] = 1; mudou = true; }
+    }
+    return bom;
+  });
+  return out;
+}
+/** Restos de fundo encostados no recorte (cantos dos vãos e borda): saem até VAO.fundura pixels para dentro. */
+function _aparar_fundo(produto, { lum, brilho, d_tom, w, h }) {
+  const n = w * h;
+  for (let volta = 0; volta < VAO.fundura; volta++) {
+    const sai = [];
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      if (!produto[i] || (produto[i - 1] && produto[i + 1] && produto[i - w] && produto[i + w])) continue;
+      const razao = lum[i] / Math.max(brilho[i], 1);
+      if (d_tom[i] <= VAO.tom_beira && razao >= VAO.escuro && razao <= VAO.claro_beira) sai.push(i);
+    }
+    if (!sai.length) break;
+    for (const i of sai) produto[i] = 0;
+  }
+  // ilhas de fundo longe do produto (manchas de luz no chão)
+  const r = cv.componentes(mask(w, h, produto), 8), tom = new Float64Array(r.n), luz = new Float64Array(r.n);
+  for (let i = 0; i < n; i++) if (produto[i]) { tom[r.rotulos[i]] += d_tom[i]; luz[r.rotulos[i]] += lum[i] / Math.max(brilho[i], 1); }
+  let maior = 1;
+  for (let k = 2; k < r.n; k++) if (r.areas[k] > r.areas[maior]) maior = k;
+  const ilha = Uint8Array.from(tom, (v, k) => {
+    const a = r.areas[k], l = luz[k] / a;
+    return k && k !== maior && v / a <= VAO.tom_ilha && l >= VAO.escuro_ilha && l <= VAO.claro_ilha ? 1 : 0;
+  });
+  for (let i = 0; i < n; i++) if (ilha[r.rotulos[i]]) produto[i] = 0;
+}
+const VAO = { fundura: 10, tom_beira: 6.5, claro_beira: 1.2, tom_ilha: 12, claro_ilha: 1.25, escuro_ilha: 0.75, gradiente: 6, gradiente_tom: 2.5, tom: 6.5, escuro: 0.86, claro: 1.13, area_fechado: 0.0004, luz_fechado: 13, variacao_fechado: 1.8, variacao: 4, penumbra: 6, area_penumbra: 0.002, tom_sombra: 4, largura: 7, sombra: 0.4, descida: 0.028, area: 6, fracao: 0.00002 };
 
 /** Tira da borda do produto o fio de sombra de contato que ficou grudado nela. */
 export function _descascar_sombra(produto, tons, lum, brilho, t_tom, t_claro, pode_sair, w, h, largura = 6) {
