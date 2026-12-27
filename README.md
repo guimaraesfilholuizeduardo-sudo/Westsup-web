@@ -121,6 +121,8 @@ Com ele foram gerenciados e cadastrados mais de 7.000 SKUs.
 
 Os números da imagem são de um exemplo fictício.
 
+Os dois programas estão juntos no meu [Portfólio de Automações e Ferramentas](https://guimaraesfilholuizeduardo-sudo.github.io/portfolio/), onde o Easy SKU também abre funcionando.
+
 ---
 
 <p align="center">Criado por <b>Luiz Eduardo Guimarães Filho</b><br>
