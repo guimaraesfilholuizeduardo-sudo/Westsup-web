@@ -69,7 +69,7 @@ O que gera dúvida espera aprovação, e dá para desfazer.
 
 | Tarefa do exemplo | À mão (estimativa) | Com a ferramenta |
 |---|---:|---:|
-| Ajustar 12 fotos: fundo, centro, tamanho e cor | 24 min | 16 s |
+| Ajustar 12 fotos: fundo, centro, tamanho e cor | 24 min | 22 s |
 | Corrigir 150 descrições de até 300 caracteres | 1 h 40 min | menos de 0,1 s |
 | Trocar o nome de 92 fotos pelo ID do produto | 12 min | menos de 0,1 s |
 
@@ -110,6 +110,16 @@ navegadores, quase todas as ferramentas de fotos entregam um ZIP; só a Renomear
 | [`js/exemplos/`](js/exemplos) | Os exemplos prontos, com dados fictícios |
 | [`testes/`](testes) | Comparação com o Python e testes de tela |
 | [`docs/DESENVOLVIMENTO.md`](docs/DESENVOLVIMENTO.md) | Estrutura completa, como testar e como publicar |
+
+## Também fiz o Easy SKU
+
+Antes do WESTSUP eu desenvolvi o Easy SKU para a Telhanorte e usava no meu trabalho lá. Ele conta os SKUs
+cadastrados no dia, na semana e no mês, prevê como a semana deve fechar e corrige as descrições que chegavam fora do padrão, no mínimo 50 por planilha.
+Com ele foram gerenciados e cadastrados mais de 7.000 SKUs.
+
+<img src="docs/imagens/easy-sku.webp" alt="Painel do Easy SKU com dados inventados: SKUs de hoje, da semana e do mês, a previsão da semana e um gráfico por semana">
+
+Os números da imagem são de um exemplo fictício.
 
 ---
 
