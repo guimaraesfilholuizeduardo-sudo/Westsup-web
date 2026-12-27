@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from "nod
 import { join } from "node:path";
 import { abrirSite } from "./comum.mjs";
 
-const PY = process.argv[2] || "/mnt/project-files/knowledge/TESTE WESTSUP ALPHA_1.20.25.py";
+const PY = process.argv[2];
 const T = "/tmp/ajt";
 rmSync(T, { recursive: true, force: true });
 execFileSync("python3", ["-I", new URL("./aba06_ajustando_gerar.py", import.meta.url).pathname, PY, T]);
